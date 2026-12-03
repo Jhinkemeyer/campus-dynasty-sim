@@ -1,0 +1,1174 @@
+import { useState, useMemo, useEffect } from "react";
+import {
+  Home,
+  Users,
+  Trophy,
+  Crown,
+  RefreshCw,
+  Calendar,
+  CheckCircle2,
+  Circle,
+} from "lucide-react";
+import { generateDefaultUniverse } from "./data/universeGenerator";
+import { expandUniverse } from "./data/universeExpander";
+import { NewDynastyWizard } from "./pages/NewDynastyWizard";
+import { calculateEffectiveRating } from "./engine/positionalFluidity";
+import type { DynastyRulesConfig } from "./types/league";
+import type { Coach } from "./types/coach";
+import { RotationManager } from "./components/roster/RotationManager";
+import type { Position, Player } from "./types/player";
+import { initGameSession } from "./engine/gameSim";
+import { GameModal } from "./pages/GameModal";
+import type { LiveGameSession } from "./types/game";
+import {
+  generateSeasonSchedule,
+  generateAdGoals,
+} from "./engine/scheduleGenerator";
+import { ScheduleModal } from "./components/schedule/ScheduleModal";
+import type { ScheduledGame, AdGoal } from "./types/schedule";
+import { db } from "./db/database";
+import { runOffseason } from "./engine/offseason";
+import type { OffseasonReport } from "./engine/offseason";
+import { OffseasonModal } from "./pages/OffseasonModal";
+import {
+  createConferenceTournament,
+  createPostseasonBracket,
+  advanceBracketRound,
+} from "./engine/tournaments";
+import type { PostseasonBracket, BracketMatchup } from "./types/tournament";
+import { TournamentModal } from "./pages/TournamentModal";
+import { RecruitingModal } from "./pages/RecruitingModal";
+import { SaveHub } from "./pages/SaveHub";
+import { loadSaveSlot, writeSaveSlot, type SaveSlotId } from "./db/saveSlots";
+import { simulateLeagueGameDay } from "./engine/leagueSim";
+import { ConferenceStandings } from "./components/league/ConferenceStandings";
+import {
+  applyDivisionJump,
+  type DivisionJumpInvite,
+} from "./engine/realignment";
+
+const POSITIONS: Position[] = ["PG", "SG", "SF", "PF", "C"];
+
+function getRatingColor(val: number): string {
+  if (val >= 75) return "text-accent-green font-bold";
+  if (val >= 60) return "text-accent-orange font-bold";
+  return "text-accent-red font-bold";
+}
+
+export function App() {
+  const initialUniverse = useMemo(() => {
+    const base = generateDefaultUniverse();
+    return expandUniverse(base.teams, base.players);
+  }, []);
+  const [teams, setTeams] = useState(initialUniverse.teams);
+  const [players, setPlayers] = useState(initialUniverse.players);
+  const [rules, setRules] = useState<DynastyRulesConfig | null>(null);
+  const [activeSlotId, setActiveSlotId] = useState<SaveSlotId | null>(null);
+  const [coach, setCoach] = useState<Coach | null>(null);
+  const [activeTab, setActiveTab] = useState<
+    "Home" | "Program" | "League" | "Dynasty"
+  >("Home");
+  const [rosterSubTab, setRosterSubTab] = useState<
+    "Ratings" | "Rotation" | "Positional_Fluidity"
+  >("Ratings");
+  const [activeGame, setActiveGame] = useState<{
+    session: LiveGameSession;
+    mode: "instant" | "coach";
+    tournamentMatchupId?: string;
+  } | null>(null);
+  const [schedule, setSchedule] = useState<ScheduledGame[]>([]);
+  const [adGoals, setAdGoals] = useState<AdGoal[]>([]);
+  const [showSchedule, setShowSchedule] = useState(false);
+  const [seasonYear, setSeasonYear] = useState(2026);
+  const [offseasonReport, setOffseasonReport] =
+    useState<OffseasonReport | null>(null);
+  const [tournament, setTournament] = useState<PostseasonBracket | null>(null);
+  const [showRecruiting, setShowRecruiting] = useState(false);
+  const [isLoadingSave, setIsLoadingSave] = useState(true);
+
+  // Load saved dynasty on startup
+  useEffect(() => {
+    db.saves.get("active-dynasty").then((saved) => {
+      if (saved) {
+        setSeasonYear(saved.seasonYear);
+        setRules(saved.rules);
+        setCoach(saved.coach);
+        setTeams(saved.teams);
+        setPlayers(saved.players);
+        setSchedule(saved.schedule);
+        setAdGoals(saved.adGoals);
+      }
+      setIsLoadingSave(false);
+    });
+  }, []);
+
+  // Auto-save active dynasty to its selected slot (debounced 1.5s for mobile/large saves)
+  useEffect(() => {
+    if (!activeSlotId || !rules || !coach || teams.length === 0) return;
+    const timer = setTimeout(() => {
+      writeSaveSlot({
+        slotId: activeSlotId,
+        seasonYear,
+        rules,
+        coach,
+        teams,
+        players,
+        schedule,
+        adGoals,
+      });
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [
+    activeSlotId,
+    seasonYear,
+    rules,
+    coach,
+    teams,
+    players,
+    schedule,
+    adGoals,
+  ]);
+
+  const handleLoadSlot = async (slotId: SaveSlotId) => {
+    const saved = await loadSaveSlot(slotId);
+    if (!saved) return;
+    setRules(saved.rules);
+    setCoach(saved.coach);
+    setTeams(saved.teams);
+    setPlayers(saved.players);
+    setSeasonYear(saved.seasonYear);
+    setSchedule(saved.schedule);
+    setAdGoals(saved.adGoals);
+    setActiveSlotId(slotId);
+  };
+
+  const handleStartNewInSlot = (slotId: SaveSlotId) => {
+    const base = generateDefaultUniverse();
+    const fresh = expandUniverse(base.teams, base.players);
+    setTeams(fresh.teams);
+    setPlayers(fresh.players);
+    setRules(null);
+    setCoach(null);
+    setSeasonYear(2026);
+    setSchedule([]);
+    setAdGoals([]);
+    setActiveSlotId(slotId);
+  };
+
+  const handleReturnToSaveHub = () => {
+    setActiveGame(null);
+    setTournament(null);
+    setOffseasonReport(null);
+    setShowRecruiting(false);
+    setActiveSlotId(null);
+    setCoach(null);
+  };
+
+  const handleResetDynasty = async () => {
+    handleReturnToSaveHub();
+  };
+
+  if (isLoadingSave) {
+    return (
+      <div className="min-h-screen bg-bg-main text-zinc-400 flex items-center justify-center text-sm font-semibold">
+        Loading Dynasty...
+      </div>
+    );
+  }
+
+  if (!activeSlotId) {
+    return (
+      <SaveHub
+        onSelectExistingSlot={handleLoadSlot}
+        onStartNewInSlot={handleStartNewInSlot}
+      />
+    );
+  }
+
+  if (!rules || !coach) {
+    return (
+      <NewDynastyWizard
+        teams={teams}
+        onLoadCustomPack={(customTeams, customPlayers) => {
+          setTeams(customTeams);
+          setPlayers(customPlayers);
+        }}
+        onCompleteSetup={(newRules, newCoach, selectedTeamId) => {
+          setRules(newRules);
+          setCoach({ ...newCoach, currentTeamId: selectedTeamId });
+          const pickedTeam =
+            teams.find((t) => t.id === selectedTeamId) || teams[0];
+          setSchedule(generateSeasonSchedule(pickedTeam, teams));
+          setAdGoals(generateAdGoals(pickedTeam));
+          setTeams((prev) =>
+            prev.map((t) =>
+              t.id === selectedTeamId
+                ? {
+                    ...t,
+                    offensiveScheme: newCoach.preferredOffense,
+                    defensiveScheme: newCoach.preferredDefense,
+                  }
+                : t,
+            ),
+          );
+        }}
+      />
+    );
+  }
+
+  const userTeam = teams.find((t) => t.id === coach.currentTeamId) || teams[0];
+  const teamRoster = players
+    .filter((p) => p.teamId === userTeam.id)
+    .sort((a, b) => b.ratings.ovr - a.ratings.ovr);
+
+  const cycleAssignedPosition = (playerId: string, currentSlot: Position) => {
+    const nextSlot =
+      POSITIONS[(POSITIONS.indexOf(currentSlot) + 1) % POSITIONS.length];
+    setPlayers((prev) =>
+      prev.map((p) =>
+        p.id === playerId ? { ...p, assignedSlot: nextSlot } : p,
+      ),
+    );
+  };
+
+  const handleUpdatePlayer = (playerId: string, updates: Partial<Player>) => {
+    setPlayers((prev) =>
+      prev.map((p) => (p.id === playerId ? { ...p, ...updates } : p)),
+    );
+  };
+
+  const handleSetStarter = (slot: Position, playerId: string) => {
+    setPlayers((prev) =>
+      prev.map((p) => {
+        if (p.teamId !== userTeam.id) return p;
+        if (p.id === playerId) {
+          return {
+            ...p,
+            isStarter: true,
+            assignedSlot: slot,
+            isRedshirt: false,
+          };
+        }
+        if (p.isStarter && p.assignedSlot === slot) {
+          return { ...p, isStarter: false };
+        }
+        return p;
+      }),
+    );
+  };
+
+  const handleAutoBalanceMinutes = () => {
+    const active = teamRoster.filter((p) => !p.isRedshirt);
+    const distribution = [32, 30, 28, 28, 26, 18, 15, 13, 10]; // Sums to 200
+    const updatedMap = new Map<string, number>();
+
+    active.forEach((p, idx) => {
+      updatedMap.set(p.id, distribution[idx] ?? 0);
+    });
+
+    setPlayers((prev) =>
+      prev.map((p) =>
+        updatedMap.has(p.id)
+          ? { ...p, targetMinutes: updatedMap.get(p.id)! }
+          : p,
+      ),
+    );
+  };
+
+  const nextScheduledGame = schedule.find((g) => !g.played) || null;
+  const nextOpponent = nextScheduledGame
+    ? teams.find((t) => t.id === nextScheduledGame.opponentId) || null
+    : null;
+
+  const startNextGame = (mode: "instant" | "coach") => {
+    if (!nextScheduledGame || !nextOpponent) return;
+    const oppRoster = players.filter((p) => p.teamId === nextOpponent.id);
+    const session = nextScheduledGame.isHome
+      ? initGameSession(userTeam, nextOpponent, teamRoster, oppRoster, true)
+      : initGameSession(nextOpponent, userTeam, oppRoster, teamRoster, false);
+    setActiveGame({ session, mode });
+  };
+
+  const handleFinishGame = (finalSession: LiveGameSession) => {
+    const userScore = finalSession.userIsHome
+      ? finalSession.homeScore
+      : finalSession.awayScore;
+    const oppScore = finalSession.userIsHome
+      ? finalSession.awayScore
+      : finalSession.homeScore;
+    const userWon = userScore > oppScore;
+    const oppTeam = finalSession.userIsHome
+      ? finalSession.awayTeam
+      : finalSession.homeTeam;
+
+    if (activeGame?.tournamentMatchupId && tournament) {
+      const updatedBracket = advanceBracketRound(
+        tournament,
+        userTeam.id,
+        teams,
+        players,
+        {
+          matchupId: activeGame.tournamentMatchupId,
+          scoreA: finalSession.homeScore,
+          scoreB: finalSession.awayScore,
+        },
+      );
+      setTournament(updatedBracket);
+
+      const userWonTitle = updatedBracket.championId === userTeam.id;
+      setCoach((prev) =>
+        prev
+          ? {
+              ...prev,
+              ncaaTourneyWins: prev.ncaaTourneyWins + (userWon ? 1 : 0),
+              ncaaTourneyLosses: prev.ncaaTourneyLosses + (userWon ? 0 : 1),
+              championships: prev.championships + (userWonTitle ? 1 : 0),
+              xpPoints:
+                prev.xpPoints + (userWonTitle ? 300 : userWon ? 60 : 15),
+            }
+          : prev,
+      );
+      setActiveGame(null);
+      return;
+    }
+
+    if (nextScheduledGame) {
+      setSchedule((prev) =>
+        prev.map((g) =>
+          g.id === nextScheduledGame.id
+            ? { ...g, played: true, userScore, oppScore }
+            : g,
+        ),
+      );
+    }
+
+    const newWins = userTeam.wins + (userWon ? 1 : 0);
+    const newConfWins =
+      userTeam.confWins + (userWon && nextScheduledGame?.isConference ? 1 : 0);
+
+    setAdGoals((prev) =>
+      prev.map((goal) => {
+        if (goal.completed) return goal;
+        if (goal.type === "WINS" && newWins >= goal.targetValue)
+          return { ...goal, completed: true };
+        if (goal.type === "CONF_WINS" && newConfWins >= goal.targetValue)
+          return { ...goal, completed: true };
+        if (
+          goal.type === "PRESTIGE_UPSET" &&
+          userWon &&
+          oppTeam.prestige > userTeam.prestige
+        ) {
+          return { ...goal, completed: true };
+        }
+        return goal;
+      }),
+    );
+
+    const isConf = Boolean(nextScheduledGame?.isConference);
+
+    setTeams((prev) => {
+      const withUserGame = prev.map((t) => {
+        if (t.id === userTeam.id) {
+          return {
+            ...t,
+            wins: t.wins + (userWon ? 1 : 0),
+            losses: t.losses + (userWon ? 0 : 1),
+            confWins: t.confWins + (isConf && userWon ? 1 : 0),
+            confLosses: t.confLosses + (isConf && !userWon ? 1 : 0),
+            streak: userWon
+              ? t.streak > 0
+                ? t.streak + 1
+                : 1
+              : t.streak < 0
+                ? t.streak - 1
+                : -1,
+          };
+        }
+        if (t.id === oppTeam.id) {
+          return {
+            ...t,
+            wins: t.wins + (userWon ? 0 : 1),
+            losses: t.losses + (userWon ? 1 : 0),
+            confWins: t.confWins + (isConf && !userWon ? 1 : 0),
+            confLosses: t.confLosses + (isConf && userWon ? 1 : 0),
+            streak: !userWon
+              ? t.streak > 0
+                ? t.streak + 1
+                : 1
+              : t.streak < 0
+                ? t.streak - 1
+                : -1,
+          };
+        }
+        return t;
+      });
+
+      return simulateLeagueGameDay(
+        withUserGame,
+        userTeam.id,
+        oppTeam.id,
+        isConf,
+      );
+    });
+
+    const prestigeGap = oppTeam.prestige - userTeam.prestige;
+    const isBuyGame = prestigeGap >= 15 || oppTeam.tier !== userTeam.tier;
+    const margin = Math.abs(userScore - oppScore);
+    const diffXpMult =
+      rules.difficulty === "Casual"
+        ? 1.2
+        : rules.difficulty === "Hardcore"
+          ? 0.8
+          : 1.0;
+
+    let earnedXp = 8; // Base loss XP
+    if (userWon) {
+      // Base win XP (20) + prestige bonus (up to +30) + massive Buy Game upset bonus (+45)
+      const prestigeBonus = Math.max(
+        -5,
+        Math.min(30, Math.round(prestigeGap * 1.2)),
+      );
+      earnedXp = 20 + prestigeBonus + (isBuyGame ? 45 : 0);
+    } else if (isBuyGame && margin <= 9) {
+      // Kept a Buy Game within single digits -> pays win-equivalent XP!
+      earnedXp = 22;
+    }
+
+    const finalXp = Math.max(5, Math.round(earnedXp * diffXpMult));
+
+    setCoach((prev) =>
+      prev
+        ? {
+            ...prev,
+            careerWins: prev.careerWins + (userWon ? 1 : 0),
+            careerLosses: prev.careerLosses + (userWon ? 0 : 1),
+            xpPoints: prev.xpPoints + finalXp,
+          }
+        : prev,
+    );
+
+    setActiveGame(null);
+  };
+
+  const handleEnterPostseason = () => {
+    setTournament(createConferenceTournament(userTeam, teams));
+  };
+
+  const handlePlayTournamentGame = (
+    matchup: BracketMatchup,
+    mode: "coach" | "instant",
+  ) => {
+    const teamA = teams.find((t) => t.id === matchup.teamAId)!;
+    const teamB = teams.find((t) => t.id === matchup.teamBId)!;
+    const rosterA = players.filter((p) => p.teamId === teamA.id);
+    const rosterB = players.filter((p) => p.teamId === teamB.id);
+    const userIsHome = teamA.id === userTeam.id;
+
+    const session = initGameSession(teamA, teamB, rosterA, rosterB, userIsHome);
+    setActiveGame({ session, mode, tournamentMatchupId: matchup.id });
+  };
+
+  const handleStartOffseason = () => {
+    if (!rules || !coach) return;
+    const report = runOffseason(
+      seasonYear,
+      userTeam,
+      teams,
+      players,
+      coach,
+      rules,
+      adGoals,
+    );
+    setOffseasonReport(report);
+  };
+
+  const handleAcceptDivisionJump = (invite: DivisionJumpInvite) => {
+    setOffseasonReport((prev) =>
+      prev
+        ? {
+            ...prev,
+            updatedTeams: applyDivisionJump(
+              prev.updatedTeams,
+              invite,
+              seasonYear,
+            ),
+          }
+        : prev,
+    );
+  };
+
+  const handleBeginNextSeason = (finalCoach: Coach, selectedTeamId: string) => {
+    if (!offseasonReport) return;
+    const nextYear = seasonYear + 1;
+    const updatedTeams = offseasonReport.updatedTeams.map((t) =>
+      t.id === selectedTeamId
+        ? {
+            ...t,
+            offensiveScheme: finalCoach.preferredOffense,
+            defensiveScheme: finalCoach.preferredDefense,
+          }
+        : t,
+    );
+    const nextUserTeam =
+      updatedTeams.find((t) => t.id === selectedTeamId) || updatedTeams[0];
+
+    setTeams(updatedTeams);
+    setPlayers(offseasonReport.updatedPlayers);
+    setCoach({ ...finalCoach, currentTeamId: selectedTeamId });
+    setSeasonYear(nextYear);
+    setSchedule(generateSeasonSchedule(nextUserTeam, updatedTeams));
+    setAdGoals(generateAdGoals(nextUserTeam));
+    setOffseasonReport(null);
+    setShowRecruiting(true);
+  };
+
+  const handleCompleteRecruiting = (signedPlayers: Player[]) => {
+    const mergedPlayers = [...players, ...signedPlayers];
+    const newUserRoster = mergedPlayers.filter((p) => p.teamId === userTeam.id);
+    const top8 = [...newUserRoster]
+      .sort((a, b) => b.ratings.ovr - a.ratings.ovr)
+      .slice(0, 8);
+    const newOff = Math.round(
+      top8.reduce((s, p) => s + p.ratings.off, 0) / Math.max(1, top8.length),
+    );
+    const newDef = Math.round(
+      top8.reduce((s, p) => s + p.ratings.def, 0) / Math.max(1, top8.length),
+    );
+    const newPower = Math.round((newOff + newDef) / 2);
+
+    setPlayers(mergedPlayers);
+    setTeams((prev) =>
+      prev.map((t) =>
+        t.id === userTeam.id
+          ? { ...t, power: newPower, offRating: newOff, defRating: newDef }
+          : t,
+      ),
+    );
+    setShowRecruiting(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-bg-main text-zinc-100 max-w-2xl mx-auto pb-24">
+      {/* Top School Header */}
+      <div className="bg-bg-card border-b border-zinc-800 px-4 pt-4 pb-3 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div
+            className="w-11 h-11 rounded-xl flex items-center justify-center font-black text-xs text-white shadow"
+            style={{ backgroundColor: userTeam.primaryColor }}
+          >
+            {userTeam.abbreviation}
+          </div>
+          <div>
+            <div className="font-bold text-lg text-white leading-tight">
+              {userTeam.name} ({userTeam.abbreviation})
+            </div>
+            <div className="text-xs text-zinc-400">
+              {userTeam.mascot} · {userTeam.tier} ·{" "}
+              {userTeam.culture.replace("_", " ")}
+            </div>
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-xs font-bold text-accent-purpleLight">
+            {coach.firstName} {coach.lastName}
+          </div>
+          <div className="text-[11px] text-zinc-400">Season {seasonYear}</div>
+        </div>
+      </div>
+
+      {/* Conference / Next Game Banner */}
+      <div
+        className="grid grid-cols-3 text-center py-2.5 px-2 text-white shadow-inner"
+        style={{ backgroundColor: userTeam.primaryColor }}
+      >
+        <div>
+          <div className="text-[10px] uppercase tracking-wider opacity-80">
+            Conference
+          </div>
+          <div className="font-bold text-sm">{userTeam.conferenceId}</div>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-wider opacity-80">
+            Tier
+          </div>
+          <div className="font-bold text-sm">{userTeam.tier}</div>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-wider opacity-80">
+            Next Game
+          </div>
+          <div className="font-bold text-sm">
+            {nextScheduledGame && nextOpponent
+              ? `${nextScheduledGame.isHome ? "vs" : "@"} ${nextOpponent.abbreviation}`
+              : "SEASON DONE"}
+          </div>
+        </div>
+      </div>
+
+      {/* TAB 1: HOME OVERVIEW */}
+      {activeTab === "Home" && (
+        <div className="p-4 space-y-5">
+          {/* Play Next Game or Advance to Offseason */}
+          {nextScheduledGame ? (
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={() => startNextGame("coach")}
+                className="py-3.5 px-4 rounded-2xl bg-accent-purple hover:bg-accent-purpleLight text-white font-bold text-sm shadow-lg shadow-accent-purple/25 transition"
+              >
+                Coach Game (Critical Moments)
+              </button>
+              <button
+                onClick={() => startNextGame("instant")}
+                className="py-3.5 px-4 rounded-2xl bg-bg-card border border-zinc-700 hover:bg-zinc-800 text-white font-bold text-sm transition"
+              >
+                Instant Sim
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={handleEnterPostseason}
+              className="w-full py-4 px-4 rounded-2xl bg-accent-green hover:bg-green-400 text-zinc-950 font-black text-sm shadow-lg transition"
+            >
+              Season Complete — Enter {seasonYear} Postseason
+            </button>
+          )}
+
+          {/* View Schedule Button */}
+          <button
+            onClick={() => setShowSchedule(true)}
+            className="w-full py-2.5 px-4 rounded-xl bg-bg-card border border-zinc-800 hover:border-accent-purple/50 text-zinc-200 font-bold text-xs flex items-center justify-center gap-2 transition"
+          >
+            <Calendar className="w-4 h-4 text-accent-purpleLight" />
+            View Schedule & Non-Conference Market (
+            {schedule.filter((g) => g.played).length}/{schedule.length} Played)
+          </button>
+
+          {/* AD Season Expectations */}
+          {rules.enableAdFiring && adGoals.length > 0 && (
+            <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 space-y-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                AD Season Expectations
+              </div>
+              {adGoals.map((goal) => (
+                <div
+                  key={goal.id}
+                  className="flex items-center justify-between text-xs"
+                >
+                  <div className="flex items-center gap-2">
+                    {goal.completed ? (
+                      <CheckCircle2 className="w-4 h-4 text-accent-green shrink-0" />
+                    ) : (
+                      <Circle className="w-4 h-4 text-zinc-600 shrink-0" />
+                    )}
+                    <span
+                      className={
+                        goal.completed
+                          ? "line-through text-zinc-500"
+                          : "text-zinc-200"
+                      }
+                    >
+                      {goal.description}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold text-accent-purpleLight">
+                    +{goal.rewardXp} XP
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* 4x5 Matrix Grid */}
+          <div className="grid grid-cols-5 gap-y-4 text-center bg-bg-card border border-zinc-800/80 rounded-2xl p-4">
+            <div>
+              <div className="text-[10px] text-zinc-500">WINS</div>
+              <div className="text-lg font-bold">{userTeam.wins}</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">LOSSES</div>
+              <div className="text-lg font-bold">{userTeam.losses}</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">WIN %</div>
+              <div className="text-lg font-bold">.000</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">STRK</div>
+              <div className="text-lg font-bold">--</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">PROJ SEED</div>
+              <div className="text-lg font-bold">--</div>
+            </div>
+
+            <div>
+              <div className="text-[10px] text-zinc-500">POWER</div>
+              <div className={`text-lg ${getRatingColor(userTeam.power)}`}>
+                {userTeam.power}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">OVERALL</div>
+              <div className={`text-lg ${getRatingColor(userTeam.power)}`}>
+                {userTeam.power}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">OFFENSE</div>
+              <div className={`text-lg ${getRatingColor(userTeam.offRating)}`}>
+                {userTeam.offRating}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">DEFENSE</div>
+              <div className={`text-lg ${getRatingColor(userTeam.defRating)}`}>
+                {userTeam.defRating}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">PRESTIGE</div>
+              <div className={`text-lg ${getRatingColor(userTeam.prestige)}`}>
+                {userTeam.prestige}
+              </div>
+            </div>
+
+            <div>
+              <div className="text-[10px] text-zinc-500">Q1</div>
+              <div className="text-base font-bold">0-0</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">Q2</div>
+              <div className="text-base font-bold">0-0</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">Q3</div>
+              <div className="text-base font-bold">0-0</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">Q4</div>
+              <div className="text-base font-bold">0-0</div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">WAB</div>
+              <div className="text-base font-bold">
+                {userTeam.wab.toFixed(1)}
+              </div>
+            </div>
+          </div>
+
+          {/* Information List */}
+          <div className="bg-bg-card border border-zinc-800/80 rounded-2xl divide-y divide-zinc-800/70 text-sm">
+            <div className="px-4 py-3 flex justify-between">
+              <span className="text-zinc-400">Offense Scheme</span>
+              <span className="font-semibold">{userTeam.offensiveScheme}</span>
+            </div>
+            <div className="px-4 py-3 flex justify-between">
+              <span className="text-zinc-400">Defense Scheme</span>
+              <span className="font-semibold">{userTeam.defensiveScheme}</span>
+            </div>
+            <div className="px-4 py-3 flex justify-between">
+              <span className="text-zinc-400">Institutional Culture</span>
+              <span className="font-semibold text-accent-purpleLight">
+                {userTeam.culture.replace("_", " ")}
+              </span>
+            </div>
+            <div className="px-4 py-3 flex justify-between">
+              <span className="text-zinc-400">Transfer Portal Rule</span>
+              <span className="font-semibold">{rules.portalMode}</span>
+            </div>
+            <div className="px-4 py-3 flex justify-between">
+              <span className="text-zinc-400">SOS</span>
+              <span className="font-semibold">{userTeam.sos.toFixed(3)}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: PROGRAM & ROSTER DETAILS TABLE */}
+      {activeTab === "Program" && (
+        <div className="p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-white">Roster Details</h2>
+              <p className="text-xs text-zinc-400">
+                Tap any player's POS badge to test Positional Fluidity
+              </p>
+            </div>
+            <div className="flex gap-1.5">
+              <button
+                onClick={() => setRosterSubTab("Ratings")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
+                  rosterSubTab === "Ratings"
+                    ? "bg-accent-purple text-white"
+                    : "bg-bg-card text-zinc-400"
+                }`}
+              >
+                Ratings
+              </button>
+              <button
+                onClick={() => setRosterSubTab("Rotation")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
+                  rosterSubTab === "Rotation"
+                    ? "bg-accent-purple text-white"
+                    : "bg-bg-card text-zinc-400"
+                }`}
+              >
+                Rotation
+              </button>
+              <button
+                onClick={() => setRosterSubTab("Positional_Fluidity")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
+                  rosterSubTab === "Positional_Fluidity"
+                    ? "bg-accent-purple text-white"
+                    : "bg-bg-card text-zinc-400"
+                }`}
+              >
+                Archetypes
+              </button>
+            </div>
+          </div>
+
+          {rosterSubTab === "Rotation" ? (
+            <RotationManager
+              roster={teamRoster}
+              scheme={userTeam.offensiveScheme}
+              enableRedshirting={rules.enableRedshirting}
+              seasonStarted={schedule.some((g) => g.played)}
+              onUpdatePlayer={handleUpdatePlayer}
+              onSetStarter={handleSetStarter}
+              onAutoBalance={handleAutoBalanceMinutes}
+            />
+          ) : rosterSubTab === "Ratings" ? (
+            <div className="overflow-x-auto bg-bg-card border border-zinc-800/80 rounded-2xl">
+              <table className="w-full text-xs text-center">
+                <thead>
+                  <tr className="border-b border-zinc-800 text-[10px] text-zinc-400 uppercase">
+                    <th className="py-3 px-2 text-left">Player</th>
+                    <th className="py-3 px-1.5">Slot</th>
+                    <th className="py-3 px-1.5 text-accent-purpleLight">OVR</th>
+                    <th className="py-3 px-1.5">POT</th>
+                    <th className="py-3 px-1.5">OFF</th>
+                    <th className="py-3 px-1.5">DEF</th>
+                    <th className="py-3 px-1.5">SHT</th>
+                    <th className="py-3 px-1.5">HDL</th>
+                    <th className="py-3 px-1.5">PASS</th>
+                    <th className="py-3 px-1.5">REB</th>
+                    <th className="py-3 px-1.5">PER D</th>
+                    <th className="py-3 px-1.5">INT D</th>
+                    <th className="py-3 px-1.5">STL</th>
+                    <th className="py-3 px-1.5">BLK</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/60">
+                  {teamRoster.map((p) => {
+                    const fluid = calculateEffectiveRating(
+                      p,
+                      p.assignedSlot,
+                      userTeam.offensiveScheme,
+                    );
+                    return (
+                      <tr key={p.id} className="hover:bg-bg-hover">
+                        <td className="py-2.5 px-2 text-left whitespace-nowrap">
+                          <div className="font-bold text-white">
+                            {p.firstName[0]}. {p.lastName}
+                          </div>
+                          <div className="text-[10px] text-zinc-500">
+                            {p.classYear} · {Math.floor(p.heightInches / 12)}'
+                            {p.heightInches % 12}" · Nat {p.naturalPos}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-1.5">
+                          <button
+                            onClick={() =>
+                              cycleAssignedPosition(p.id, p.assignedSlot)
+                            }
+                            className="px-2 py-1 rounded bg-zinc-800 hover:bg-accent-purple/30 text-white font-bold flex items-center gap-1 mx-auto"
+                            title="Click to cycle position slot"
+                          >
+                            <span>{p.assignedSlot}</span>
+                            <RefreshCw className="w-2.5 h-2.5 text-zinc-400" />
+                          </button>
+                        </td>
+                        <td
+                          className={`py-2.5 px-1.5 ${getRatingColor(fluid.effectiveOvr)}`}
+                        >
+                          {fluid.effectiveOvr}
+                          {fluid.delta !== 0 && (
+                            <span
+                              className={`block text-[9px] ${fluid.delta > 0 ? "text-accent-green" : "text-accent-red"}`}
+                            >
+                              (
+                              {fluid.delta > 0
+                                ? `+${fluid.delta}`
+                                : fluid.delta}
+                              )
+                            </span>
+                          )}
+                        </td>
+                        <td
+                          className={`py-2.5 px-1.5 ${getRatingColor(p.ratings.pot)}`}
+                        >
+                          {p.ratings.pot}
+                        </td>
+                        <td
+                          className={`py-2.5 px-1.5 ${getRatingColor(p.ratings.off)}`}
+                        >
+                          {p.ratings.off}
+                        </td>
+                        <td
+                          className={`py-2.5 px-1.5 ${getRatingColor(p.ratings.def)}`}
+                        >
+                          {p.ratings.def}
+                        </td>
+                        <td
+                          className={`py-2.5 px-1.5 ${getRatingColor(p.ratings.sht)}`}
+                        >
+                          {p.ratings.sht}
+                        </td>
+                        <td className="py-2.5 px-1.5 text-zinc-300">
+                          {p.ratings.hdl}
+                        </td>
+                        <td className="py-2.5 px-1.5 text-zinc-300">
+                          {p.ratings.pass}
+                        </td>
+                        <td className="py-2.5 px-1.5 text-zinc-300">
+                          {p.ratings.reb}
+                        </td>
+                        <td className="py-2.5 px-1.5 text-zinc-300">
+                          {p.ratings.perD}
+                        </td>
+                        <td className="py-2.5 px-1.5 text-zinc-300">
+                          {p.ratings.intD}
+                        </td>
+                        <td className="py-2.5 px-1.5 text-zinc-300">
+                          {p.ratings.stl}
+                        </td>
+                        <td className="py-2.5 px-1.5 text-zinc-300">
+                          {p.ratings.blk}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {teamRoster.map((p) => {
+                const fluid = calculateEffectiveRating(
+                  p,
+                  p.assignedSlot,
+                  userTeam.offensiveScheme,
+                );
+                return (
+                  <div
+                    key={p.id}
+                    className="bg-bg-card border border-zinc-800 rounded-2xl p-3.5 flex items-center justify-between"
+                  >
+                    <div>
+                      <div className="font-bold text-white text-sm">
+                        {p.firstName} {p.lastName}{" "}
+                        <span className="text-xs text-zinc-400">
+                          ({p.classYear} · {p.naturalPos})
+                        </span>
+                      </div>
+                      <div className="text-xs text-accent-purpleLight font-semibold mt-0.5">
+                        Archetype: {p.archetype}
+                      </div>
+                      <div className="text-[11px] text-zinc-400 mt-1">
+                        3PT: {p.ratings.threePt} · MID: {p.ratings.mid} · INS:{" "}
+                        {p.ratings.ins} · IQ: {p.ratings.iq} · CON:{" "}
+                        {p.ratings.con}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <button
+                        onClick={() =>
+                          cycleAssignedPosition(p.id, p.assignedSlot)
+                        }
+                        className="px-3 py-1.5 rounded-xl bg-zinc-800 text-xs font-bold text-white"
+                      >
+                        Slot: {p.assignedSlot} ({fluid.effectiveOvr} OVR)
+                      </button>
+                      <div className="text-[10px] text-zinc-400 mt-1">
+                        Fit: {fluid.fitLabel}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 4: MY DYNASTY SCREEN */}
+      {activeTab === "Dynasty" && (
+        <div className="p-4 space-y-5">
+          <h1 className="text-2xl font-bold text-white">My Dynasty</h1>
+          <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div className="font-bold text-lg text-white">
+                {coach.firstName} {coach.lastName}
+              </div>
+              <div className="text-xs text-zinc-400">
+                Age {coach.age} · {userTeam.name} · Alma Mater:{" "}
+                {coach.almaMater}
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-2xl font-black text-white">
+                {coach.prestige}
+              </div>
+              <div className="text-[10px] text-zinc-400 uppercase">
+                Prestige
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 gap-y-4 text-center bg-bg-card border border-zinc-800 rounded-2xl p-4">
+            <div>
+              <div className="text-[10px] text-zinc-500">OFFENSE</div>
+              <div className={`text-lg ${getRatingColor(coach.offense)}`}>
+                {coach.offense}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">DEFENSE</div>
+              <div className={`text-lg ${getRatingColor(coach.defense)}`}>
+                {coach.defense}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">RECRUIT</div>
+              <div className={`text-lg ${getRatingColor(coach.recruit)}`}>
+                {coach.recruit}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] text-zinc-500">DEVELOP</div>
+              <div className={`text-lg ${getRatingColor(coach.develop)}`}>
+                {coach.develop}
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={handleResetDynasty}
+            className="w-full py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 font-bold text-xs transition"
+          >
+            Delete Save & Start New Dynasty
+          </button>
+        </div>
+      )}
+
+      {/* TAB 3: LEAGUE SCREEN */}
+      {activeTab === "League" && (
+        <div className="p-4 space-y-3">
+          <h2 className="text-xl font-bold text-white">
+            Conference Standings ({teams.length} Programs)
+          </h2>
+          <ConferenceStandings teams={teams} userTeam={userTeam} />
+        </div>
+      )}
+
+      {/* Bottom Navigation Bar */}
+      <div className="fixed bottom-0 left-0 right-0 bg-bg-card border-t border-zinc-800 px-6 py-2.5 flex justify-between items-center max-w-2xl mx-auto">
+        {[
+          { id: "Home", icon: Home, label: "Home" },
+          { id: "Program", icon: Users, label: "Program" },
+          { id: "League", icon: Trophy, label: "League" },
+          { id: "Dynasty", icon: Crown, label: "Dynasty" },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id as typeof activeTab)}
+              className={`flex flex-col items-center gap-1 text-xs font-medium ${
+                active
+                  ? "text-accent-purpleLight"
+                  : "text-zinc-500 hover:text-zinc-300"
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {activeGame && (
+        <GameModal
+          initialSession={activeGame.session}
+          initialMode={activeGame.mode}
+          onFinishGame={handleFinishGame}
+        />
+      )}
+
+      {showSchedule && (
+        <ScheduleModal
+          userTeam={userTeam}
+          allTeams={teams}
+          schedule={schedule}
+          onSwapOpponent={(gameId, newOppId, isHome) =>
+            setSchedule((prev) =>
+              prev.map((g) =>
+                g.id === gameId ? { ...g, opponentId: newOppId, isHome } : g,
+              ),
+            )
+          }
+          onClose={() => setShowSchedule(false)}
+        />
+      )}
+
+      {tournament && (
+        <TournamentModal
+          bracket={tournament}
+          userTeam={userTeam}
+          allTeams={teams}
+          onPlayUserMatchup={handlePlayTournamentGame}
+          onSimRound={() =>
+            setTournament((b) =>
+              b ? advanceBracketRound(b, userTeam.id, teams, players) : null,
+            )
+          }
+          onProceedToOffseason={() => {
+            if (tournament.stage === "CONFERENCE") {
+              setTournament(
+                createPostseasonBracket(userTeam, teams, tournament.championId),
+              );
+            } else {
+              setTournament(null);
+              handleStartOffseason();
+            }
+          }}
+        />
+      )}
+
+      {offseasonReport && (
+        <OffseasonModal
+          report={offseasonReport}
+          onAcceptDivisionJump={handleAcceptDivisionJump}
+          onStartNextSeason={handleBeginNextSeason}
+        />
+      )}
+      {showRecruiting && (
+        <RecruitingModal
+          seasonYear={seasonYear}
+          team={userTeam}
+          currentRoster={teamRoster}
+          coach={coach}
+          portalEnabled={
+            !String(rules.portalMode).toLowerCase().includes("off")
+          }
+          onCompleteRecruiting={handleCompleteRecruiting}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;

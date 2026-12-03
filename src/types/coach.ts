@@ -1,0 +1,70 @@
+import type { LeagueTier, OffensiveScheme, DefensiveScheme } from './team';
+
+export type CoachMasteryBadge =
+  | 'Diamond_Polisher'   // Increases positive Mystery POT roll chance by +12%
+  | 'Positional_Guru'    // Reduces out-of-position fluidity penalties by 50%
+  | 'Giant_Killer'       // +5 team IQ and shooting boost vs opponents with +15 higher Prestige
+  | 'Portal_Shark'       // +20% interest boost when recruiting JuCo & Transfer Portal players
+  | 'Mentor_Discipline'; // Slashes JuCo/underclassman negative academic/focus roll chance in half
+
+export interface CoachAvatar {
+  skinTone: string;
+  hairStyle: 'Short' | 'Buzz' | 'Parted' | 'Bald' | 'Curly';
+  facialHair: 'None' | 'Stubble' | 'Beard' | 'Mustache' | 'Goatee';
+  glasses: 'None' | 'Round' | 'Square';
+  hairColor: string;
+  suitColor: string;
+}
+
+export interface CoachSeasonHistory {
+  year: number;
+  teamId: string;
+  teamName: string;
+  tier: LeagueTier;
+  prestigeAtEnd: number;
+  wins: number;
+  losses: number;
+  confWins: number;
+  confLosses: number;
+  postseasonResult: string; // e.g., "Missed", "NIT R1", "D3 Elite 8", "NCAA Sweet 16", "National Champ"
+}
+
+export interface Coach {
+  id: string;
+  firstName: string;
+  lastName: string;
+  age: number;
+  almaMater: string;
+  currentTeamId: string;
+  prestige: number;
+  xpPoints: number;
+
+  // Core 4 Attributes (Start at 40-60 depending on Starting Experience)
+  offense: number;
+  defense: number;
+  recruit: number;
+  develop: number;
+
+  preferredOffense: OffensiveScheme;
+  preferredDefense: DefensiveScheme;
+  avatar: CoachAvatar;
+  badges: CoachMasteryBadge[];
+
+  // Career Totals (Matching "My Dynasty" screen)
+  careerWins: number;
+  careerLosses: number;
+  confWins: number;
+  confLosses: number;
+  confTourneyWins: number;
+  confTourneyLosses: number;
+  ncaaTourneyWins: number;
+  ncaaTourneyLosses: number;
+  tournamentsMade: number;
+  finalFours: number;
+  championships: number;
+  playersDrafted: number;
+  hallOfFamers: number;
+  natlCoachOfYear: number;
+  confCoachOfYear: number;
+  history: CoachSeasonHistory[];
+}

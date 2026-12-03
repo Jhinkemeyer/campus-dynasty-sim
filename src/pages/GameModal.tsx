@@ -1,0 +1,325 @@
+import React, { useState } from 'react';
+import { FastForward, Play, AlertTriangle, Shield, Flame, Clock } from 'lucide-react';
+import type { LiveGameSession } from '../types/game';
+import type { LiveTacticalState, LivePaceSetting, QuickLineupPreset } from '../types/league';
+import type { DefensiveScheme } from '../types/team';
+import { formatClock, simulatePossession, simUntilNextCriticalMoment, simToEnd } from '../engine/gameSim';
+import { TacticalCourt2D } from '../components/court/TacticalCourt2D';
+
+interface Props {
+  initialSession: LiveGameSession;
+  initialMode: 'instant' | 'coach';
+  onFinishGame: (finalSession: LiveGameSession) => void;
+}
+
+export const GameModal: React.FC<Props> = ({ initialSession, initialMode, onFinishGame }) => {
+  const userTeam = initialSession.userIsHome ? initialSession.homeTeam : initialSession.awayTeam;
+
+  const [tactics, setTactics] = useState<LiveTacticalState>({
+    pace: 'Normal',
+    offensiveScheme: userTeam.offensiveScheme,
+    defensiveScheme: userTeam.defensiveScheme,
+    activePreset: 'Standard Rotation',
+    pressActive: userTeam.defensiveScheme === 'Full-Court Press',
+    intentionalFoul: false,
+  });
+
+  const [session, setSession] = useState<LiveGameSession>(() =>
+    initialMode === 'instant'
+      ? simToEnd(initialSession, {
+          pace: 'Normal',
+          offensiveScheme: userTeam.offensiveScheme,
+          defensiveScheme: userTeam.defensiveScheme,
+          activePreset: 'Standard Rotation',
+          pressActive: userTeam.defensiveScheme === 'Full-Court Press',
+          intentionalFoul: false,
+        })
+      : simUntilNextCriticalMoment(initialSession, {
+          pace: 'Normal',
+          offensiveScheme: userTeam.offensiveScheme,
+          defensiveScheme: userTeam.defensiveScheme,
+          activePreset: 'Standard Rotation',
+          pressActive: userTeam.defensiveScheme === 'Full-Court Press',
+          intentionalFoul: false,
+        })
+  );
+
+  const [postTab, setPostTab] = useState<'PBP' | 'Team' | 'Box'>('Team');
+
+  const pct = (m: number, a: number) => (a === 0 ? '0.0' : ((m / a) * 100).toFixed(1));
+
+  return (
+    <div className="fixed inset-0 z-50 bg-bg-main overflow-y-auto">
+      <div className="max-w-xl mx-auto px-4 py-5 pb-24 space-y-4">
+        {/* Top Scoreboard */}
+        <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs text-white"
+                style={{ backgroundColor: session.awayTeam.primaryColor }}
+              >
+                {session.awayTeam.abbreviation}
+              </div>
+              <div>
+                <div className="font-bold text-white">{session.awayTeam.name}</div>
+                <div className="text-xs text-zinc-400">
+                  {session.awayTeam.wins}-{session.awayTeam.losses} · {session.awayTeam.mascot}
+                </div>
+              </div>
+            </div>
+            <div className="text-3xl font-black text-white">{session.awayScore}</div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs text-white"
+                style={{ backgroundColor: session.homeTeam.primaryColor }}
+              >
+                {session.homeTeam.abbreviation}
+              </div>
+              <div>
+                <div className="font-bold text-white">{session.homeTeam.name}</div>
+                <div className="text-xs text-zinc-400">
+                  {session.homeTeam.wins}-{session.homeTeam.losses} · {session.homeTeam.mascot}
+                </div>
+              </div>
+            </div>
+            <div className="text-3xl font-black text-white">{session.homeScore}</div>
+          </div>
+
+          <div className="text-center text-xs font-bold tracking-widest uppercase text-accent-purpleLight pt-1 border-t border-zinc-800/80">
+            {session.isFinished
+              ? 'FINAL'
+              : `${session.half === 3 ? 'OT' : `${session.half}H`} · ${formatClock(session.secondsRemaining)}`}
+          </div>
+        </div>
+
+        {/* LIVE COACHING VIEW (Shown while game is in progress) */}
+        {!session.isFinished && (
+          <div className="space-y-4">
+            {/* Critical Moment Alert Banner */}
+            {session.activePrompt && (
+              <div className="bg-accent-purple/15 border border-accent-purple/50 rounded-2xl p-3.5 space-y-1">
+                <div className="flex items-center gap-2 font-bold text-accent-purpleLight text-sm">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{session.activePrompt.headline}</span>
+                </div>
+                <p className="text-xs text-zinc-300">{session.activePrompt.description}</p>
+              </div>
+            )}
+
+            {/* 2D Full-Court Visualizer */}
+            <TacticalCourt2D session={session} />
+
+            {/* Latest Play Ticker */}
+            {session.playByPlay[0] && (
+              <div className="bg-bg-card border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-200 flex items-center gap-2">
+                <span className="font-bold text-accent-purpleLight shrink-0">
+                  {session.playByPlay[0].clock}
+                </span>
+                <span>{session.playByPlay[0].text}</span>
+              </div>
+            )}
+
+            {/* Sideline Coaching Controls */}
+            <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-3.5">
+              {/* Quick-Sub Lineup Presets */}
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-bold uppercase text-zinc-400 flex items-center gap-1.5">
+                  <Shield className="w-3.5 h-3.5" /> Quick-Sub Lineup
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(['Standard Rotation', 'Defensive Lock', '3PT Barrage', 'Empty Bench (Develop)'] as QuickLineupPreset[]).map((preset) => (
+                    <button
+                      key={preset}
+                      onClick={() => setTactics({ ...tactics, activePreset: preset })}
+                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition ${
+                        tactics.activePreset === preset
+                          ? 'bg-accent-purple text-white border-accent-purple'
+                          : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pace Selector */}
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-bold uppercase text-zinc-400 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5" /> Offensive Pace
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(['Milk Clock', 'Normal', 'Shoot Early'] as LivePaceSetting[]).map((pace) => (
+                    <button
+                      key={pace}
+                      onClick={() => setTactics({ ...tactics, pace })}
+                      className={`py-2 rounded-xl text-xs font-bold border transition ${
+                        tactics.pace === pace
+                          ? 'bg-accent-purple text-white border-accent-purple'
+                          : 'bg-zinc-900 text-zinc-400 border-zinc-800'
+                      }`}
+                    >
+                      {pace}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Defensive Adjustment & Press */}
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={tactics.defensiveScheme}
+                  onChange={(e) => setTactics({ ...tactics, defensiveScheme: e.target.value as DefensiveScheme })}
+                  className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-semibold text-white"
+                >
+                  <option value="Man-to-Man">Def: Man-to-Man</option>
+                  <option value="Pack Line">Def: Pack Line</option>
+                  <option value="2-3 Zone">Def: 2-3 Zone</option>
+                  <option value="Box-and-One">Def: Box-and-One</option>
+                  <option value="Full-Court Press">Def: Full-Court Press</option>
+                </select>
+                <button
+                  onClick={() => setTactics({ ...tactics, pressActive: !tactics.pressActive })}
+                  className={`py-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 ${
+                    tactics.pressActive
+                      ? 'bg-accent-orange/20 border-accent-orange text-accent-orange'
+                      : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+                  }`}
+                >
+                  <Flame className="w-3.5 h-3.5" /> {tactics.pressActive ? 'Press ON' : 'Full-Court Press'}
+                </button>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                onClick={() => setSession((s) => simulatePossession(s, tactics))}
+                className="py-3 rounded-xl bg-accent-purple text-white font-bold text-xs flex items-center justify-center gap-1.5"
+              >
+                <Play className="w-3.5 h-3.5" /> 1 Play
+              </button>
+              <button
+                onClick={() => setSession((s) => simUntilNextCriticalMoment(s, tactics))}
+                className="py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+              >
+                <FastForward className="w-3.5 h-3.5" /> Next Moment
+              </button>
+              <button
+                onClick={() => setSession((s) => simToEnd(s, tactics))}
+                className="py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 font-bold text-xs"
+              >
+                Sim to Final
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* POST-GAME STATS (Play-by-Play, Team Stats, Box Score) */}
+        {session.isFinished && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-3 bg-bg-card border border-zinc-800 rounded-xl p-1">
+              {(['PBP', 'Team', 'Box'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setPostTab(tab)}
+                  className={`py-2 rounded-lg text-xs font-bold transition ${
+                    postTab === tab ? 'bg-accent-purple text-white' : 'text-zinc-400'
+                  }`}
+                >
+                  {tab === 'PBP' ? 'Play-by-Play' : tab === 'Team' ? 'Team Stats' : 'Box Score'}
+                </button>
+              ))}
+            </div>
+
+            {postTab === 'Team' && (
+              <div className="bg-bg-card border border-zinc-800 rounded-2xl divide-y divide-zinc-800/70 text-xs">
+                {[
+                  ['FG', `${session.awayStats.fgm}-${session.awayStats.fga}`, `${session.homeStats.fgm}-${session.homeStats.fga}`],
+                  ['FG%', `${pct(session.awayStats.fgm, session.awayStats.fga)}%`, `${pct(session.homeStats.fgm, session.homeStats.fga)}%`],
+                  ['3PT', `${session.awayStats.tpm}-${session.awayStats.tpa}`, `${session.homeStats.tpm}-${session.homeStats.tpa}`],
+                  ['FT', `${session.awayStats.ftm}-${session.awayStats.fta}`, `${session.homeStats.ftm}-${session.homeStats.fta}`],
+                  ['Rebounds', `${session.awayStats.orb + session.awayStats.drb}`, `${session.homeStats.orb + session.homeStats.drb}`],
+                  ['Assists', `${session.awayStats.ast}`, `${session.homeStats.ast}`],
+                  ['Turnovers', `${session.awayStats.tov}`, `${session.homeStats.tov}`],
+                  ['Steals', `${session.awayStats.stl}`, `${session.homeStats.stl}`],
+                  ['Blocks', `${session.awayStats.blk}`, `${session.homeStats.blk}`],
+                  ['Possessions', `${session.awayStats.possessions}`, `${session.homeStats.possessions}`],
+                ].map(([label, awayVal, homeVal]) => (
+                  <div key={label} className="grid grid-cols-3 text-center py-2.5 px-3">
+                    <span className="font-bold text-white">{awayVal}</span>
+                    <span className="text-zinc-400">{label}</span>
+                    <span className="font-bold text-white">{homeVal}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {postTab === 'PBP' && (
+              <div className="bg-bg-card border border-zinc-800 rounded-2xl divide-y divide-zinc-800/60 max-h-96 overflow-y-auto text-xs">
+                {session.playByPlay.map((ev) => (
+                  <div key={ev.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-zinc-500 font-mono w-9">{ev.clock}</span>
+                      <span className="font-bold px-1.5 py-0.5 rounded text-[10px] text-white" style={{ backgroundColor: ev.teamColor }}>
+                        {ev.teamAbbr}
+                      </span>
+                      <span className="text-zinc-200">{ev.text}</span>
+                    </div>
+                    <span className="font-bold text-zinc-400 shrink-0">{ev.awayScore}-{ev.homeScore}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {postTab === 'Box' && (
+              <div className="overflow-x-auto bg-bg-card border border-zinc-800 rounded-2xl">
+                <table className="w-full text-xs text-center">
+                  <thead>
+                    <tr className="border-b border-zinc-800 text-[10px] text-zinc-400 uppercase">
+                      <th className="py-2.5 px-2 text-left">{userTeam.abbreviation} Player</th>
+                      <th className="py-2.5 px-1.5">MIN</th>
+                      <th className="py-2.5 px-1.5 text-white">PTS</th>
+                      <th className="py-2.5 px-1.5">REB</th>
+                      <th className="py-2.5 px-1.5">AST</th>
+                      <th className="py-2.5 px-1.5">STL</th>
+                      <th className="py-2.5 px-1.5">FG</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-800/60">
+                    {(session.userIsHome ? session.homeRoster : session.awayRoster)
+                      .map((p) => session.boxScore[p.id])
+                      .filter((line) => line && line.min > 0)
+                      .sort((a, b) => b.pts - a.pts)
+                      .map((line) => (
+                        <tr key={line.playerId}>
+                          <td className="py-2 px-2 text-left font-semibold text-white">{line.name}</td>
+                          <td className="py-2 px-1.5 text-zinc-400">{Math.round(line.min)}</td>
+                          <td className="py-2 px-1.5 font-bold text-accent-purpleLight">{line.pts}</td>
+                          <td className="py-2 px-1.5 text-zinc-300">{line.reb}</td>
+                          <td className="py-2 px-1.5 text-zinc-300">{line.ast}</td>
+                          <td className="py-2 px-1.5 text-zinc-300">{line.stl}</td>
+                          <td className="py-2 px-1.5 text-zinc-400">{line.fgm}-{line.fga}</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <button
+              onClick={() => onFinishGame(session)}
+              className="w-full py-4 rounded-2xl bg-accent-purple hover:bg-accent-purpleLight text-white font-bold text-sm transition"
+            >
+              Continue
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
