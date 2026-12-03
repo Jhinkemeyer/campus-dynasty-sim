@@ -1,31 +1,128 @@
 import type { Team } from "../types/team";
+import type { Player } from "../types/player";
 
 function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5);
 }
 
 function fastSimMatchup(home: Team, away: Team): { homeWon: boolean } {
-  // Expected margin based on Power ratings + 3.5 pt home-court advantage
   const ratingDiff = home.power - away.power + 3.5;
-  // Add realistic basketball variance (roughly +/- 12 pts)
   const variance = (Math.random() + Math.random() + Math.random() - 1.5) * 18;
   return { homeWon: ratingDiff + variance >= 0 };
 }
 
+const ROTATION_MINUTES = [33, 31, 30, 29, 27, 20, 17, 13];
+
+function addSimulatedGameStats(
+  player: Player,
+  minutes: number,
+  isStarter: boolean,
+): Player {
+  const minFactor = minutes / 30;
+  const variance = () => 0.65 + Math.random() * 0.7;
+
+  // Shooting attempts & makes scaled by ratings and minutes
+  const fga = Math.max(
+    1,
+    Math.round(((player.ratings.off - 30) / 5.2) * minFactor * variance()),
+  );
+  const fgPct = Math.min(
+    0.62,
+    Math.max(0.32, 0.36 + (player.ratings.sht - 45) * 0.0045),
+  );
+  const fgm = Math.min(
+    fga,
+    Math.round(fga * fgPct * (0.85 + Math.random() * 0.3)),
+  );
+
+  const threeRate =
+    player.ratings.threePt >= 70
+      ? 0.48
+      : player.ratings.threePt >= 55
+        ? 0.3
+        : 0.1;
+  const tpa = Math.min(fga, Math.round(fga * threeRate));
+  const tpPct = Math.min(
+    0.46,
+    Math.max(0.2, 0.24 + (player.ratings.threePt - 45) * 0.004),
+  );
+  const tpm = Math.min(
+    tpa,
+    Math.min(fgm, Math.round(tpa * tpPct * (0.8 + Math.random() * 0.4))),
+  );
+
+  const fta = Math.max(
+    0,
+    Math.round(((player.ratings.off - 40) / 11) * minFactor * variance()),
+  );
+  const ftm = Math.min(
+    fta,
+    Math.round(fta * (0.65 + (player.ratings.sht - 50) * 0.004)),
+  );
+
+  const pts = (fgm - tpm) * 2 + tpm * 3 + ftm;
+
+  const reb = Math.max(
+    0,
+    Math.round(((player.ratings.reb - 32) / 6.5) * minFactor * variance()),
+  );
+  const orb = Math.min(reb, Math.round(reb * 0.28));
+  const drb = reb - orb;
+
+  const ast = Math.max(
+    0,
+    Math.round(((player.ratings.pass - 35) / 8.5) * minFactor * variance()),
+  );
+  const stl = Math.max(
+    0,
+    Math.round(((player.ratings.stl - 40) / 28) * minFactor * variance()),
+  );
+  const blk = Math.max(
+    0,
+    Math.round(((player.ratings.blk - 40) / 28) * minFactor * variance()),
+  );
+  const tov = Math.max(0, Math.round(1.6 * minFactor * variance()));
+  const pf = Math.min(5, Math.max(0, Math.round(2.0 * minFactor * variance())));
+
+  const s = player.seasonStats;
+  return {
+    ...player,
+    seasonStats: {
+      gp: s.gp + 1,
+      gs: s.gs + (isStarter ? 1 : 0),
+      min: s.min + minutes,
+      pts: s.pts + pts,
+      reb: s.reb + reb,
+      orb: s.orb + orb,
+      drb: s.drb + drb,
+      ast: s.ast + ast,
+      stl: s.stl + stl,
+      blk: s.blk + blk,
+      tov: s.tov + tov,
+      pf: s.pf + pf,
+      fgm: s.fgm + fgm,
+      fga: s.fga + fga,
+      tpm: s.tpm + tpm,
+      tpa: s.tpa + tpa,
+      ftm: s.ftm + ftm,
+      fta: s.fta + fta,
+    },
+  };
+}
+
 export function simulateLeagueGameDay(
   allTeams: Team[],
+  allPlayers: Player[],
   userTeamId: string,
   userOppId: string,
   isConferencePlay: boolean,
-): Team[] {
+): { teams: Team[]; players: Player[] } {
   const results = new Map<string, { won: boolean; isConf: boolean }>();
 
-  // Exclude the user and their opponent (their game was already resolved)
   const aiTeams = allTeams.filter(
     (t) => t.id !== userTeamId && t.id !== userOppId,
   );
 
-  // Group teams: by Tier+Conference during conf play, or just by Tier in non-conf
   const pools = new Map<string, Team[]>();
   aiTeams.forEach((t) => {
     const key = isConferencePlay ? `${t.tier}::${t.conferenceId}` : t.tier;
@@ -46,7 +143,7 @@ export function simulateLeagueGameDay(
     }
   });
 
-  return allTeams.map((team) => {
+  const updatedTeams = allTeams.map((team) => {
     const res = results.get(team.id);
     if (!res) return team;
 
@@ -67,4 +164,33 @@ export function simulateLeagueGameDay(
       streak: nextStreak,
     };
   });
+
+  // Group players by team once (O(N)) and sim top 8 rotation for teams that played
+  const playersByTeam = new Map<string, Player[]>();
+  allPlayers.forEach((p) => {
+    if (!p.teamId) return;
+    const list = playersByTeam.get(p.teamId) || [];
+    list.push(p);
+    playersByTeam.set(p.teamId, list);
+  });
+
+  const updatedPlayerMap = new Map<string, Player>();
+
+  results.forEach((_res, teamId) => {
+    const roster = playersByTeam.get(teamId);
+    if (!roster || roster.length === 0) return;
+
+    const rotation = [...roster]
+      .sort((a, b) => b.ratings.ovr - a.ratings.ovr)
+      .slice(0, 8);
+
+    rotation.forEach((p, idx) => {
+      const mins = ROTATION_MINUTES[idx] || 12;
+      updatedPlayerMap.set(p.id, addSimulatedGameStats(p, mins, idx < 5));
+    });
+  });
+
+  const updatedPlayers = allPlayers.map((p) => updatedPlayerMap.get(p.id) || p);
+
+  return { teams: updatedTeams, players: updatedPlayers };
 }

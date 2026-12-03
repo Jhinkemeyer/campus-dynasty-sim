@@ -4,6 +4,7 @@ import type { Coach } from "../types/coach";
 import type { Team } from "../types/team";
 import type { Player } from "../types/player";
 import type { ScheduledGame, AdGoal } from "../types/schedule";
+import type { NewsArticle } from "../engine/newspaper";
 
 export const SAVE_SLOT_IDS = [
   "slot-1",
@@ -24,6 +25,7 @@ export interface DynastySaveData {
   players: Player[];
   schedule: ScheduledGame[];
   adGoals: AdGoal[];
+  articles?: NewsArticle[];
 }
 
 export interface SaveSlotSummary {

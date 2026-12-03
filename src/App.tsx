@@ -42,6 +42,13 @@ import { SaveHub } from "./pages/SaveHub";
 import { loadSaveSlot, writeSaveSlot, type SaveSlotId } from "./db/saveSlots";
 import { simulateLeagueGameDay } from "./engine/leagueSim";
 import { ConferenceStandings } from "./components/league/ConferenceStandings";
+import { LeagueLeaders } from "./components/league/LeagueLeaders";
+import {
+  generatePreseasonArticle,
+  generateGameRecapArticle,
+  type NewsArticle,
+} from "./engine/newspaper";
+import { LocalNewspaper } from "./components/news/LocalNewspaper";
 import {
   applyDivisionJump,
   type DivisionJumpInvite,
@@ -68,6 +75,10 @@ export function App() {
   const [activeTab, setActiveTab] = useState<
     "Home" | "Program" | "League" | "Dynasty"
   >("Home");
+  const [articles, setArticles] = useState<NewsArticle[]>([]);
+  const [leagueSubTab, setLeagueSubTab] = useState<
+    "standings" | "leaders" | "news"
+  >("standings");
   const [rosterSubTab, setRosterSubTab] = useState<
     "Ratings" | "Rotation" | "Positional_Fluidity"
   >("Ratings");
@@ -115,6 +126,7 @@ export function App() {
         players,
         schedule,
         adGoals,
+        articles,
       });
     }, 1500);
 
@@ -128,6 +140,7 @@ export function App() {
     players,
     schedule,
     adGoals,
+    articles,
   ]);
 
   const handleLoadSlot = async (slotId: SaveSlotId) => {
@@ -140,6 +153,7 @@ export function App() {
     setSeasonYear(saved.seasonYear);
     setSchedule(saved.schedule);
     setAdGoals(saved.adGoals);
+    setArticles(saved.articles || []);
     setActiveSlotId(slotId);
   };
 
@@ -153,6 +167,7 @@ export function App() {
     setSeasonYear(2026);
     setSchedule([]);
     setAdGoals([]);
+    setArticles([]);
     setActiveSlotId(slotId);
   };
 
@@ -201,6 +216,15 @@ export function App() {
             teams.find((t) => t.id === selectedTeamId) || teams[0];
           setSchedule(generateSeasonSchedule(pickedTeam, teams));
           setAdGoals(generateAdGoals(pickedTeam));
+          const pickedRoster = players.filter(
+            (p) => p.teamId === selectedTeamId,
+          );
+          setArticles([
+            generatePreseasonArticle(2026, pickedTeam, pickedRoster, {
+              ...newCoach,
+              currentTeamId: selectedTeamId,
+            }),
+          ]);
           setTeams((prev) =>
             prev.map((t) =>
               t.id === selectedTeamId
@@ -329,6 +353,18 @@ export function App() {
             }
           : prev,
       );
+      const recap = generateGameRecapArticle({
+        seasonYear,
+        gameNumber: userTeam.wins + userTeam.losses + 1,
+        userTeam,
+        oppTeam,
+        userScore,
+        oppScore,
+        roster: players.filter((p) => p.teamId === userTeam.id),
+        coach,
+        isTournament: Boolean(activeGame?.tournamentMatchupId),
+      });
+      setArticles((prev) => [recap, ...prev.slice(0, 49)]);
       setActiveGame(null);
       return;
     }
@@ -367,50 +403,51 @@ export function App() {
 
     const isConf = Boolean(nextScheduledGame?.isConference);
 
-    setTeams((prev) => {
-      const withUserGame = prev.map((t) => {
-        if (t.id === userTeam.id) {
-          return {
-            ...t,
-            wins: t.wins + (userWon ? 1 : 0),
-            losses: t.losses + (userWon ? 0 : 1),
-            confWins: t.confWins + (isConf && userWon ? 1 : 0),
-            confLosses: t.confLosses + (isConf && !userWon ? 1 : 0),
-            streak: userWon
-              ? t.streak > 0
-                ? t.streak + 1
-                : 1
-              : t.streak < 0
-                ? t.streak - 1
-                : -1,
-          };
-        }
-        if (t.id === oppTeam.id) {
-          return {
-            ...t,
-            wins: t.wins + (userWon ? 0 : 1),
-            losses: t.losses + (userWon ? 1 : 0),
-            confWins: t.confWins + (isConf && !userWon ? 1 : 0),
-            confLosses: t.confLosses + (isConf && userWon ? 1 : 0),
-            streak: !userWon
-              ? t.streak > 0
-                ? t.streak + 1
-                : 1
-              : t.streak < 0
-                ? t.streak - 1
-                : -1,
-          };
-        }
-        return t;
-      });
-
-      return simulateLeagueGameDay(
-        withUserGame,
-        userTeam.id,
-        oppTeam.id,
-        isConf,
-      );
+    const withUserGame = teams.map((t) => {
+      if (t.id === userTeam.id) {
+        return {
+          ...t,
+          wins: t.wins + (userWon ? 1 : 0),
+          losses: t.losses + (userWon ? 0 : 1),
+          confWins: t.confWins + (isConf && userWon ? 1 : 0),
+          confLosses: t.confLosses + (isConf && !userWon ? 1 : 0),
+          streak: userWon
+            ? t.streak > 0
+              ? t.streak + 1
+              : 1
+            : t.streak < 0
+              ? t.streak - 1
+              : -1,
+        };
+      }
+      if (t.id === oppTeam.id) {
+        return {
+          ...t,
+          wins: t.wins + (userWon ? 0 : 1),
+          losses: t.losses + (userWon ? 1 : 0),
+          confWins: t.confWins + (isConf && !userWon ? 1 : 0),
+          confLosses: t.confLosses + (isConf && userWon ? 1 : 0),
+          streak: !userWon
+            ? t.streak > 0
+              ? t.streak + 1
+              : 1
+            : t.streak < 0
+              ? t.streak - 1
+              : -1,
+        };
+      }
+      return t;
     });
+
+    const simmedDay = simulateLeagueGameDay(
+      withUserGame,
+      players,
+      userTeam.id,
+      oppTeam.id,
+      isConf,
+    );
+    setTeams(simmedDay.teams);
+    setPlayers(simmedDay.players);
 
     const prestigeGap = oppTeam.prestige - userTeam.prestige;
     const isBuyGame = prestigeGap >= 15 || oppTeam.tier !== userTeam.tier;
@@ -447,7 +484,18 @@ export function App() {
           }
         : prev,
     );
-
+    const recap = generateGameRecapArticle({
+      seasonYear,
+      gameNumber: userTeam.wins + userTeam.losses + 1,
+      userTeam,
+      oppTeam,
+      userScore,
+      oppScore,
+      roster: players.filter((p) => p.teamId === userTeam.id),
+      coach,
+      isTournament: Boolean(activeGame?.tournamentMatchupId),
+    });
+    setArticles((prev) => [recap, ...prev.slice(0, 49)]);
     setActiveGame(null);
   };
 
@@ -519,6 +567,16 @@ export function App() {
     setSeasonYear(nextYear);
     setSchedule(generateSeasonSchedule(nextUserTeam, updatedTeams));
     setAdGoals(generateAdGoals(nextUserTeam));
+    const nextRoster = offseasonReport.updatedPlayers.filter(
+      (p) => p.teamId === selectedTeamId,
+    );
+    setArticles((prev) => [
+      generatePreseasonArticle(nextYear, nextUserTeam, nextRoster, {
+        ...finalCoach,
+        currentTeamId: selectedTeamId,
+      }),
+      ...prev.slice(0, 49),
+    ]);
     setOffseasonReport(null);
     setShowRecruiting(true);
   };
@@ -1066,10 +1124,60 @@ export function App() {
       {/* TAB 3: LEAGUE SCREEN */}
       {activeTab === "League" && (
         <div className="p-4 space-y-3">
-          <h2 className="text-xl font-bold text-white">
-            Conference Standings ({teams.length} Programs)
-          </h2>
-          <ConferenceStandings teams={teams} userTeam={userTeam} />
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-white">
+              League Hub ({teams.length} Programs)
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-3 gap-1.5 bg-bg-card p-1 rounded-xl border border-zinc-800">
+            <button
+              onClick={() => setLeagueSubTab("standings")}
+              className={`py-2 rounded-lg text-xs font-bold transition ${
+                leagueSubTab === "standings"
+                  ? "bg-accent-purple text-white"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Standings
+            </button>
+            <button
+              onClick={() => setLeagueSubTab("leaders")}
+              className={`py-2 rounded-lg text-xs font-bold transition ${
+                leagueSubTab === "leaders"
+                  ? "bg-accent-purple text-white"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Leaders
+            </button>
+            <button
+              onClick={() => setLeagueSubTab("news")}
+              className={`py-2 rounded-lg text-xs font-bold transition ${
+                leagueSubTab === "news"
+                  ? "bg-accent-purple text-white"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Local Paper
+            </button>
+          </div>
+
+          {leagueSubTab === "standings" ? (
+            <ConferenceStandings teams={teams} userTeam={userTeam} />
+          ) : leagueSubTab === "leaders" ? (
+            <LeagueLeaders
+              teams={teams}
+              players={players}
+              userTeam={userTeam}
+            />
+          ) : (
+            <LocalNewspaper
+              userTeam={userTeam}
+              seasonYear={seasonYear}
+              articles={articles}
+            />
+          )}
         </div>
       )}
 
