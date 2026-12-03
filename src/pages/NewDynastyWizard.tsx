@@ -169,6 +169,21 @@ export const NewDynastyWizard: React.FC<Props> = ({
     }
   };
 
+  const handleLoadBuiltInRealWorld = async () => {
+    setPackError(null);
+    setPackStatus("Loading 2026-27 Real-World Pyramid...");
+    try {
+      const res = await fetch("/packs/real-world-2026.json");
+      if (!res.ok) throw new Error("Pack file not found");
+      const parsed = await res.json();
+      applyParsedPack(parsed);
+      setSelectedPack("real-world-2026");
+    } catch {
+      setPackStatus(null);
+      setPackError("Could not load /packs/real-world-2026.json.");
+    }
+  };
+
   // Step 3: Coach Builder State
   const [firstName, setFirstName] = useState("J");
   const [lastName, setLastName] = useState("J");
@@ -591,6 +606,14 @@ export const NewDynastyWizard: React.FC<Props> = ({
                 {packError}
               </div>
             )}
+
+            <button
+              type="button"
+              onClick={handleLoadBuiltInRealWorld}
+              className="w-full py-3 rounded-xl bg-accent-green/15 border border-accent-green/40 hover:bg-accent-green/25 text-xs font-bold text-accent-green transition"
+            >
+              Load 2026/27 Real-World NCAA Pack (360+ Real D1 + Lower Tiers)
+            </button>
 
             <button
               type="button"
