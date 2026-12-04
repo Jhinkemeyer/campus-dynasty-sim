@@ -9,6 +9,8 @@ import {
   Check,
   Send,
   XCircle,
+  Award,
+  Trophy,
 } from "lucide-react";
 import type { OffseasonReport } from "../engine/offseason";
 import type { Coach } from "../types/coach";
@@ -43,6 +45,8 @@ export const OffseasonModal: React.FC<Props> = ({
   const [jumpDecision, setJumpDecision] = useState<
     "PENDING" | "ACCEPTED" | "DECLINED"
   >("PENDING");
+
+  const [showFullDraft, setShowFullDraft] = useState(false);
 
   const jobMarket = useMemo(
     () =>
@@ -96,6 +100,49 @@ export const OffseasonModal: React.FC<Props> = ({
             </span>
           </div>
         </div>
+
+        {/* Season Awards Ceremony */}
+        {report.seasonRecap && report.seasonRecap.awards.length > 0 && (
+          <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-3">
+            <div className="text-sm font-bold text-white flex items-center gap-2">
+              <Award className="w-4 h-4 text-accent-orange" />
+              {report.seasonYear} {report.seasonRecap.tier} National Awards
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {report.seasonRecap.awards.map((aw) => (
+                <div
+                  key={aw.award}
+                  className={`p-3 rounded-xl border space-y-1 ${
+                    aw.isUserTeam
+                      ? "bg-accent-purple/15 border-accent-purple"
+                      : "bg-zinc-900 border-zinc-800"
+                  }`}
+                >
+                  <div className="text-[10px] font-black uppercase tracking-wider text-accent-orange">
+                    {aw.award}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="w-5 h-5 rounded flex items-center justify-center text-[8px] font-black text-white shrink-0"
+                      style={{ backgroundColor: aw.teamColor }}
+                    >
+                      {aw.teamAbbr}
+                    </span>
+                    <span className="text-xs font-bold text-white truncate">
+                      {aw.name}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-zinc-400 truncate">
+                    {aw.teamName}
+                  </div>
+                  <div className="text-[10px] font-semibold text-zinc-300">
+                    {aw.statLine}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Coach XP Upgrades */}
         <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-3">
@@ -191,15 +238,50 @@ export const OffseasonModal: React.FC<Props> = ({
           </div>
         )}
 
-        {/* Graduations & Incoming Freshmen */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-2">
-            <div className="text-xs font-bold uppercase text-zinc-400 flex items-center gap-1.5">
-              <GraduationCap className="w-4 h-4" /> Departures (
-              {report.graduatedNames.length})
+        {/* Departures ("Where Are They Now?") & Incoming Freshmen */}
+        <div className="space-y-3">
+          <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+            <div className="text-sm font-bold text-white flex items-center gap-2">
+              <GraduationCap className="w-4 h-4 text-accent-purpleLight" />
+              Where Are They Now? ({report.graduatedNames.length} Departures)
             </div>
-            {report.graduatedNames.length === 0 ? (
-              <div className="text-xs text-zinc-500">None</div>
+            {report.seasonRecap &&
+            report.seasonRecap.departingOutcomes.length > 0 ? (
+              <div className="space-y-2">
+                {report.seasonRecap.departingOutcomes.map((dep) => (
+                  <div
+                    key={dep.playerId}
+                    className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-start justify-between gap-2"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="text-xs font-bold text-white">
+                        {dep.playerName}{" "}
+                        <span className="text-zinc-400 font-normal">
+                          ({dep.classYear} {dep.pos} · {dep.ovr} OVR)
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-zinc-300">
+                        {dep.outcome}
+                      </div>
+                    </div>
+                    <span
+                      className={`text-[9px] font-black uppercase px-2 py-0.5 rounded shrink-0 ${
+                        dep.badge === "NBA"
+                          ? "bg-accent-green/20 text-accent-green"
+                          : dep.badge === "PRO"
+                            ? "bg-accent-orange/20 text-accent-orange"
+                            : "bg-zinc-800 text-zinc-400"
+                      }`}
+                    >
+                      {dep.badge}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : report.graduatedNames.length === 0 ? (
+              <div className="text-xs text-zinc-500">
+                No graduating players this offseason.
+              </div>
             ) : (
               report.graduatedNames.map((name, i) => (
                 <div key={i} className="text-xs text-zinc-300">
@@ -209,26 +291,94 @@ export const OffseasonModal: React.FC<Props> = ({
             )}
           </div>
 
-          <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-2">
-            <div className="text-xs font-bold uppercase text-zinc-400 flex items-center gap-1.5">
-              <UserPlus className="w-4 h-4" /> Incoming Class (
-              {report.incomingFreshmen.length})
-            </div>
-            {report.incomingFreshmen.map((fr) => (
-              <div
-                key={fr.id}
-                className="text-xs text-zinc-300 flex justify-between"
-              >
-                <span>
-                  {fr.firstName} {fr.lastName} ({fr.naturalPos})
-                </span>
-                <span className="font-bold text-accent-orange">
-                  {fr.ratings.ovr} / {fr.ratings.pot} POT
-                </span>
+          {report.incomingFreshmen.length > 0 && (
+            <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-2">
+              <div className="text-xs font-bold uppercase text-zinc-400 flex items-center gap-1.5">
+                <UserPlus className="w-4 h-4" /> Incoming Class (
+                {report.incomingFreshmen.length})
               </div>
-            ))}
-          </div>
+              {report.incomingFreshmen.map((fr) => (
+                <div
+                  key={fr.id}
+                  className="text-xs text-zinc-300 flex justify-between"
+                >
+                  <span>
+                    {fr.firstName} {fr.lastName} ({fr.naturalPos})
+                  </span>
+                  <span className="font-bold text-accent-orange">
+                    {fr.ratings.ovr} / {fr.ratings.pot} POT
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
+
+        {/* NBA Draft Board */}
+        {report.seasonRecap && report.seasonRecap.draftBoard.length > 0 && (
+          <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-sm font-bold text-white flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-accent-green" />
+                {report.seasonYear} NBA Draft
+              </div>
+              {report.seasonRecap.userDraftees.length > 0 && (
+                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-accent-green/20 text-accent-green">
+                  {report.seasonRecap.userDraftees.length} Drafted From Your
+                  Program!
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+              {(showFullDraft
+                ? report.seasonRecap.draftBoard
+                : report.seasonRecap.draftBoard.slice(0, 14)
+              ).map((pick) => (
+                <div
+                  key={pick.playerId}
+                  className={`px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+                    pick.isUserTeam
+                      ? "bg-accent-purple/15 border-accent-purple"
+                      : "bg-zinc-900 border-zinc-800/80"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-[11px] font-black text-accent-orange w-7 shrink-0">
+                      #{pick.pick}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="font-bold text-white truncate">
+                        {pick.playerName}{" "}
+                        <span className="text-zinc-400 font-normal text-[11px]">
+                          ({pick.pos} · {pick.teamAbbr})
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-zinc-400 truncate">
+                        {pick.nbaTeam} · R{pick.round}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-bold text-zinc-300 shrink-0">
+                    {pick.ovr} OVR
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {report.seasonRecap.draftBoard.length > 14 && (
+              <button
+                type="button"
+                onClick={() => setShowFullDraft((prev) => !prev)}
+                className="w-full py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-bold text-zinc-300 transition"
+              >
+                {showFullDraft
+                  ? "Show Lottery Only (Top 14)"
+                  : `View Full 2-Round Draft (${report.seasonRecap.draftBoard.length} Picks)`}
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Rare 10-Year NCAA Division Jump Invite */}
         {report.userDivisionInvite && (

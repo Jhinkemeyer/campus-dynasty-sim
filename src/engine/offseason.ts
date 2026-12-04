@@ -10,6 +10,7 @@ import {
   runDivisionReclassification,
   type DivisionJumpInvite,
 } from "./realignment";
+import { generateSeasonRecap, type SeasonRecapData } from "./awardsAndDraft";
 
 export interface OffseasonReport {
   seasonYear: number;
@@ -24,6 +25,7 @@ export interface OffseasonReport {
   incomingFreshmen: Player[];
   realignmentLog: string[];
   userDivisionInvite?: DivisionJumpInvite | null;
+  seasonRecap?: SeasonRecapData;
   updatedTeams: Team[];
   updatedPlayers: Player[];
   updatedCoach: Coach;
@@ -52,6 +54,7 @@ export function runOffseason(
   adGoals: AdGoal[],
 ): OffseasonReport {
   const graduatedNames: string[] = [];
+  const departingUserPlayers: Player[] = [];
   const mysteryEvents: {
     playerName: string;
     text: string;
@@ -123,10 +126,12 @@ export function runOffseason(
       const nextClass = p.isRedshirt ? p.classYear : NEXT_CLASS[p.classYear];
 
       if (isJuCoGrad || nextClass === "GRAD") {
-        if (isUser)
+        if (isUser) {
+          departingUserPlayers.push(p);
           graduatedNames.push(
             `${fullName} (${p.classYear} ${p.naturalPos}, ${p.ratings.ovr} OVR)`,
           );
+        }
         return;
       }
 
@@ -405,6 +410,15 @@ export function runOffseason(
     rules.enableConfRealignment && rules.enableFourTierPyramid,
   );
 
+  const seasonRecap = generateSeasonRecap({
+    seasonYear,
+    userTeam,
+    allTeams,
+    allPlayers,
+    coach,
+    departingUserPlayers,
+  });
+
   return {
     seasonYear,
     wins: userTeam.wins,
@@ -418,6 +432,7 @@ export function runOffseason(
     incomingFreshmen,
     realignmentLog: [...divJump.divisionLog, ...realigned.realignmentLog],
     userDivisionInvite: divJump.userDivisionInvite,
+    seasonRecap,
     updatedTeams: divJump.teams,
     updatedPlayers: nextPlayers,
     updatedCoach,
