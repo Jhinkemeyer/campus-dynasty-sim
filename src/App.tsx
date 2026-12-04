@@ -43,6 +43,7 @@ import { loadSaveSlot, writeSaveSlot, type SaveSlotId } from "./db/saveSlots";
 import { simulateLeagueGameDay } from "./engine/leagueSim";
 import { ConferenceStandings } from "./components/league/ConferenceStandings";
 import { LeagueLeaders } from "./components/league/LeagueLeaders";
+import { Top25Polls } from "./components/league/Top25Polls";
 import {
   generatePreseasonArticle,
   generateGameRecapArticle,
@@ -77,7 +78,7 @@ export function App() {
   >("Home");
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [leagueSubTab, setLeagueSubTab] = useState<
-    "standings" | "leaders" | "news"
+    "standings" | "polls" | "leaders" | "news"
   >("standings");
   const [rosterSubTab, setRosterSubTab] = useState<
     "Ratings" | "Rotation" | "Positional_Fluidity"
@@ -1130,7 +1131,7 @@ export function App() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5 bg-bg-card p-1 rounded-xl border border-zinc-800">
+          <div className="grid grid-cols-4 gap-1 bg-bg-card p-1 rounded-xl border border-zinc-800">
             <button
               onClick={() => setLeagueSubTab("standings")}
               className={`py-2 rounded-lg text-xs font-bold transition ${
@@ -1140,6 +1141,16 @@ export function App() {
               }`}
             >
               Standings
+            </button>
+            <button
+              onClick={() => setLeagueSubTab("polls")}
+              className={`py-2 rounded-lg text-xs font-bold transition ${
+                leagueSubTab === "polls"
+                  ? "bg-accent-purple text-white"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Top 25
             </button>
             <button
               onClick={() => setLeagueSubTab("leaders")}
@@ -1159,9 +1170,27 @@ export function App() {
                   : "text-zinc-400 hover:text-white"
               }`}
             >
-              Local Paper
+              Paper
             </button>
           </div>
+
+          {leagueSubTab === "standings" ? (
+            <ConferenceStandings teams={teams} userTeam={userTeam} />
+          ) : leagueSubTab === "polls" ? (
+            <Top25Polls teams={teams} userTeam={userTeam} />
+          ) : leagueSubTab === "leaders" ? (
+            <LeagueLeaders
+              teams={teams}
+              players={players}
+              userTeam={userTeam}
+            />
+          ) : (
+            <LocalNewspaper
+              userTeam={userTeam}
+              seasonYear={seasonYear}
+              articles={articles}
+            />
+          )}
 
           {leagueSubTab === "standings" ? (
             <ConferenceStandings teams={teams} userTeam={userTeam} />

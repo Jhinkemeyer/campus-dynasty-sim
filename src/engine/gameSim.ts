@@ -42,8 +42,12 @@ function createEmptyTeamStats(): TeamBoxStats {
 export function selectLineupByPreset(
   roster: Player[],
   preset: QuickLineupPreset,
+  benchedIds?: string[],
 ): string[] {
-  const active = roster.filter((p) => !p.isRedshirt);
+  const benched = new Set(benchedIds || []);
+  const available = roster.filter((p) => !p.isRedshirt && !benched.has(p.id));
+  const active =
+    available.length >= 5 ? available : roster.filter((p) => !p.isRedshirt);
   const sorted = [...active].sort((a, b) => {
     if (preset === "Defensive Lock") {
       return (
@@ -157,11 +161,13 @@ export function simulatePossession(
     next.homeLineup = selectLineupByPreset(
       next.homeRoster,
       userTactics.activePreset,
+      next.benchedPlayerIds,
     );
   } else {
     next.awayLineup = selectLineupByPreset(
       next.awayRoster,
       userTactics.activePreset,
+      next.benchedPlayerIds,
     );
   }
 

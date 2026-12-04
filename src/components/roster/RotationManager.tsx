@@ -12,6 +12,8 @@ interface Props {
   scheme: OffensiveScheme;
   enableRedshirting: boolean;
   seasonStarted: boolean;
+  isPreseason?: boolean;
+  onToggleRedshirt?: (playerId: string) => void;
   onUpdatePlayer: (playerId: string, updates: Partial<Player>) => void;
   onSetStarter: (slot: Position, playerId: string) => void;
   onAutoBalance: () => void;

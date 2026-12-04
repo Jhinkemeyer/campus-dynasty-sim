@@ -49,6 +49,13 @@ function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+function getMascotPhrase(team: Team): string {
+  const m = (team.mascot || "").trim();
+  if (!m || m.toLowerCase() === team.name.toLowerCase()) return team.name;
+  if (/^the\s+/i.test(m)) return m;
+  return `the ${m}`;
+}
+
 export function generatePreseasonArticle(
   seasonYear: number,
   userTeam: Team,
@@ -85,7 +92,7 @@ export function generatePreseasonArticle(
     byline: getBeatWriter(userTeam),
     dateline: `Preseason · ${seasonYear}`,
     paragraphs: [
-      `Basketball is back on campus, and ${userTeam.name} enters the ${seasonYear} campaign carrying ${expectations}. With a ${userTeam.power} overall power rating in the ${userTeam.conferenceId}, the ${userTeam.mascot} will lean heavily on ${starLine} to set the tone.`,
+      `Basketball is back on campus, and ${userTeam.name} enters the ${seasonYear} campaign carrying ${expectations}. With a ${userTeam.power} overall power rating in the ${userTeam.conferenceId}, ${getMascotPhrase(userTeam)} will lean heavily on ${starLine} to set the tone.`,
       `Head Coach ${coach.firstName} ${coach.lastName} has installed a ${coach.preferredOffense} offense paired with a ${coach.preferredDefense} defensive identity. "We're not worried about preseason polls," ${coach.lastName} told reporters at media day. "If we defend, share the ball, and stay disciplined for 40 minutes, we'll be right where we want to be in March."`,
     ],
   };
@@ -189,8 +196,8 @@ export function generateGameRecapArticle(params: {
   }
 
   const p1 = won
-    ? `${userTeam.name} (${newWins}-${newLosses}) delivered a ${isUpset ? "statement" : isThriller ? "gritty" : "composed"} ${userScore}-${oppScore} victory over ${oppTeam.name} (${oppTeam.tier}). ${leaderName} (${leaderAvg}) continues to anchor the ${coach.preferredOffense} attack as the ${userTeam.mascot} controlled the key stretches.`
-    : `${userTeam.name} (${newWins}-${newLosses}) couldn't find enough stops down the stretch in a ${userScore}-${oppScore} setback against ${oppTeam.name}. Despite steady leadership from ${leaderName} (${leaderAvg}), the ${userTeam.mascot} will have to regroup before the next tip.`;
+    ? `${userTeam.name} (${newWins}-${newLosses}) delivered a ${isUpset ? "statement" : isThriller ? "gritty" : "composed"} ${userScore}-${oppScore} victory over ${oppTeam.name} (${oppTeam.tier}). ${leaderName} (${leaderAvg}) continues to anchor the ${coach.preferredOffense} attack as ${getMascotPhrase(userTeam)} controlled the key stretches.`
+    : `${userTeam.name} (${newWins}-${newLosses}) couldn't find enough stops down the stretch in a ${userScore}-${oppScore} setback against ${oppTeam.name}. Despite steady leadership from ${leaderName} (${leaderAvg}), ${getMascotPhrase(userTeam)} will have to regroup before the next tip.`;
 
   const quote = won
     ? `"Our ${coach.preferredDefense} defense traveled tonight," Coach ${coach.lastName} said postgame. "Credit to our guys—they trusted the game plan and made winning plays when it mattered."`

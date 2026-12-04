@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { Trophy } from "lucide-react";
 import type { Team, LeagueTier } from "../../types/team";
 import { getConferenceClass } from "../../data/conferenceTiers";
+import { getPollScore } from "./Top25Polls";
 
 interface Props {
   teams: Team[];
@@ -26,6 +27,16 @@ export const ConferenceStandings: React.FC<Props> = ({ teams, userTeam }) => {
   const activeConf = conferencesInTier.includes(selectedConf)
     ? selectedConf
     : conferencesInTier[0] || "";
+
+  const top25Ranks = useMemo(() => {
+    const ranked = teams
+      .filter((t) => t.tier === selectedTier)
+      .sort((a, b) => getPollScore(b) - getPollScore(a))
+      .slice(0, 25);
+    const map = new Map<string, number>();
+    ranked.forEach((t, i) => map.set(t.id, i + 1));
+    return map;
+  }, [teams, selectedTier]);
 
   const confTeams = useMemo(() => {
     return teams
@@ -60,7 +71,7 @@ export const ConferenceStandings: React.FC<Props> = ({ teams, userTeam }) => {
             <th className="py-2.5 px-3 text-left w-8">#</th>
             <th className="py-2.5 px-2 text-left">Program</th>
             <th className="py-2.5 px-2 text-center">CONF</th>
-            <th className="py-2.5 px-2 text-center">OVR</th>
+            <th className="py-2.5 px-2 text-center">TOTAL</th>
             <th className="py-2.5 px-2 text-center">STRK</th>
             <th className="py-2.5 px-3 text-right">PWR</th>
           </tr>
@@ -102,6 +113,11 @@ export const ConferenceStandings: React.FC<Props> = ({ teams, userTeam }) => {
                     <span
                       className={`font-bold ${isUser ? "text-accent-purpleLight" : "text-white"}`}
                     >
+                      {top25Ranks.has(t.id) && (
+                        <span className="text-[10px] font-black text-accent-orange mr-1">
+                          #{top25Ranks.get(t.id)}
+                        </span>
+                      )}
                       {t.name}
                     </span>
                   </div>

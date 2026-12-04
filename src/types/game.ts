@@ -1,6 +1,6 @@
-import type { Team } from './team';
-import type { Player } from './player';
-import type { CriticalMomentPrompt } from './league';
+import type { Team } from "./team";
+import type { Player } from "./player";
+import type { CriticalMomentPrompt } from "./league";
 
 export interface PlayerBoxLine {
   playerId: string;
@@ -63,7 +63,7 @@ export interface LiveGameSession {
 
   half: 1 | 2 | 3;
   secondsRemaining: number; // 1200 = 20:00 per college half
-  possession: 'home' | 'away';
+  possession: "home" | "away";
   homeScore: number;
   awayScore: number;
 
@@ -81,4 +81,5 @@ export interface LiveGameSession {
   awayStats: TeamBoxStats;
   boxScore: Record<string, PlayerBoxLine>;
   playByPlay: PlayByPlayEvent[];
+  benchedPlayerIds?: string[];
 }

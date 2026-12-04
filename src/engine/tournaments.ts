@@ -10,32 +10,22 @@ const TIER_TITLES: Record<string, string> = {
   JUCO: "NJCAA JuCo Championship",
 };
 
-function buildStandardPairs(bracketSize: 4 | 8 | 16): [number, number][] {
-  if (bracketSize === 4) {
-    return [
-      [0, 3],
-      [1, 2],
-    ];
+function buildStandardPairs(bracketSize: number): [number, number][] {
+  let order = [0, 1];
+  while (order.length < bracketSize) {
+    const nextSize = order.length * 2;
+    const next: number[] = [];
+    for (const seed of order) {
+      next.push(seed, nextSize - 1 - seed);
+    }
+    order = next;
   }
-  if (bracketSize === 8) {
-    return [
-      [0, 7],
-      [3, 4],
-      [1, 6],
-      [2, 5],
-    ];
+
+  const pairs: [number, number][] = [];
+  for (let i = 0; i < order.length; i += 2) {
+    pairs.push([order[i], order[i + 1]]);
   }
-  // 16-team bracket
-  return [
-    [0, 15],
-    [7, 8],
-    [3, 12],
-    [4, 11],
-    [1, 14],
-    [6, 9],
-    [2, 13],
-    [5, 10],
-  ];
+  return pairs;
 }
 
 export function createConferenceTournament(
@@ -152,16 +142,54 @@ export function createPostseasonBracket(
     .filter((t) => t.tier === userTeam.tier)
     .sort((a, b) => b.wins - a.wins || b.power - a.power);
 
-  const bracketSize: 4 | 8 = tierTeams.length >= 8 ? 8 : 4;
-  const qualified = tierTeams.slice(0, bracketSize);
+  const targetSize = userTeam.tier === "JUCO" ? 32 : 64;
+  const bracketSize =
+    tierTeams.length >= targetSize
+      ? targetSize
+      : tierTeams.length >= 32
+        ? 32
+        : tierTeams.length >= 16
+          ? 16
+          : tierTeams.length >= 8
+            ? 8
+            : 4;
 
-  // Guarantee the Conference Champion an Auto-Bid if they weren't already in the top seeds
-  if (autoBidTeamId && !qualified.some((t) => t.id === autoBidTeamId)) {
+  const selectedMap = new Map<string, Team>();
+
+  // 1. Guarantee the user's conference tournament champion an Auto-Bid
+  if (autoBidTeamId) {
     const autoTeam = tierTeams.find((t) => t.id === autoBidTeamId);
-    if (autoTeam) {
-      qualified[qualified.length - 1] = autoTeam;
+    if (autoTeam) selectedMap.set(autoTeam.id, autoTeam);
+  }
+
+  // 2. Award 1 Auto-Bid to each conference's regular-season leader (leaving room for at-large bids)
+  const maxAutoBids = Math.max(1, bracketSize - Math.floor(bracketSize * 0.25));
+  const confLeaders = new Map<string, Team>();
+  for (const t of tierTeams) {
+    const current = confLeaders.get(t.conferenceId);
+    if (
+      !current ||
+      t.confWins > current.confWins ||
+      (t.confWins === current.confWins && t.wins > current.wins)
+    ) {
+      confLeaders.set(t.conferenceId, t);
     }
   }
+  for (const leader of confLeaders.values()) {
+    if (selectedMap.size >= maxAutoBids) break;
+    if (!selectedMap.has(leader.id)) selectedMap.set(leader.id, leader);
+  }
+
+  // 3. Fill all remaining spots with the highest-ranked At-Large teams
+  for (const t of tierTeams) {
+    if (selectedMap.size >= bracketSize) break;
+    if (!selectedMap.has(t.id)) selectedMap.set(t.id, t);
+  }
+
+  // Seed the full field 1 through bracketSize
+  const qualified = Array.from(selectedMap.values()).sort(
+    (a, b) => b.wins - a.wins || b.power - a.power,
+  );
 
   const userQualified = qualified.some((t) => t.id === userTeam.id);
   const pairs = buildStandardPairs(bracketSize);
@@ -178,8 +206,8 @@ export function createPostseasonBracket(
   return {
     tier: userTeam.tier,
     stage: "NATIONAL",
-    title: TIER_TITLES[userTeam.tier] || "Championship Tournament",
-    totalRounds: bracketSize === 8 ? 3 : 2,
+    title: `${TIER_TITLES[userTeam.tier] || "Championship Tournament"} (${bracketSize}-Team)`,
+    totalRounds: Math.log2(bracketSize),
     currentRound: 1,
     userQualified,
     userEliminated: !userQualified,

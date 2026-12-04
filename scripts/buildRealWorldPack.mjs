@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import * as cheerio from "cheerio";
 
 const POWER_CONFS = new Set([
   "ACC",
@@ -59,9 +60,13 @@ function hashColor(str) {
 
 function makeAbbr(name) {
   const words = name
+    .replace(/\(.*?\)/g, "")
     .replace(/[^A-Za-z ]/g, "")
     .split(/\s+/)
-    .filter(Boolean);
+    .filter(
+      (w) => w && !["of", "at", "the", "and", "in"].includes(w.toLowerCase()),
+    );
+  if (words.length === 0) return "TEAM";
   if (words.length === 1) return words[0].slice(0, 4).toUpperCase();
   return words
     .map((w) => w[0])
@@ -70,151 +75,174 @@ function makeAbbr(name) {
     .toUpperCase();
 }
 
-function cleanWikiText(raw) {
-  return raw
-    .replace(/<ref[^>]*>.*?<\/ref>/gs, "")
-    .replace(/<ref[^>]*\/>/g, "")
-    .replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, "$1")
-    .replace(/\{\{[^}]+\}\}/g, "")
-    .replace(/''+/g, "")
-    .replace(/<[^>]+>/g, "")
-    .replace(/\[[^\]]+\]/g, "")
+function cleanText(str) {
+  return (str || "")
+    .replace(/\[[^\]]*\]/g, "")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
-async function fetchWikiText(pageTitle) {
-  const url = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=wikitext&format=json`;
+async function fetchWikiHtml(pageTitle) {
+  const url = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=text&format=json`;
   const res = await fetch(url, {
-    headers: { "User-Agent": "CampusDynastySimPackBuilder/1.0 (local dev)" },
+    headers: { "User-Agent": "CampusDynastySimPackBuilder/2.0 (local dev)" },
   });
   if (!res.ok)
     throw new Error(`Wikipedia fetch failed for ${pageTitle}: ${res.status}`);
   const data = await res.json();
-  return data.parse?.wikitext?.["*"] || "";
+  return data.parse?.text?.["*"] || "";
 }
 
-function parseNcaaWikiTable(wikitext, tier, defaultCulture, basePrestige) {
+function parseNcaaHtmlTables(html, tier, defaultCulture, basePrestige) {
+  const $ = cheerio.load(html);
+  // Strip citation footnotes and hidden sort keys before reading text
+  $("sup, .reference, .sortkey, style, script").remove();
+
   const teams = [];
-  const rows = wikitext.split(/\n\|-/);
 
-  for (const row of rows) {
-    // Extract table cells (lines starting with | or !)
-    const rawCells = [];
-    const lines = row.split("\n");
-    for (const line of lines) {
-      if (
-        line.startsWith("|") &&
-        !line.startsWith("|}") &&
-        !line.startsWith("|+")
-      ) {
-        const parts = line.slice(1).split("||");
-        parts.forEach((p) => {
-          // Strip inline cell attributes like style="..." |
-          const cleaned =
-            p.includes("|") && !p.includes("[[")
-              ? p.split("|").slice(1).join("|")
-              : p;
-          rawCells.push(cleanWikiText(cleaned));
-        });
-      }
-    }
+  $("table.wikitable").each((_, table) => {
+    const headers = [];
+    $(table)
+      .find("tr")
+      .first()
+      .find("th, td")
+      .each((__, cell) => {
+        headers.push(cleanText($(cell).text()).toLowerCase());
+      });
 
-    // Standard NCAA institution tables: [School, Nickname, City, State, ..., Conference]
-    if (rawCells.length < 5) continue;
-    const school = rawCells[0];
-    const mascot = rawCells[1] || "Eagles";
-    const conf = rawCells[rawCells.length - 1] || rawCells[5] || "Independent";
-
-    if (
-      !school ||
-      school.length < 3 ||
-      school.toLowerCase().includes("school") ||
-      school.toLowerCase().includes("institution")
-    ) {
-      continue;
-    }
-    if (!conf || conf.length < 2 || /^\d/.test(conf)) continue;
-
-    // Shorten conference names slightly if needed
-    const shortConf = conf
-      .replace(/\s+Conference$/i, "")
-      .replace(/\s+Athletic$/i, "")
-      .trim();
-    const prestige = Math.max(
-      25,
-      Math.min(72, basePrestige + ((school.length * 7) % 17) - 8),
+    const schoolIdx = headers.findIndex(
+      (h) => h.includes("school") || h.includes("institution"),
     );
+    const mascotIdx = headers.findIndex(
+      (h) => h.includes("nickname") || h.includes("team"),
+    );
+    const confIdx = headers.findIndex((h) => h.includes("conference"));
 
-    teams.push({
-      name: school,
-      abbreviation: makeAbbr(school),
-      mascot: mascot.split("&")[0].trim() || "Eagles",
-      tier,
-      conferenceId: shortConf,
-      prestige,
-      primaryColor: hashColor(school),
-      culture:
-        shortConf.includes("UAA") || shortConf.includes("NESCAC")
-          ? "Academic_Elite"
-          : defaultCulture,
-    });
-  }
+    if (schoolIdx === -1 || confIdx === -1) return;
+
+    $(table)
+      .find("tr")
+      .slice(1)
+      .each((__, row) => {
+        const cells = $(row)
+          .find("th, td")
+          .map((___, c) => cleanText($(c).text()))
+          .get();
+
+        if (cells.length <= Math.max(schoolIdx, confIdx)) return;
+
+        const school = cells[schoolIdx];
+        const rawMascot = mascotIdx !== -1 ? cells[mascotIdx] : "";
+        const rawConf = cells[confIdx];
+
+        if (!school || school.length < 3 || /[<>{}]/.test(school)) return;
+        if (!rawConf || rawConf.length < 2 || /^\d+$/.test(rawConf)) return;
+
+        const mascot =
+          rawMascot
+            .split(/\/|&| and /i)[0]
+            .replace(/^the\s+/i, "")
+            .trim() || "Eagles";
+
+        const shortConf = rawConf
+          .replace(/\s+Conference$/i, "")
+          .replace(/\s+Athletic$/i, "")
+          .trim();
+
+        const prestige = Math.max(
+          25,
+          Math.min(72, basePrestige + ((school.length * 7) % 17) - 8),
+        );
+
+        teams.push({
+          name: school,
+          abbreviation: makeAbbr(school),
+          mascot,
+          tier,
+          conferenceId: shortConf,
+          prestige,
+          primaryColor: hashColor(school),
+          culture:
+            shortConf.includes("UAA") || shortConf.includes("NESCAC")
+              ? "Academic_Elite"
+              : defaultCulture,
+        });
+      });
+  });
+
   return teams;
 }
 
-function parseJucoBulletList(wikitext, fallbackConfPrefix) {
+function parseJucoHtmlLists(html, fallbackConfPrefix) {
+  const $ = cheerio.load(html);
+  $("sup, .reference, style, script, .mw-editsection").remove();
+
   const teams = [];
   let currentRegion = fallbackConfPrefix;
 
-  for (const line of wikitext.split("\n")) {
-    const heading = line.match(/^==+\s*([^=]+?)\s*==+/);
-    if (heading) {
-      const h = cleanWikiText(heading[1]);
-      if (
-        h &&
-        !/references|see also|external links|notes|sports|records/i.test(h)
-      ) {
-        currentRegion = `${fallbackConfPrefix} - ${h}`;
+  $(".mw-parser-output")
+    .children()
+    .each((_, el) => {
+      const tag = el.tagName?.toLowerCase();
+      if (tag === "h2" || tag === "h3" || $(el).hasClass("mw-heading")) {
+        const h = cleanText($(el).text());
+        if (
+          h &&
+          !/references|see also|external links|notes|sports|records|contents/i.test(
+            h,
+          )
+        ) {
+          currentRegion = `${fallbackConfPrefix} - ${h}`;
+        }
+        return;
       }
-      continue;
-    }
 
-    if (!line.startsWith("*")) continue;
-    const text = cleanWikiText(line.replace(/^\*+\s*/, ""));
-    if (
-      !text ||
-      text.length < 4 ||
-      text.includes(":") ||
-      /list of|category/i.test(text)
-    )
-      continue;
+      if (tag === "ul" || tag === "div") {
+        $(el)
+          .find("li")
+          .each((__, li) => {
+            const text = cleanText($(li).text());
+            if (
+              !text ||
+              text.length < 4 ||
+              text.includes(":") ||
+              /list of|category/i.test(text)
+            )
+              return;
 
-    // Pattern like "Hutchinson Community College Blue Dragons in Hutchinson."
-    const beforeIn = text.split(/\s+in\s+/i)[0].trim();
-    const collegeMatch = beforeIn.match(
-      /^(.+?(?:Community College|Junior College|Technical College|State College|College|Institute))\s*(.*)$/i,
-    );
+            const beforeIn = text.split(/\s+in\s+/i)[0].trim();
+            const collegeMatch = beforeIn.match(
+              /^(.+?(?:Community College|Junior College|Technical College|State College|College|Institute))\s*(.*)$/i,
+            );
 
-    const name = collegeMatch ? collegeMatch[1].trim() : beforeIn;
-    const mascot =
-      (collegeMatch && collegeMatch[2] ? collegeMatch[2].trim() : "Eagles")
-        .replace(/\(.*?\)/g, "")
-        .split("/")[0]
-        .trim() || "Eagles";
+            const name = collegeMatch ? collegeMatch[1].trim() : beforeIn;
+            const mascot =
+              (collegeMatch && collegeMatch[2]
+                ? collegeMatch[2].trim()
+                : "Eagles"
+              )
+                .replace(/\(.*?\)/g, "")
+                .replace(/^the\s+/i, "")
+                .split("/")[0]
+                .trim() || "Eagles";
 
-    if (name.length < 4 || name.length > 65) continue;
+            if (name.length < 4 || name.length > 65 || /[<>{}]/.test(name))
+              return;
 
-    teams.push({
-      name,
-      abbreviation: makeAbbr(name),
-      mascot,
-      tier: "JUCO",
-      conferenceId: currentRegion,
-      prestige: 38 + (name.length % 15),
-      primaryColor: hashColor(name),
-      culture: "JuCo_Talent_Pool",
+            teams.push({
+              name,
+              abbreviation: makeAbbr(name),
+              mascot,
+              tier: "JUCO",
+              conferenceId: currentRegion,
+              prestige: 38 + (name.length % 15),
+              primaryColor: hashColor(name),
+              culture: "JuCo_Talent_Pool",
+            });
+          });
+      }
     });
-  }
+
   return teams;
 }
 
@@ -245,7 +273,7 @@ async function fetchD1FromEspn() {
       seen.add(t.id);
 
       const name = t.location || t.shortDisplayName || t.displayName;
-      const mascot = t.name || "Eagles";
+      const mascot = (t.name || "Eagles").replace(/^the\s+/i, "").trim();
       const color = t.color ? `#${t.color.replace("#", "")}` : hashColor(name);
       const spread = Math.max(-8, Math.min(10, 6 - Math.floor(idx * 1.1)));
       const prestige = Math.max(25, Math.min(96, basePrestige + spread));
@@ -280,17 +308,17 @@ async function main() {
   const d1 = await fetchD1FromEspn();
   console.log(`   -> ${d1.length} D1 teams`);
 
-  console.log("2/4 Fetching D2 from Wikipedia...");
-  const d2Wiki = await fetchWikiText("List_of_NCAA_Division_II_institutions");
-  const d2 = parseNcaaWikiTable(d2Wiki, "D2", "Standard", 48);
+  console.log("2/4 Fetching D2 from Wikipedia (HTML)...");
+  const d2Html = await fetchWikiHtml("List_of_NCAA_Division_II_institutions");
+  const d2 = parseNcaaHtmlTables(d2Html, "D2", "Standard", 48);
   console.log(`   -> ${d2.length} D2 teams`);
 
-  console.log("3/4 Fetching D3 from Wikipedia...");
-  const d3Wiki = await fetchWikiText("List_of_NCAA_Division_III_institutions");
-  const d3 = parseNcaaWikiTable(d3Wiki, "D3", "D3_Homegrown", 42);
+  console.log("3/4 Fetching D3 from Wikipedia (HTML)...");
+  const d3Html = await fetchWikiHtml("List_of_NCAA_Division_III_institutions");
+  const d3 = parseNcaaHtmlTables(d3Html, "D3", "D3_Homegrown", 42);
   console.log(`   -> ${d3.length} D3 teams`);
 
-  console.log("4/4 Fetching JuCo (NJCAA & CCCAA) from Wikipedia...");
+  console.log("4/4 Fetching JuCo (NJCAA & CCCAA) from Wikipedia (HTML)...");
   const jucoPages = [
     ["List_of_NJCAA_Division_I_schools", "NJCAA"],
     ["List_of_NJCAA_Division_II_schools", "NJCAA"],
@@ -301,14 +329,13 @@ async function main() {
   const jucoRaw = [];
   for (const [page, prefix] of jucoPages) {
     try {
-      const wt = await fetchWikiText(page);
-      jucoRaw.push(...parseJucoBulletList(wt, prefix));
+      const html = await fetchWikiHtml(page);
+      jucoRaw.push(...parseJucoHtmlLists(html, prefix));
     } catch (e) {
       console.warn(`   (Skipped ${page}: ${e.message})`);
     }
   }
 
-  // Deduplicate across all tiers by tier + lowercase name
   const seenKeys = new Set();
   const allTeams = [...d1, ...d2, ...d3, ...jucoRaw].filter((t) => {
     const key = `${t.tier}::${t.name.toLowerCase()}`;
@@ -332,7 +359,7 @@ async function main() {
   fs.writeFileSync(outPath, JSON.stringify(pack, null, 2));
 
   console.log(
-    `\nDONE! Wrote ${allTeams.length} total real-world teams to ${outPath}`,
+    `\nDONE! Wrote ${allTeams.length} clean real-world teams to ${outPath}`,
   );
 }
 
