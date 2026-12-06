@@ -541,6 +541,10 @@ export function App() {
       earnedXp = 22;
     }
 
+    if (userWon && coach.rivalTeamId === oppTeam.id) {
+      earnedXp += 35;
+    }
+
     const finalXp = Math.max(5, Math.round(earnedXp * diffXpMult));
 
     setCoach((prev) =>
@@ -804,9 +808,18 @@ export function App() {
 
     setTeams(updatedTeams);
     setPlayers(offseasonReport.updatedPlayers);
-    setCoach({ ...finalCoach, currentTeamId: selectedTeamId });
+    setCoach({
+      ...finalCoach,
+      currentTeamId: selectedTeamId,
+      pendingBuyGameId: undefined,
+    });
     setSeasonYear(nextYear);
-    setSchedule(generateSeasonSchedule(nextUserTeam, updatedTeams));
+    setSchedule(
+      generateSeasonSchedule(nextUserTeam, updatedTeams, {
+        forcedBuyGameId: finalCoach.pendingBuyGameId,
+        rivalTeamId: finalCoach.rivalTeamId,
+      }),
+    );
     setAdGoals(generateAdGoals(nextUserTeam));
     const nextRoster = offseasonReport.updatedPlayers.filter(
       (p) => p.teamId === selectedTeamId,

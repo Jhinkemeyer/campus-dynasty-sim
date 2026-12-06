@@ -22,6 +22,10 @@ function shuffle<T>(arr: T[]): T[] {
 export function generateSeasonSchedule(
   userTeam: Team,
   allTeams: Team[],
+  options?: {
+    forcedBuyGameId?: string;
+    rivalTeamId?: string;
+  },
 ): ScheduledGame[] {
   const schedule: ScheduledGame[] = [];
   let gameNum = 1;
@@ -59,7 +63,23 @@ export function generateSeasonSchedule(
   );
 
   let nonConfNeeded = 11;
-  if (
+  const forcedBuyOpp = options?.forcedBuyGameId
+    ? allTeams.find((t) => t.id === options.forcedBuyGameId)
+    : undefined;
+
+  if (forcedBuyOpp) {
+    schedule.push({
+      id: `g-${gameNum}`,
+      gameNumber: gameNum++,
+      opponentId: forcedBuyOpp.id,
+      isHome: false,
+      isConference: false,
+      gameType: "BUY_GAME",
+      eventLabel: `Accepted Buy Game @ ${forcedBuyOpp.tier}`,
+      played: false,
+    });
+    nonConfNeeded -= 1;
+  } else if (
     buyCandidates.length > 0 &&
     (userTeam.tier !== "D1" || userTeam.prestige <= 60)
   ) {
@@ -68,7 +88,7 @@ export function generateSeasonSchedule(
       id: `g-${gameNum}`,
       gameNumber: gameNum++,
       opponentId: buyOpp.id,
-      isHome: false, // Buy games are always on the road!
+      isHome: false,
       isConference: false,
       gameType: "BUY_GAME",
       eventLabel: `Buy Game @ ${buyOpp.tier}`,
@@ -77,6 +97,29 @@ export function generateSeasonSchedule(
     nonConfNeeded -= 1;
   }
 
+  // Guarantee a Non-Conference Rival is on the schedule
+  const nonConfRival = options?.rivalTeamId
+    ? allTeams.find(
+        (t) =>
+          t.id === options.rivalTeamId &&
+          t.conferenceId !== userTeam.conferenceId &&
+          t.id !== forcedBuyOpp?.id,
+      )
+    : undefined;
+  if (nonConfRival && nonConfNeeded > 0) {
+    schedule.push({
+      id: `g-${gameNum}`,
+      gameNumber: gameNum++,
+      opponentId: nonConfRival.id,
+      isHome: true,
+      isConference: false,
+      gameType: "NON_CONF",
+      eventLabel: "Rivalry Game",
+      played: false,
+    });
+    nonConfNeeded -= 1;
+  }
+  
   /* 2. Standard Same-Tier Non-Conference Games (10 or 11 games) */
   for (let i = 0; i < nonConfNeeded; i++) {
     const opp = nonConfPool[i % nonConfPool.length];
@@ -135,16 +178,17 @@ export function generateSeasonSchedule(
 }
 
 export function generateAdGoals(userTeam: Team): AdGoal[] {
+  const blend = Math.round(userTeam.prestige * 0.6 + userTeam.power * 0.4);
   const targetWins =
-    userTeam.prestige >= 70 ? 22 : userTeam.prestige >= 50 ? 18 : 14;
+    blend >= 78 ? 23 : blend >= 65 ? 20 : blend >= 52 ? 17 : 13;
   const targetConfWins =
-    userTeam.prestige >= 70 ? 13 : userTeam.prestige >= 50 ? 10 : 8;
+    blend >= 78 ? 14 : blend >= 65 ? 11 : blend >= 52 ? 9 : 7;
 
   return [
     {
       id: "goal-wins",
       type: "WINS",
-      description: `Win at least ${targetWins} regular-season games (32-game slate)`,
+      description: `Win at least ${targetWins} regular-season games`,
       targetValue: targetWins,
       rewardXp: 80,
       completed: false,
@@ -160,7 +204,10 @@ export function generateAdGoals(userTeam: Team): AdGoal[] {
     {
       id: "goal-upset",
       type: "PRESTIGE_UPSET",
-      description: "Defeat a higher-prestige opponent",
+      description:
+        userTeam.prestige >= 75
+          ? "Defeat a fellow powerhouse opponent"
+          : "Pull off an upset over a higher-prestige opponent",
       targetValue: 1,
       rewardXp: 50,
       completed: false,

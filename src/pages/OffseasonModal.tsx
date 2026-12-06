@@ -11,6 +11,9 @@ import {
   XCircle,
   Award,
   Trophy,
+  Flame,
+  DollarSign,
+  Swords,
 } from "lucide-react";
 import type { OffseasonReport } from "../engine/offseason";
 import type { Coach } from "../types/coach";
@@ -47,6 +50,11 @@ export const OffseasonModal: React.FC<Props> = ({
   >("PENDING");
 
   const [showFullDraft, setShowFullDraft] = useState(false);
+  const isFired = report.jobSecurity?.status === "FIRED";
+  const [acceptedBuyGameId, setAcceptedBuyGameId] = useState<string>("");
+  const [selectedRivalId, setSelectedRivalId] = useState<string>(
+    report.updatedCoach.rivalTeamId || "",
+  );
 
   const userWonCoty = Boolean(
     report.seasonRecap?.awards.some(
@@ -111,6 +119,44 @@ export const OffseasonModal: React.FC<Props> = ({
             </span>
           </div>
         </div>
+
+        {/* AD Job Security & Hot Seat Status */}
+        {report.jobSecurity && (
+          <div
+            className={`rounded-2xl p-4 border space-y-1 ${
+              report.jobSecurity.status === "FIRED"
+                ? "bg-red-500/15 border-red-500"
+                : report.jobSecurity.status === "HOT_SEAT"
+                  ? "bg-accent-red/10 border-accent-red/50"
+                  : report.jobSecurity.status === "WARM"
+                    ? "bg-accent-orange/10 border-accent-orange/40"
+                    : "bg-bg-card border-zinc-800"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 text-white">
+                <Flame className="w-4 h-4 text-accent-orange" />
+                {report.jobSecurity.status === "FIRED"
+                  ? "TERMINATED BY ATHLETIC DIRECTOR"
+                  : `AD Job Security: ${report.jobSecurity.newSecurity}/100`}
+              </div>
+              <span
+                className={`text-[10px] font-black px-2 py-0.5 rounded ${
+                  report.jobSecurity.delta >= 0
+                    ? "bg-accent-green/20 text-accent-green"
+                    : "bg-accent-red/20 text-accent-red"
+                }`}
+              >
+                {report.jobSecurity.delta >= 0
+                  ? `+${report.jobSecurity.delta}`
+                  : report.jobSecurity.delta}
+              </span>
+            </div>
+            <div className="text-xs text-zinc-300">
+              {report.jobSecurity.summary}
+            </div>
+          </div>
+        )}
 
         {/* Postseason Championship Banner */}
         {report.postseasonSummary &&
@@ -508,6 +554,103 @@ export const OffseasonModal: React.FC<Props> = ({
           </div>
         )}
 
+        {/* Offseason Buy Game Invites */}
+        {!isFired &&
+          report.buyGameInvites &&
+          report.buyGameInvites.length > 0 && (
+            <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+              <div className="text-sm font-bold text-white flex items-center gap-2">
+                <DollarSign className="w-4 h-4 text-accent-green" />
+                Guarantee (Buy Game) Invites
+              </div>
+              <div className="text-[11px] text-zinc-400">
+                Accept 1 road Guarantee Game for next season to bank instant
+                program funds &amp; XP.
+              </div>
+              <div className="space-y-2">
+                {report.buyGameInvites.map((inv) => {
+                  const accepted = acceptedBuyGameId === inv.oppTeam.id;
+                  return (
+                    <div
+                      key={inv.id}
+                      onClick={() =>
+                        setAcceptedBuyGameId(accepted ? "" : inv.oppTeam.id)
+                      }
+                      className={`p-3 rounded-xl border cursor-pointer flex items-center justify-between gap-2 transition ${
+                        accepted
+                          ? "bg-accent-green/15 border-accent-green"
+                          : "bg-zinc-900 border-zinc-800 hover:border-zinc-700"
+                      }`}
+                    >
+                      <div className="text-xs">
+                        <div className="font-bold text-white">
+                          @ {inv.oppTeam.name} ({inv.oppTeam.tier} · PRES{" "}
+                          {inv.oppTeam.prestige})
+                        </div>
+                        <div className="text-[11px] text-zinc-400 mt-0.5">
+                          Guaranteed: +{inv.guaranteedXp} XP &amp; $
+                          {inv.guaranteedFunds}K · Upset Bonus: +
+                          {inv.upsetXpBonus} XP
+                        </div>
+                      </div>
+                      <span
+                        className={`text-[10px] font-black px-2.5 py-1 rounded-lg shrink-0 ${
+                          accepted
+                            ? "bg-accent-green text-zinc-950"
+                            : "bg-zinc-800 text-zinc-300"
+                        }`}
+                      >
+                        {accepted ? "Accepted" : "Accept"}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+        {/* Offseason Rivalry Declaration */}
+        {!isFired &&
+          report.rivalCandidates &&
+          report.rivalCandidates.length > 0 && (
+            <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+              <div className="text-sm font-bold text-white flex items-center gap-2">
+                <Swords className="w-4 h-4 text-accent-red" />
+                Designated Rival
+              </div>
+              <div className="text-[11px] text-zinc-400">
+                Beating your rival grants +35 bonus Coach XP and extra AD
+                goodwill.
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {report.rivalCandidates.map((cand) => {
+                  const active = selectedRivalId === cand.id;
+                  return (
+                    <button
+                      key={cand.id}
+                      type="button"
+                      onClick={() =>
+                        setSelectedRivalId(active ? "" : cand.id)
+                      }
+                      className={`p-2.5 rounded-xl border text-left transition ${
+                        active
+                          ? "bg-accent-red/15 border-accent-red text-white"
+                          : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700"
+                      }`}
+                    >
+                      <div className="text-xs font-bold truncate">
+                        {cand.name}
+                      </div>
+                      <div className="text-[10px] text-zinc-400">
+                        {cand.conferenceId} · PRES {cand.prestige}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
         {/* Coaching Carousel / Job Market */}
         <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
@@ -522,6 +665,7 @@ export const OffseasonModal: React.FC<Props> = ({
           </div>
 
           {/* Stay at Current Program */}
+          {!isFired && (
           <div
             onClick={() => setSelectedTeamId(currentTeam.id)}
             className={`p-3 rounded-xl border cursor-pointer flex items-center justify-between transition ${
@@ -542,12 +686,16 @@ export const OffseasonModal: React.FC<Props> = ({
               <Check className="w-4 h-4 text-accent-purpleLight shrink-0" />
             )}
           </div>
+          )}
 
           {/* Open Jobs List */}
           <div className="space-y-2">
-            {jobMarket.map((job) => {
+            {jobMarket.map((job, jobIdx) => {
               const appState = appResults[job.team.id];
-              const hasOffer = job.isDirectOffer || appState === "offered";
+              const hasOffer =
+                job.isDirectOffer ||
+                appState === "offered" ||
+                (isFired && jobIdx === jobMarket.length - 1);
               const isSelected = selectedTeamId === job.team.id;
 
               return (
@@ -638,17 +786,40 @@ export const OffseasonModal: React.FC<Props> = ({
         </div>
 
         <button
-          onClick={() =>
+          disabled={isFired && selectedTeamId === currentTeam.id}
+          onClick={() => {
+            const acceptedInv = report.buyGameInvites?.find(
+              (i) => i.oppTeam.id === acceptedBuyGameId,
+            );
+            const staying = selectedTeamId === currentTeam.id;
             onStartNextSeason(
-              { ...coachDraft, currentTeamId: selectedTeamId },
+              {
+                ...coachDraft,
+                currentTeamId: selectedTeamId,
+                jobSecurity: staying ? coachDraft.jobSecurity : 75,
+                rivalTeamId: staying
+                  ? selectedRivalId || coachDraft.rivalTeamId
+                  : undefined,
+                pendingBuyGameId: staying
+                  ? acceptedBuyGameId || undefined
+                  : undefined,
+                programFunds:
+                  (coachDraft.programFunds || 0) +
+                  (staying && acceptedInv ? acceptedInv.guaranteedFunds : 0),
+                xpPoints:
+                  coachDraft.xpPoints +
+                  (staying && acceptedInv ? acceptedInv.guaranteedXp : 0),
+              },
               selectedTeamId,
-            )
-          }
-          className="w-full py-4 rounded-2xl bg-accent-purple hover:bg-accent-purpleLight text-white font-bold text-sm shadow-lg shadow-accent-purple/25 transition"
+            );
+          }}
+          className="w-full py-4 rounded-2xl bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-40 text-white font-bold text-sm shadow-lg shadow-accent-purple/25 transition"
         >
-          {selectedTeamId === currentTeam.id
-            ? `Begin ${report.seasonYear + 1} Season at ${currentTeam.name}`
-            : `Accept Job & Begin ${report.seasonYear + 1} at ${destinationTeam.name}`}
+          {isFired && selectedTeamId === currentTeam.id
+            ? "Select a New Program Above to Continue"
+            : selectedTeamId === currentTeam.id
+              ? `Begin ${report.seasonYear + 1} Season at ${currentTeam.name}`
+              : `Accept Job & Begin ${report.seasonYear + 1} at ${destinationTeam.name}`}
         </button>
       </div>
     </div>

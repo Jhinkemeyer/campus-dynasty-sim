@@ -1,3 +1,10 @@
+import {
+  evaluateJobSecurity,
+  generateBuyGameInvites,
+  generateRivalCandidates,
+  type JobSecurityResult,
+  type BuyGameInvite,
+} from "./stakesAndRivals";
 import type { Team } from "../types/team";
 import type { Player, ClassYear, Position } from "../types/player";
 import type { Coach } from "../types/coach";
@@ -36,6 +43,9 @@ export interface OffseasonReport {
     userWonConf?: boolean;
     userWonNatl?: boolean;
   };
+  jobSecurity?: JobSecurityResult;
+  buyGameInvites?: BuyGameInvite[];
+  rivalCandidates?: Team[];
   updatedTeams: Team[];
   updatedPlayers: Player[];
   updatedCoach: Coach;
@@ -480,6 +490,21 @@ export function runOffseason(
     updatedCoach.natlCoachOfYear = (updatedCoach.natlCoachOfYear || 0) + 1;
   }
 
+  const jobSecurity = evaluateJobSecurity({
+    currentSecurity: coach.jobSecurity ?? 75,
+    team: userTeam,
+    wins: userTeam.wins,
+    losses: userTeam.losses,
+    adGoals,
+    enableAdFiring: rules.enableAdFiring,
+    wonConfTitle: postseasonSummary?.userWonConf,
+    wonNatlTitle: postseasonSummary?.userWonNatl,
+  });
+  updatedCoach.jobSecurity = jobSecurity.newSecurity;
+
+  const buyGameInvites = generateBuyGameInvites(userTeam, divJump.teams);
+  const rivalCandidates = generateRivalCandidates(userTeam, divJump.teams);
+
   return {
     seasonYear,
     wins: userTeam.wins,
@@ -495,6 +520,9 @@ export function runOffseason(
     userDivisionInvite: divJump.userDivisionInvite,
     seasonRecap,
     postseasonSummary,
+    jobSecurity,
+    buyGameInvites,
+    rivalCandidates,
     updatedTeams: divJump.teams,
     updatedPlayers: nextPlayers,
     updatedCoach,

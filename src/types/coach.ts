@@ -64,6 +64,10 @@ export interface Coach {
   championships: number;
   playersDrafted: number;
   proAlumni?: number;
+  jobSecurity?: number; // 0-100; <= 0 triggers firing when AD Firing is enabled
+  rivalTeamId?: string;
+  pendingBuyGameId?: string;
+  programFunds?: number; // Earned from Buy Games & wins (also powers Phase 16 facilities)
   hallOfFamers: number;
   natlCoachOfYear: number;
   confCoachOfYear: number;
