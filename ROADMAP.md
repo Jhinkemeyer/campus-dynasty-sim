@@ -35,9 +35,9 @@
 - [x ] Offseason Rivalry declarations & rivalry bonuses
 
 ## Phase 16: Campus Builder, Boosters & Secret Milestones
-- [ ] 3 upgradeable 1–5★ facility ratings (Arena, Practice, Campus/NIL)
-- [ ] Booster/Alumni funding from wins, Buy Games, and pro alumni
-- [ ] Court/Arena naming rights & Secret Awards
+- [x ] 3 upgradeable 1–5★ facility ratings (Arena, Practice, Campus/NIL)
+- [x ] Booster/Alumni funding from wins, Buy Games, and pro alumni
+- [x ] Court/Arena naming rights & Secret Awards
 
 ## Phase 17: Hall of Fame & Multi-Generational Legacy Mode
 - [ ] Advanced Career Stats & division-agnostic Hall of Fame Index

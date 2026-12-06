@@ -64,6 +64,8 @@ import {
   evaluateSecretAwards,
   SECRET_AWARDS,
 } from "./engine/campusBuilder";
+import { calculateHofIndex } from "./engine/hallOfFame";
+import { RetirementModal } from "./pages/RetirementModal";
 
 const POSITIONS: Position[] = ["PG", "SG", "SF", "PF", "C"];
 
@@ -133,6 +135,7 @@ export function App() {
     userWonNatl?: boolean;
   }>({});
   const [showRecruiting, setShowRecruiting] = useState(false);
+  const [showRetirement, setShowRetirement] = useState(false);
   const [isLoadingSave, setIsLoadingSave] = useState(true);
 
   // Load saved dynasty on startup
@@ -216,6 +219,25 @@ export function App() {
     setShowRecruiting(false);
     setActiveSlotId(null);
     setCoach(null);
+  };
+
+  const handleConfirmSuccession = (
+    nextCoach: Coach,
+    startingTeamId: string,
+  ) => {
+    const nextTeam =
+      teams.find((t) => t.id === startingTeamId) || teams[0];
+    const nextRoster = players.filter((p) => p.teamId === startingTeamId);
+
+    setCoach(nextCoach);
+    setSchedule(generateSeasonSchedule(nextTeam, teams));
+    setAdGoals(generateAdGoals(nextTeam));
+    setArticles((prev) => [
+      generatePreseasonArticle(seasonYear, nextTeam, nextRoster, nextCoach),
+      ...prev.slice(0, 49),
+    ]);
+    setShowRetirement(false);
+    setActiveTab("Home");
   };
 
   const handleResetDynasty = async () => {
@@ -969,6 +991,28 @@ export function App() {
       {/* TAB 1: HOME OVERVIEW */}
       {activeTab === "Home" && (
         <div className="p-4 space-y-5">
+
+          {/* Age-75 Retirement Milestone Prompt */}
+       {coach.age >= 75 && (
+         <div className="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+           <div className="text-xs">
+             <div className="font-black text-amber-300">
+               Age {coach.age} Legacy Milestone
+             </div>
+             <div className="text-zinc-300">
+               Ready to enter the Hall of Fame &amp; pass the torch to Gen{" "}
+               {(coach.generation || 1) + 1}?
+             </div>
+           </div>
+           <button
+             onClick={() => setShowRetirement(true)}
+             className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs shrink-0 transition"
+           >
+             Retire
+           </button>
+         </div>
+       )}
+
           {/* Play Next Game or Advance to Offseason */}
           {nextScheduledGame ? (
          <div className="space-y-2">
@@ -1744,6 +1788,108 @@ export function App() {
          )}
        </div>
 
+       {/* Advanced Career Stats & Hall of Fame Index */}
+       {(() => {
+         const hof = calculateHofIndex(coach);
+         const totalG = coach.careerWins + coach.careerLosses;
+         const winPct =
+           totalG > 0
+             ? ((coach.careerWins / totalG) * 100).toFixed(1)
+             : "0.0";
+         return (
+           <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 space-y-3">
+             <div className="flex items-center justify-between">
+               <div>
+                 <div className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                   Hall of Fame Index
+                 </div>
+                 <div className="text-sm font-black text-white">
+                   {hof.tier} · {hof.score} / 65 pts
+                 </div>
+               </div>
+               <span
+                 className={`text-[10px] font-black px-2.5 py-1 rounded-lg ${
+                   hof.inducted
+                     ? "bg-amber-400 text-zinc-950"
+                     : "bg-zinc-800 text-zinc-300"
+                 }`}
+               >
+                 {hof.inducted ? "HOF LOCK" : "BUILDING CASE"}
+               </span>
+             </div>
+
+             {coach.lineageNote && (
+               <div className="text-[11px] text-accent-purpleLight font-semibold">
+                 {coach.lineageNote}
+               </div>
+             )}
+
+             <div className="grid grid-cols-4 gap-2 text-center bg-zinc-900/80 rounded-xl p-2.5 text-xs">
+               <div>
+                 <div className="text-[10px] text-zinc-500">RECORD</div>
+                 <div className="font-bold text-white">
+                   {coach.careerWins}-{coach.careerLosses}
+                 </div>
+               </div>
+               <div>
+                 <div className="text-[10px] text-zinc-500">WIN %</div>
+                 <div className="font-bold text-white">{winPct}%</div>
+               </div>
+               <div>
+                 <div className="text-[10px] text-zinc-500">TITLES</div>
+                 <div className="font-bold text-amber-400">
+                   {coach.championships || 0}
+                 </div>
+               </div>
+               <div>
+                 <div className="text-[10px] text-zinc-500">PRO ALUMNI</div>
+                 <div className="font-bold text-accent-green">
+                   {(coach.playersDrafted || 0) + (coach.proAlumni || 0)}
+                 </div>
+               </div>
+             </div>
+
+             {coach.retiredLegends && coach.retiredLegends.length > 0 && (
+               <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
+                 <div className="text-[10px] font-bold uppercase text-zinc-400">
+                   Dynasty Lineage &amp; Hall of Fame Wall
+                 </div>
+                 {coach.retiredLegends.map((leg) => (
+                   <div
+                     key={leg.id}
+                     className="flex items-center justify-between text-xs bg-zinc-900/70 rounded-lg px-2.5 py-1.5"
+                   >
+                     <div>
+                       <span className="font-bold text-white">
+                         Gen {leg.generation}: {leg.name}
+                       </span>
+                       <span className="text-[10px] text-zinc-400 ml-1.5">
+                         ({leg.wins}-{leg.losses}, {leg.championships} titles)
+                       </span>
+                     </div>
+                     <span
+                       className={`text-[10px] font-black ${
+                         leg.inducted ? "text-amber-400" : "text-zinc-400"
+                       }`}
+                     >
+                       {leg.inducted ? "HOF" : `${leg.hofScore} pts`}
+                     </span>
+                   </div>
+                 ))}
+               </div>
+             )}
+
+             <button
+               onClick={() => setShowRetirement(true)}
+               className="w-full py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 font-bold text-xs transition"
+             >
+               Retire Coach &amp; Pass the Torch (Gen{" "}
+               {(coach.generation || 1) + 1})
+             </button>
+           </div>
+         );
+       })()}
+
           <button
             onClick={handleResetDynasty}
             className="w-full py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 font-bold text-xs transition"
@@ -1955,6 +2101,19 @@ export function App() {
           onCompleteRecruiting={handleCompleteRecruiting}
         />
       )}
+
+      {showRetirement && (
+     <RetirementModal
+       coach={coach}
+       currentTeam={userTeam}
+       allTeams={teams}
+       seasonYear={seasonYear}
+       isAgePrompt={coach.age >= 75}
+       onConfirmSuccession={handleConfirmSuccession}
+       onCancel={() => setShowRetirement(false)}
+     />
+   )}
+
     </div>
   );
 }

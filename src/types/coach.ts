@@ -29,6 +29,21 @@ export interface CoachSeasonHistory {
   postseasonResult: string; // e.g., "Missed", "NIT R1", "D3 Elite 8", "NCAA Sweet 16", "National Champ"
 }
 
+export interface RetiredCoachRecord {
+  id: string;
+  name: string;
+  generation: number;
+  retiredYear: number;
+  seasons: number;
+  wins: number;
+  losses: number;
+  championships: number;
+  hofScore: number;
+  hofTier: string;
+  inducted: boolean;
+  primaryTeam: string;
+}
+
 export interface Coach {
   id: string;
   firstName: string;
@@ -69,6 +84,9 @@ export interface Coach {
   pendingBuyGameId?: string;
   programFunds?: number; // Earned from Buy Games & wins (also powers Phase 16 facilities)
   secretAwards?: string[];
+  generation?: number;
+  lineageNote?: string;
+  retiredLegends?: RetiredCoachRecord[];
   hallOfFamers: number;
   natlCoachOfYear: number;
   confCoachOfYear: number;
