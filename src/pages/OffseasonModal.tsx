@@ -48,6 +48,12 @@ export const OffseasonModal: React.FC<Props> = ({
 
   const [showFullDraft, setShowFullDraft] = useState(false);
 
+  const userWonCoty = Boolean(
+    report.seasonRecap?.awards.some(
+      (a) => a.award === "Coach of the Year" && a.isUserTeam,
+    ),
+  );
+
   const jobMarket = useMemo(
     () =>
       generateJobMarket(
@@ -56,8 +62,13 @@ export const OffseasonModal: React.FC<Props> = ({
         report.updatedTeams,
         report.wins,
         report.losses,
+        {
+          wonCoty: userWonCoty,
+          wonConfTitle: report.postseasonSummary?.userWonConf,
+          wonNatlTitle: report.postseasonSummary?.userWonNatl,
+        },
       ),
-    [report, currentTeam],
+    [report, currentTeam, userWonCoty],
   );
 
   const upgradeStat = (stat: "offense" | "defense" | "recruit" | "develop") => {
@@ -100,6 +111,52 @@ export const OffseasonModal: React.FC<Props> = ({
             </span>
           </div>
         </div>
+
+        {/* Postseason Championship Banner */}
+        {report.postseasonSummary &&
+          (report.postseasonSummary.natlChampName ||
+            report.postseasonSummary.confChampName) && (
+            <div className="bg-bg-card border border-accent-orange/40 rounded-2xl p-4 space-y-2">
+              <div className="text-xs font-black uppercase tracking-widest text-accent-orange flex items-center gap-1.5">
+                <Trophy className="w-4 h-4" />
+                {report.seasonYear} Champions
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                {report.postseasonSummary.confChampName && (
+                  <div
+                    className={`p-2.5 rounded-xl border ${
+                      report.postseasonSummary.userWonConf
+                        ? "bg-accent-green/15 border-accent-green/50"
+                        : "bg-zinc-900 border-zinc-800"
+                    }`}
+                  >
+                    <div className="text-[10px] uppercase text-zinc-400 font-bold">
+                      Conference Champion
+                    </div>
+                    <div className="font-black text-white mt-0.5">
+                      {report.postseasonSummary.confChampName}
+                    </div>
+                  </div>
+                )}
+                {report.postseasonSummary.natlChampName && (
+                  <div
+                    className={`p-2.5 rounded-xl border ${
+                      report.postseasonSummary.userWonNatl
+                        ? "bg-accent-green/15 border-accent-green/50"
+                        : "bg-zinc-900 border-zinc-800"
+                    }`}
+                  >
+                    <div className="text-[10px] uppercase text-zinc-400 font-bold">
+                      National / Postseason Champion
+                    </div>
+                    <div className="font-black text-white mt-0.5">
+                      {report.postseasonSummary.natlChampName}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
         {/* Season Awards Ceremony */}
         {report.seasonRecap && report.seasonRecap.awards.length > 0 && (
@@ -352,6 +409,15 @@ export const OffseasonModal: React.FC<Props> = ({
                         {pick.playerName}{" "}
                         <span className="text-zinc-400 font-normal text-[11px]">
                           ({pick.pos} · {pick.teamAbbr})
+                        </span>
+                        <span
+                          className={`ml-1.5 text-[9px] font-black px-1.5 py-0.5 rounded ${
+                            pick.tier === "D1"
+                              ? "bg-zinc-800 text-zinc-300"
+                              : "bg-accent-orange/20 text-accent-orange"
+                          }`}
+                        >
+                          {pick.tier}
                         </span>
                       </div>
                       <div className="text-[10px] text-zinc-400 truncate">

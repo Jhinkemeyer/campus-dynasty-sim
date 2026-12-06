@@ -63,6 +63,7 @@ export interface Coach {
   finalFours: number;
   championships: number;
   playersDrafted: number;
+  proAlumni?: number;
   hallOfFamers: number;
   natlCoachOfYear: number;
   confCoachOfYear: number;

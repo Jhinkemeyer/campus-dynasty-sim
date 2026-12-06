@@ -23,6 +23,11 @@ export function generateJobMarket(
   allTeams: Team[],
   seasonWins: number,
   seasonLosses: number,
+  accolades?: {
+    wonCoty?: boolean;
+    wonConfTitle?: boolean;
+    wonNatlTitle?: boolean;
+  },
 ): JobOpening[] {
   const currentRank = TIER_RANK[currentTeam.tier];
   const totalGames = Math.max(1, seasonWins + seasonLosses);
@@ -34,7 +39,29 @@ export function generateJobMarket(
     .sort(() => Math.random() - 0.5);
 
   // Pick up to 8 open jobs across the universe
-  const openTeams = candidates.slice(0, 8);
+  const isHotCoach =
+    winPct >= 0.65 ||
+    Boolean(accolades?.wonCoty) ||
+    Boolean(accolades?.wonConfTitle) ||
+    Boolean(accolades?.wonNatlTitle);
+
+  let openTeams: Team[];
+  if (isHotCoach) {
+    const stepUps = candidates
+      .filter(
+        (t) =>
+          TIER_RANK[t.tier] === currentRank + 1 ||
+          (TIER_RANK[t.tier] === currentRank &&
+            t.prestige > currentTeam.prestige),
+      )
+      .slice(0, 4);
+    const rest = candidates
+      .filter((t) => !stepUps.some((s) => s.id === t.id))
+      .slice(0, 8 - stepUps.length);
+    openTeams = [...stepUps, ...rest];
+  } else {
+    openTeams = candidates.slice(0, 8);
+  }
 
   // Ensure Alma Mater has a small chance to be in the open pool if not already
   if (
@@ -81,6 +108,15 @@ export function generateJobMarket(
     interest += Math.min(12, yearsCoached * 2.5);
     interest += coach.championships * 12;
     if (isAlmaMater) interest += 15;
+    if (accolades?.wonCoty) interest += 22;
+    if (accolades?.wonConfTitle) interest += 12;
+    if (accolades?.wonNatlTitle) interest += 25;
+    if (
+      tierDiff === 1 &&
+      (accolades?.wonCoty || accolades?.wonNatlTitle)
+    ) {
+      interest += 14; // Offset tier-jump penalty after a marquee season
+    }
 
     // Losing season hard cap: nobody is crawling to you after a losing year
     if (winPct < 0.5) {

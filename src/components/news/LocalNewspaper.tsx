@@ -16,6 +16,7 @@ const TAG_STYLES: Record<NewsArticle["tag"], string> = {
   STREAK: "bg-blue-500/20 text-blue-300",
   TOURNAMENT: "bg-yellow-500/20 text-yellow-300",
   RECAP: "bg-zinc-800 text-zinc-300",
+  CHAMPIONSHIP: "bg-amber-500/20 text-amber-300 border border-amber-500/40",
 };
 
 export const LocalNewspaper: React.FC<Props> = ({

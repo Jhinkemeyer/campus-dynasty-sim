@@ -10,7 +10,11 @@ import {
   runDivisionReclassification,
   type DivisionJumpInvite,
 } from "./realignment";
-import { generateSeasonRecap, type SeasonRecapData } from "./awardsAndDraft";
+import {
+  computeNbaDraftBoard,
+  generateSeasonRecap,
+  type SeasonRecapData,
+} from "./awardsAndDraft";
 
 export interface OffseasonReport {
   seasonYear: number;
@@ -26,6 +30,12 @@ export interface OffseasonReport {
   realignmentLog: string[];
   userDivisionInvite?: DivisionJumpInvite | null;
   seasonRecap?: SeasonRecapData;
+  postseasonSummary?: {
+    confChampName?: string;
+    natlChampName?: string;
+    userWonConf?: boolean;
+    userWonNatl?: boolean;
+  };
   updatedTeams: Team[];
   updatedPlayers: Player[];
   updatedCoach: Coach;
@@ -52,9 +62,17 @@ export function runOffseason(
   coach: Coach,
   rules: DynastyRulesConfig,
   adGoals: AdGoal[],
+  postseasonSummary?: {
+    confChampName?: string;
+    natlChampName?: string;
+    userWonConf?: boolean;
+    userWonNatl?: boolean;
+  },
 ): OffseasonReport {
   const graduatedNames: string[] = [];
   const departingUserPlayers: Player[] = [];
+  const draftBoard = computeNbaDraftBoard(allTeams, allPlayers, userTeam.id);
+  const draftedPlayerIds = new Set(draftBoard.map((d) => d.playerId));
   const mysteryEvents: {
     playerName: string;
     text: string;
@@ -137,11 +155,16 @@ export function runOffseason(
         team.tier === "JUCO" && p.classYear === "SO" && !p.isRedshirt;
       const nextClass = p.isRedshirt ? p.classYear : NEXT_CLASS[p.classYear];
 
-      if (isJuCoGrad || nextClass === "GRAD") {
+      const isDraftedEarly =
+        draftedPlayerIds.has(p.id) && !isJuCoGrad && nextClass !== "GRAD";
+
+      if (isJuCoGrad || nextClass === "GRAD" || isDraftedEarly) {
         if (isUser) {
           departingUserPlayers.push(p);
           graduatedNames.push(
-            `${fullName} (${p.classYear} ${p.naturalPos}, ${p.ratings.ovr} OVR)`,
+            `${fullName} (${p.classYear} ${p.naturalPos}, ${p.ratings.ovr} OVR${
+              isDraftedEarly ? " — NBA Draft" : ""
+            })`,
           );
         }
         return;
@@ -443,7 +466,19 @@ export function runOffseason(
     allPlayers,
     coach,
     departingUserPlayers,
+    precomputedDraftBoard: draftBoard,
   });
+
+  const userWonCoty = seasonRecap.awards.some(
+    (a) => a.award === "Coach of the Year" && a.isUserTeam,
+  );
+  updatedCoach.playersDrafted =
+    (updatedCoach.playersDrafted || 0) + seasonRecap.proAlumniSummary.nba;
+  updatedCoach.proAlumni =
+    (updatedCoach.proAlumni || 0) + seasonRecap.proAlumniSummary.pro;
+  if (userWonCoty) {
+    updatedCoach.natlCoachOfYear = (updatedCoach.natlCoachOfYear || 0) + 1;
+  }
 
   return {
     seasonYear,
@@ -459,6 +494,7 @@ export function runOffseason(
     realignmentLog: [...divJump.divisionLog, ...realigned.realignmentLog],
     userDivisionInvite: divJump.userDivisionInvite,
     seasonRecap,
+    postseasonSummary,
     updatedTeams: divJump.teams,
     updatedPlayers: nextPlayers,
     updatedCoach,

@@ -26,6 +26,7 @@ export interface DraftPick {
   ovr: number;
   teamName: string;
   teamAbbr: string;
+  tier: LeagueTier;
   isUserTeam: boolean;
   nbaTeam: string;
 }
@@ -48,48 +49,46 @@ export interface SeasonRecapData {
   draftBoard: DraftPick[];
   userDraftees: DraftPick[];
   departingOutcomes: DepartingOutcome[];
+  proAlumniSummary: {
+    nba: number;
+    pro: number;
+    total: number;
+  };
 }
 
 const NBA_TEAMS = [
-  "Atlanta Hawks",
-  "Boston Celtics",
-  "Brooklyn Nets",
-  "Charlotte Hornets",
-  "Chicago Bulls",
-  "Cleveland Cavaliers",
-  "Dallas Mavericks",
-  "Denver Nuggets",
-  "Detroit Pistons",
-  "Golden State Warriors",
-  "Houston Rockets",
-  "Indiana Pacers",
-  "LA Clippers",
-  "Los Angeles Lakers",
-  "Memphis Grizzlies",
-  "Miami Heat",
-  "Milwaukee Bucks",
-  "Minnesota Timberwolves",
-  "New Orleans Pelicans",
-  "New York Knicks",
-  "Oklahoma City Thunder",
-  "Orlando Magic",
-  "Philadelphia 76ers",
-  "Phoenix Suns",
-  "Portland Trail Blazers",
-  "Sacramento Kings",
-  "San Antonio Spurs",
-  "Toronto Raptors",
-  "Utah Jazz",
-  "Washington Wizards",
+  "Atlanta Hawks", "Boston Celtics", "Brooklyn Nets", "Charlotte Hornets",
+  "Chicago Bulls", "Cleveland Cavaliers", "Dallas Mavericks", "Denver Nuggets",
+  "Detroit Pistons", "Golden State Warriors", "Houston Rockets", "Indiana Pacers",
+  "LA Clippers", "Los Angeles Lakers", "Memphis Grizzlies", "Miami Heat",
+  "Milwaukee Bucks", "Minnesota Timberwolves", "New Orleans Pelicans", "New York Knicks",
+  "Oklahoma City Thunder", "Orlando Magic", "Philadelphia 76ers", "Phoenix Suns",
+  "Portland Trail Blazers", "Sacramento Kings", "San Antonio Spurs", "Toronto Raptors",
+  "Utah Jazz", "Washington Wizards",
+];
+
+const EUROLEAGUE_DESTINATIONS = [
+  "Signed a lucrative EuroLeague deal with Real Madrid (Spain)",
+  "Signed a EuroLeague contract with Olympiacos (Greece)",
+  "Joined Fenerbahçe Beko in the EuroLeague (Turkey)",
+  "Signed with Panathinaikos in the EuroLeague (Greece)",
+  "Signed with Virtus Bologna in Italy (EuroLeague)",
 ];
 
 const OVERSEAS_LEAGUES = [
   "Signed pro contract in Spain (Liga ACB)",
-  "Playing professionally in EuroLeague (Greece)",
-  "Signed with a club in Australia (NBL)",
-  "Playing overseas in Germany (BBL)",
-  "Signed pro deal in Italy (Lega Basket Serie A)",
+  "Playing professionally in Australia (NBL)",
+  "Signed with a club in Germany (BBL)",
+  "Signed pro deal in France (LNB Pro A)",
   "Playing professionally in Japan (B.League)",
+  "Signed with a club in Mexico (LNBP)",
+];
+
+const SEMI_PRO_LEAGUES = [
+  "Signed with a team in the Canadian Elite Basketball League (CEBL)",
+  "Playing semi-pro in The Basketball League (TBL)",
+  "Joined a traveling 3x3 FIBA pro circuit squad",
+  "Playing pro basketball in the British Basketball League (SLB)",
 ];
 
 const POST_GRAD_JOBS = [
@@ -100,10 +99,89 @@ const POST_GRAD_JOBS = [
   "Teaching and coaching high school varsity basketball",
   "Hanging up the sneakers for a 9-to-5 in tech sales",
   "Working as a physical therapy & strength trainer",
+  "Opened a surprisingly popular wood-fired pizza shop near campus",
+  "Dominating the Tuesday night YMCA rec league (still calls his own fouls)",
+  "Launched a niche college hoops podcast that actually has sponsors",
+  "Became a D3 video coordinator surviving entirely on coffee and game film",
+  "Signed on as a local high school color commentator",
+  "Moved to the mountains to run a ski lodge and play pickup on Sundays",
 ];
+
+const TIER_DRAFT_MODIFIER: Record<LeagueTier, number> = {
+  D1: 0,
+  D2: -4,
+  JUCO: -6,
+  D3: -8,
+};
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/**
+ * Computes the 60-pick, 2-round NBA Draft across all 4 tiers.
+ * Called BEFORE offseason roster progression so early entrants actually depart.
+ */
+export function computeNbaDraftBoard(
+  allTeams: Team[],
+  allPlayers: Player[],
+  userTeamId: string,
+): DraftPick[] {
+  const teamMap = new Map<string, Team>();
+  allTeams.forEach((t) => teamMap.set(t.id, t));
+
+  const draftPool = allPlayers
+    .filter((p) => {
+      if (!p.teamId) return false;
+      const t = teamMap.get(p.teamId);
+      if (!t) return false;
+      const isSenior =
+        p.classYear === "SR" || (t.tier === "JUCO" && p.classYear === "SO");
+      const isEarlyEntrant = !isSenior && p.ratings.ovr >= 82;
+      return isSenior || isEarlyEntrant;
+    })
+    .map((p) => {
+      const t = teamMap.get(p.teamId!)!;
+      const g = Math.max(1, p.seasonStats.gp);
+      const ppg = p.seasonStats.pts / g;
+      const ageBonus =
+        p.classYear === "FR"
+          ? 6
+          : p.classYear === "SO"
+            ? 4
+            : p.classYear === "JR"
+              ? 2
+              : 0;
+      const tierMod = TIER_DRAFT_MODIFIER[t.tier] ?? 0;
+      const draftStock =
+        p.ratings.ovr * 1.15 +
+        p.ratings.pot * 0.35 +
+        ppg * 0.5 +
+        ageBonus +
+        tierMod;
+      return { p, t, draftStock };
+    })
+    .sort((a, b) => b.draftStock - a.draftStock)
+    .slice(0, 60);
+
+  const shuffledNba = [...NBA_TEAMS].sort(() => Math.random() - 0.5);
+  return draftPool.map(({ p, t }, idx) => {
+    const pickNum = idx + 1;
+    return {
+      pick: pickNum,
+      round: pickNum <= 30 ? 1 : 2,
+      playerId: p.id,
+      playerName: `${p.firstName} ${p.lastName}`,
+      pos: p.naturalPos,
+      classYear: p.classYear,
+      ovr: p.ratings.ovr,
+      teamName: t.name,
+      teamAbbr: t.abbreviation,
+      tier: t.tier,
+      isUserTeam: t.id === userTeamId,
+      nbaTeam: shuffledNba[idx % shuffledNba.length],
+    };
+  });
 }
 
 export function generateSeasonRecap(params: {
@@ -113,6 +191,7 @@ export function generateSeasonRecap(params: {
   allPlayers: Player[];
   coach: Coach;
   departingUserPlayers: Player[];
+  precomputedDraftBoard?: DraftPick[];
 }): SeasonRecapData {
   const {
     seasonYear,
@@ -121,6 +200,7 @@ export function generateSeasonRecap(params: {
     allPlayers,
     coach,
     departingUserPlayers,
+    precomputedDraftBoard,
   } = params;
   const teamMap = new Map<string, Team>();
   allTeams.forEach((t) => teamMap.set(t.id, t));
@@ -224,52 +304,10 @@ export function generateSeasonRecap(params: {
     });
   }
 
-  // 2. 2-Round NBA Draft (60 Picks)
-  const draftPool = allPlayers
-    .filter((p) => {
-      if (!p.teamId) return false;
-      const t = teamMap.get(p.teamId);
-      if (!t || (t.tier !== "D1" && t.tier !== "D2")) return false;
-      const isSenior = p.classYear === "SR";
-      const isEarlyEntrant = !isSenior && p.ratings.ovr >= 82;
-      return isSenior || isEarlyEntrant;
-    })
-    .map((p) => {
-      const g = Math.max(1, p.seasonStats.gp);
-      const ppg = p.seasonStats.pts / g;
-      const ageBonus =
-        p.classYear === "FR"
-          ? 6
-          : p.classYear === "SO"
-            ? 4
-            : p.classYear === "JR"
-              ? 2
-              : 0;
-      const draftStock =
-        p.ratings.ovr * 1.15 + p.ratings.pot * 0.35 + ppg * 0.5 + ageBonus;
-      return { p, draftStock };
-    })
-    .sort((a, b) => b.draftStock - a.draftStock)
-    .slice(0, 60);
-
-  const shuffledNba = [...NBA_TEAMS].sort(() => Math.random() - 0.5);
-  const draftBoard: DraftPick[] = draftPool.map(({ p }, idx) => {
-    const t = teamMap.get(p.teamId!)!;
-    const pickNum = idx + 1;
-    return {
-      pick: pickNum,
-      round: pickNum <= 30 ? 1 : 2,
-      playerId: p.id,
-      playerName: `${p.firstName} ${p.lastName}`,
-      pos: p.naturalPos,
-      classYear: p.classYear,
-      ovr: p.ratings.ovr,
-      teamName: t.name,
-      teamAbbr: t.abbreviation,
-      isUserTeam: t.id === userTeam.id,
-      nbaTeam: shuffledNba[idx % shuffledNba.length],
-    };
-  });
+  // 2. 2-Round NBA Draft (60 Picks across all 4 tiers)
+  const draftBoard =
+    precomputedDraftBoard ||
+    computeNbaDraftBoard(allTeams, allPlayers, userTeam.id);
 
   const draftByPlayerId = new Map<string, DraftPick>();
   draftBoard.forEach((d) => draftByPlayerId.set(d.playerId, d));
@@ -277,54 +315,33 @@ export function generateSeasonRecap(params: {
   const userDraftees = draftBoard.filter((d) => d.isUserTeam);
 
   // 3. "Where Are They Now?" for Departing User Players
-  const departingOutcomes: DepartingOutcome[] = departingUserPlayers.map(
-    (p) => {
-      const drafted = draftByPlayerId.get(p.id);
-      if (drafted) {
-        const tierLabel =
-          drafted.pick <= 14
-            ? `NBA Lottery Pick (#${drafted.pick} Overall)`
-            : drafted.round === 1
-              ? `NBA 1st Round Pick (#${drafted.pick} Overall)`
-              : `NBA 2nd Round Pick (#${drafted.pick} Overall)`;
-        return {
-          playerId: p.id,
-          playerName: `${p.firstName} ${p.lastName}`,
-          pos: p.naturalPos,
-          classYear: p.classYear,
-          ovr: p.ratings.ovr,
-          reason: "NBA Draft",
-          outcome: `${tierLabel} — Selected by the ${drafted.nbaTeam}`,
-          badge: "NBA",
-        };
-      }
+  let nbaCount = 0;
+  let proCount = 0;
 
-      if (p.ratings.ovr >= 76) {
-        return {
-          playerId: p.id,
-          playerName: `${p.firstName} ${p.lastName}`,
-          pos: p.naturalPos,
-          classYear: p.classYear,
-          ovr: p.ratings.ovr,
-          reason: "Graduated",
-          outcome: `Signed NBA G-League Two-Way contract (${pickRandom(NBA_TEAMS)} affiliate)`,
-          badge: "PRO",
-        };
-      }
+  const departingOutcomes: DepartingOutcome[] = departingUserPlayers.map((p) => {
+    const drafted = draftByPlayerId.get(p.id);
+    if (drafted) {
+      nbaCount += 1;
+      const tierLabel =
+        drafted.pick <= 14
+          ? `NBA Lottery Pick (#${drafted.pick} Overall)`
+          : drafted.round === 1
+            ? `NBA 1st Round Pick (#${drafted.pick} Overall)`
+            : `NBA 2nd Round Pick (#${drafted.pick} Overall)`;
+      return {
+        playerId: p.id,
+        playerName: `${p.firstName} ${p.lastName}`,
+        pos: p.naturalPos,
+        classYear: p.classYear,
+        ovr: p.ratings.ovr,
+        reason: "NBA Draft",
+        outcome: `${tierLabel} — Selected by the ${drafted.nbaTeam}`,
+        badge: "NBA",
+      };
+    }
 
-      if (p.ratings.ovr >= 68) {
-        return {
-          playerId: p.id,
-          playerName: `${p.firstName} ${p.lastName}`,
-          pos: p.naturalPos,
-          classYear: p.classYear,
-          ovr: p.ratings.ovr,
-          reason: "Graduated",
-          outcome: pickRandom(OVERSEAS_LEAGUES),
-          badge: "PRO",
-        };
-      }
-
+    if (p.ratings.ovr >= 78) {
+      proCount += 1;
       return {
         playerId: p.id,
         playerName: `${p.firstName} ${p.lastName}`,
@@ -332,11 +349,64 @@ export function generateSeasonRecap(params: {
         classYear: p.classYear,
         ovr: p.ratings.ovr,
         reason: "Graduated",
-        outcome: pickRandom(POST_GRAD_JOBS),
-        badge: "LIFE",
+        outcome: `Signed NBA G-League Two-Way contract (${pickRandom(NBA_TEAMS)} affiliate)`,
+        badge: "PRO",
       };
-    },
-  );
+    }
+
+    if (p.ratings.ovr >= 73) {
+      proCount += 1;
+      return {
+        playerId: p.id,
+        playerName: `${p.firstName} ${p.lastName}`,
+        pos: p.naturalPos,
+        classYear: p.classYear,
+        ovr: p.ratings.ovr,
+        reason: "Graduated",
+        outcome: pickRandom(EUROLEAGUE_DESTINATIONS),
+        badge: "PRO",
+      };
+    }
+
+    if (p.ratings.ovr >= 68) {
+      proCount += 1;
+      return {
+        playerId: p.id,
+        playerName: `${p.firstName} ${p.lastName}`,
+        pos: p.naturalPos,
+        classYear: p.classYear,
+        ovr: p.ratings.ovr,
+        reason: "Graduated",
+        outcome: pickRandom(OVERSEAS_LEAGUES),
+        badge: "PRO",
+      };
+    }
+
+    if (p.ratings.ovr >= 63) {
+      proCount += 1;
+      return {
+        playerId: p.id,
+        playerName: `${p.firstName} ${p.lastName}`,
+        pos: p.naturalPos,
+        classYear: p.classYear,
+        ovr: p.ratings.ovr,
+        reason: "Graduated",
+        outcome: pickRandom(SEMI_PRO_LEAGUES),
+        badge: "PRO",
+      };
+    }
+
+    return {
+      playerId: p.id,
+      playerName: `${p.firstName} ${p.lastName}`,
+      pos: p.naturalPos,
+      classYear: p.classYear,
+      ovr: p.ratings.ovr,
+      reason: "Graduated",
+      outcome: pickRandom(POST_GRAD_JOBS),
+      badge: "LIFE",
+    };
+  });
 
   return {
     seasonYear,
@@ -345,5 +415,10 @@ export function generateSeasonRecap(params: {
     draftBoard,
     userDraftees,
     departingOutcomes,
+    proAlumniSummary: {
+      nba: nbaCount,
+      pro: proCount,
+      total: nbaCount + proCount,
+    },
   };
 }

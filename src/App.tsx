@@ -49,6 +49,7 @@ import { getTop25Map } from "./engine/rankings";
 import {
   generatePreseasonArticle,
   generateGameRecapArticle,
+  generateChampionshipArticle,
   type NewsArticle,
 } from "./engine/newspaper";
 import { LocalNewspaper } from "./components/news/LocalNewspaper";
@@ -118,6 +119,12 @@ export function App() {
   const [offseasonReport, setOffseasonReport] =
     useState<OffseasonReport | null>(null);
   const [tournament, setTournament] = useState<PostseasonBracket | null>(null);
+  const [postseasonRecap, setPostseasonRecap] = useState<{
+    confChampName?: string;
+    natlChampName?: string;
+    userWonConf?: boolean;
+    userWonNatl?: boolean;
+  }>({});
   const [showRecruiting, setShowRecruiting] = useState(false);
   const [isLoadingSave, setIsLoadingSave] = useState(true);
 
@@ -750,7 +757,7 @@ export function App() {
     setActiveGame({ session, mode, tournamentMatchupId: matchup.id });
   };
 
-  const handleStartOffseason = () => {
+  const handleStartOffseason = (summary?: typeof postseasonRecap) => {
     if (!rules || !coach) return;
     const report = runOffseason(
       seasonYear,
@@ -760,6 +767,7 @@ export function App() {
       coach,
       rules,
       adGoals,
+      summary ?? postseasonRecap,
     );
     setOffseasonReport(report);
   };
@@ -1647,24 +1655,50 @@ export function App() {
             )
           }
           onProceedToOffseason={() => {
-            if (tournament.stage === "CONFERENCE") {
-            const ncaa = createPostseasonBracket(
-              userTeam,
-              teams,
-              tournament.championId,
+            const champTeam = teams.find(
+              (t) => t.id === tournament.championId,
             );
-            if (userTeam.tier === "D1" && !ncaa.userQualified) {
-              const nit = createNitBracket(userTeam, teams, ncaa);
-              if (nit.userQualified) {
-                setTournament(nit);
-                return;
-              }
+            if (champTeam) {
+              const specialArticle = generateChampionshipArticle({
+                seasonYear,
+                stage: tournament.stage || "NATIONAL",
+                userTeam,
+                championTeam: champTeam,
+                coach,
+              });
+              setArticles((prev) => [specialArticle, ...prev.slice(0, 49)]);
             }
-            setTournament(ncaa);
-          } else {
-            setTournament(null);
-            handleStartOffseason();
-          }
+
+            if (tournament.stage === "CONFERENCE") {
+              const nextRecap = {
+                confChampName: champTeam?.name,
+                userWonConf: champTeam?.id === userTeam.id,
+              };
+              setPostseasonRecap(nextRecap);
+
+              const ncaa = createPostseasonBracket(
+                userTeam,
+                teams,
+                tournament.championId,
+              );
+              if (userTeam.tier === "D1" && !ncaa.userQualified) {
+                const nit = createNitBracket(userTeam, teams, ncaa);
+                if (nit.userQualified) {
+                  setTournament(nit);
+                  return;
+                }
+              }
+              setTournament(ncaa);
+            } else {
+              const finalRecap = {
+                ...postseasonRecap,
+                natlChampName: champTeam?.name,
+                userWonNatl: champTeam?.id === userTeam.id,
+              };
+              setPostseasonRecap(finalRecap);
+              setTournament(null);
+              handleStartOffseason(finalRecap);
+            }
           }}
         />
       )}

@@ -5,7 +5,7 @@ import type { Coach } from "../types/coach";
 export interface NewsArticle {
   id: string;
   seasonYear: number;
-  tag: "PRESEASON" | "UPSET" | "THRILLER" | "RECAP" | "STREAK" | "TOURNAMENT";
+  tag: "PRESEASON" | "UPSET" | "THRILLER" | "RECAP" | "STREAK" | "TOURNAMENT" | "CHAMPIONSHIP";
   headline: string;
   subhead: string;
   byline: string;
@@ -212,5 +212,50 @@ export function generateGameRecapArticle(params: {
     byline: getBeatWriter(userTeam),
     dateline: `${isTournament ? "Postseason" : `Game ${gameNumber}`} · ${seasonYear}`,
     paragraphs: [p1, quote],
+  };
+}
+
+export function generateChampionshipArticle(params: {
+  seasonYear: number;
+  stage: "CONFERENCE" | "NATIONAL" | "NIT";
+  userTeam: Team;
+  championTeam: Team;
+  coach: Coach;
+}): NewsArticle {
+  const { seasonYear, stage, userTeam, championTeam, coach } = params;
+  const userWon = championTeam.id === userTeam.id;
+
+  const stageLabel =
+    stage === "CONFERENCE"
+      ? `${userTeam.conferenceId} Tournament`
+      : stage === "NIT"
+        ? "NIT"
+        : `${userTeam.tier} National Championship`;
+
+  const headline = userWon
+    ? stage === "CONFERENCE"
+      ? `CUT DOWN THE NETS! ${userTeam.name} Captures ${userTeam.conferenceId} Crown`
+      : stage === "NIT"
+        ? `NIT CHAMPIONS! ${userTeam.name} Finishes Season on Top in New York`
+        : `NATIONAL CHAMPIONS! ${userTeam.name} & Coach ${coach.lastName} Make History`
+    : `${championTeam.name} Claims ${seasonYear} ${stageLabel} Title`;
+
+  const p1 = userWon
+    ? `Confetti fell and ladders came out on the hardwood as ${userTeam.name} (${userTeam.wins}-${userTeam.losses}) hoisted the ${seasonYear} ${stageLabel} trophy. Under Head Coach ${coach.firstName} ${coach.lastName}, ${getMascotPhrase(userTeam)} capped off a memorable run that will hang in the rafters forever.`
+    : `The ${seasonYear} ${stageLabel} belongs to ${championTeam.name} (${championTeam.wins}-${championTeam.losses}), who cut down the nets to close out the postseason. Meanwhile, ${userTeam.name} (${userTeam.wins}-${userTeam.losses}) turns its attention to the offseason and recruiting trail.`;
+
+  const p2 = userWon
+    ? `"You dream about moments like this when you take the job," Coach ${coach.lastName} said with a piece of the net draped around his neck. "This group bought in from day one, and nobody can ever take this banner away from them."`
+    : `"Watching someone else cut down the nets is all the motivation we need," Coach ${coach.lastName} said. "We'll get back in the lab this summer and come back stronger."`;
+
+  return {
+    id: `news-champ-${stage}-${seasonYear}-${Date.now()}`,
+    seasonYear,
+    tag: "CHAMPIONSHIP",
+    headline,
+    subhead: `SPECIAL EDITION · ${seasonYear} ${stageLabel}`,
+    byline: getBeatWriter(userTeam),
+    dateline: `Postseason Final · ${seasonYear}`,
+    paragraphs: [p1, p2],
   };
 }
