@@ -22,17 +22,17 @@
 - [x ] Division 1 NIT postseason bracket
 
 ## Phase 14B: Postseason Payoff, Early Draft & Carousel
-- [ ] Fix early NBA draftees leaving rosters before Senior year
-- [ ] All-4-tier NBA Draft with division badges (`D1`/`D2`/`D3`/`JUCO`)
-- [ ] National & Conference Championship banners in Offseason Report
-- [ ] Special Championship editions in Local Newspaper
-- [ ] Expanded pro tiers & silly graduation outcomes (tracked for HOF)
-- [ ] Rebalance Coaching Carousel offers after COTY / deep runs
+- [x ] Fix early NBA draftees leaving rosters before Senior year
+- [x ] All-4-tier NBA Draft with division badges (`D1`/`D2`/`D3`/`JUCO`)
+- [x ] National & Conference Championship banners in Offseason Report
+- [x ] Special Championship editions in Local Newspaper
+- [x ] Expanded pro tiers & silly graduation outcomes (tracked for HOF)
+- [x ] Rebalance Coaching Carousel offers after COTY / deep runs
 
 ## Phase 15: Stakes, Buy Games & Rivalries
-- [ ] Dynamic AD Goals, Admin Patience & Hot Seat / Firing
-- [ ] Offseason Buy Game (Guarantee Game) invites
-- [ ] Offseason Rivalry declarations & rivalry bonuses
+- [x ] Dynamic AD Goals, Admin Patience & Hot Seat / Firing
+- [x ] Offseason Buy Game (Guarantee Game) invites
+- [x ] Offseason Rivalry declarations & rivalry bonuses
 
 ## Phase 16: Campus Builder, Boosters & Secret Milestones
 - [ ] 3 upgradeable 1–5★ facility ratings (Arena, Practice, Campus/NIL)

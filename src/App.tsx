@@ -57,6 +57,13 @@ import {
   applyDivisionJump,
   type DivisionJumpInvite,
 } from "./engine/realignment";
+import {
+  getTeamFacilities,
+  getFacilityUpgradeCost,
+  getNamingRightsStatus,
+  evaluateSecretAwards,
+  SECRET_AWARDS,
+} from "./engine/campusBuilder";
 
 const POSITIONS: Position[] = ["PG", "SG", "SF", "PF", "C"];
 
@@ -84,7 +91,7 @@ export function App() {
     "standings" | "polls" | "leaders" | "news"
   >("standings");
   const [rosterSubTab, setRosterSubTab] = useState<
-    "Ratings" | "Rotation" | "Positional_Fluidity"
+    "Ratings" | "Rotation" | "Positional_Fluidity" | "Campus"
   >("Ratings");
   const [rosterSortKey, setRosterSortKey] = useState<
     | "name"
@@ -323,6 +330,36 @@ export function App() {
         p.id === playerId ? { ...p, assignedSlot: nextSlot } : p,
       ),
     );
+  };
+
+  const handleUpgradeFacility = (
+    key: "arena" | "practice" | "campusNil",
+  ) => {
+    const currentFac = getTeamFacilities(userTeam);
+    const currentStars = currentFac[key];
+    if (currentStars >= 5) return;
+    const cost = getFacilityUpgradeCost(currentStars);
+    const funds = coach.programFunds || 0;
+    if (funds < cost) return;
+
+    const nextFac = { ...currentFac, [key]: currentStars + 1 };
+    const updatedUserTeam = { ...userTeam, facilities: nextFac };
+
+    setTeams((prev) =>
+      prev.map((t) => (t.id === userTeam.id ? updatedUserTeam : t)),
+    );
+    setCoach((prev) => {
+      if (!prev) return prev;
+      const nextCoach = {
+        ...prev,
+        programFunds: (prev.programFunds || 0) - cost,
+      };
+      nextCoach.secretAwards = evaluateSecretAwards(
+        nextCoach,
+        updatedUserTeam,
+      );
+      return nextCoach;
+    });
   };
 
   const handleUpdatePlayer = (playerId: string, updates: Partial<Player>) => {
@@ -1193,6 +1230,16 @@ export function App() {
               >
                 Archetypes
               </button>
+              <button
+                onClick={() => setRosterSubTab("Campus")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
+                  rosterSubTab === "Campus"
+                    ? "bg-accent-purple text-white"
+                    : "bg-bg-card text-zinc-400"
+                }`}
+              >
+                Campus
+              </button>
             </div>
           </div>
 
@@ -1248,7 +1295,143 @@ export function App() {
          </div>
        </div>
 
-          {rosterSubTab === "Rotation" ? (
+          {rosterSubTab === "Campus" ? (
+            (() => {
+              const fac = getTeamFacilities(userTeam);
+              const funds = coach.programFunds || 0;
+              const naming = getNamingRightsStatus(coach, userTeam);
+              const items = [
+                {
+                  key: "arena" as const,
+                  label: "Arena & Student Section",
+                  stars: fac.arena,
+                  effect: `+$${fac.arena * 25}K annual booster pull`,
+                },
+                {
+                  key: "practice" as const,
+                  label: "Practice Facility",
+                  stars: fac.practice,
+                  effect: `${(fac.practice - 2) * 4 >= 0 ? "+" : ""}${(fac.practice - 2) * 4} offseason dev rating`,
+                },
+                {
+                  key: "campusNil" as const,
+                  label: "Campus & NIL Collective",
+                  stars: fac.campusNil,
+                  effect: `+${(fac.campusNil - 1) * 15} offseason recruiting pts`,
+                },
+              ];
+
+              return (
+                <div className="space-y-4">
+                  <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                      <div className="text-sm font-bold text-white">
+                        Booster &amp; Program Treasury
+                      </div>
+                      <div className="text-xs text-zinc-400">
+                        Earned from wins, Buy Games, and pro alumni
+                      </div>
+                    </div>
+                    <div className="text-2xl font-black text-accent-green">
+                      ${funds}K
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {items.map((item) => {
+                      const cost = getFacilityUpgradeCost(item.stars);
+                      const maxed = item.stars >= 5;
+                      return (
+                        <div
+                          key={item.key}
+                          className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 flex items-center justify-between gap-3"
+                        >
+                          <div>
+                            <div className="font-bold text-white text-sm">
+                              {item.label}
+                            </div>
+                            <div className="text-xs text-amber-400 font-bold mt-0.5">
+                              {"★".repeat(item.stars)}
+                              {"☆".repeat(5 - item.stars)} ({item.stars}/5)
+                            </div>
+                            <div className="text-[11px] text-zinc-400 mt-0.5">
+                              {item.effect}
+                            </div>
+                          </div>
+                          <button
+                            disabled={maxed || funds < cost}
+                            onClick={() => handleUpgradeFacility(item.key)}
+                            className="px-3 py-2 rounded-xl bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-35 text-white text-xs font-bold shrink-0 transition"
+                          >
+                            {maxed ? "Maxed" : `Upgrade ($${cost}K)`}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Court & Arena Naming Rights */}
+                  <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 space-y-3">
+                    <div className="text-sm font-bold text-white">
+                      Court &amp; Arena Naming Rights
+                    </div>
+                    <div className="space-y-2 text-xs">
+                      <div>
+                        <div className="text-zinc-400 mb-1">
+                          Court Name{" "}
+                          {naming.canNameCourt
+                            ? "(Unlocked)"
+                            : `(Unlock: 6 yrs at school or 1 title — ${naming.yearsAtSchool}/6 yrs)`}
+                        </div>
+                        <input
+                          type="text"
+                          disabled={!naming.canNameCourt}
+                          placeholder={`${coach.lastName} Court`}
+                          value={userTeam.courtName || ""}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setTeams((prev) =>
+                              prev.map((t) =>
+                                t.id === userTeam.id
+                                  ? { ...t, courtName: val }
+                                  : t,
+                              ),
+                            );
+                          }}
+                          className="w-full bg-zinc-900 border border-zinc-800 disabled:opacity-40 rounded-xl px-3 py-2 text-white text-xs"
+                        />
+                      </div>
+                      <div>
+                        <div className="text-zinc-400 mb-1">
+                          Arena Name{" "}
+                          {naming.canNameArena
+                            ? "(Unlocked — 5★ Arena)"
+                            : `(Unlock: Upgrade Arena to 5★ — ${fac.arena}/5)`}
+                        </div>
+                        <input
+                          type="text"
+                          disabled={!naming.canNameArena}
+                          placeholder={`${userTeam.name} Pavilion`}
+                          value={userTeam.arenaName || ""}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setTeams((prev) =>
+                              prev.map((t) =>
+                                t.id === userTeam.id
+                                  ? { ...t, arenaName: val }
+                                  : t,
+                              ),
+                            );
+                          }}
+                          className="w-full bg-zinc-900 border border-zinc-800 disabled:opacity-40 rounded-xl px-3 py-2 text-white text-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()
+          ) : rosterSubTab === "Rotation" ? (
             <RotationManager
               roster={teamRoster}
               scheme={userTeam.offensiveScheme}
@@ -1522,6 +1705,43 @@ export function App() {
              {Math.round((coach.develop / 100) * 45)}% offseason potential growth rate
            </span>
          </div>
+       </div>
+
+       {/* Secret Awards & Career Milestones */}
+       <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 space-y-2.5">
+         <div className="flex items-center justify-between">
+           <div className="text-xs font-bold text-white uppercase tracking-wider">
+             Secret Awards &amp; Milestones
+           </div>
+           <span className="text-[11px] font-bold text-accent-purpleLight">
+             {(coach.secretAwards || []).length} / {SECRET_AWARDS.length}{" "}
+             Unlocked
+           </span>
+         </div>
+         {(coach.secretAwards || []).length === 0 ? (
+           <div className="text-xs text-zinc-500">
+             Hidden career milestones unlock automatically as you climb tiers,
+             send players pro, or build a 5★ campus.
+           </div>
+         ) : (
+           <div className="space-y-1.5">
+             {SECRET_AWARDS.filter((a) =>
+               (coach.secretAwards || []).includes(a.id),
+             ).map((award) => (
+               <div
+                 key={award.id}
+                 className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30"
+               >
+                 <div className="text-xs font-bold text-amber-300">
+                   ★ {award.title}
+                 </div>
+                 <div className="text-[11px] text-zinc-300">
+                   {award.description}
+                 </div>
+               </div>
+             ))}
+           </div>
+         )}
        </div>
 
           <button

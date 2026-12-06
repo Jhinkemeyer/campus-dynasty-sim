@@ -1,4 +1,9 @@
 import {
+  calculateBoosterDonation,
+  evaluateSecretAwards,
+  getTeamFacilities,
+} from "./campusBuilder";
+import {
   evaluateJobSecurity,
   generateBuyGameInvites,
   generateRivalCandidates,
@@ -46,6 +51,7 @@ export interface OffseasonReport {
   jobSecurity?: JobSecurityResult;
   buyGameInvites?: BuyGameInvite[];
   rivalCandidates?: Team[];
+  boosterFunds?: number;
   updatedTeams: Team[];
   updatedPlayers: Player[];
   updatedCoach: Coach;
@@ -153,7 +159,10 @@ export function runOffseason(
 
   allTeams.forEach((team) => {
     const isUser = team.id === userTeam.id;
-    const devRating = isUser ? coach.develop : 55;
+    const practiceBonus = isUser
+      ? (getTeamFacilities(team).practice - 2) * 4
+      : 0;
+    const devRating = isUser ? clamp(coach.develop + practiceBonus, 30, 99) : 55;
     const teamRoster = playersByTeam.get(team.id) || [];
     const survivingPlayers: Player[] = [];
 
@@ -502,6 +511,16 @@ export function runOffseason(
   });
   updatedCoach.jobSecurity = jobSecurity.newSecurity;
 
+  const boosterFunds = calculateBoosterDonation({
+    team: userTeam,
+    wins: userTeam.wins,
+    wonConfTitle: postseasonSummary?.userWonConf,
+    wonNatlTitle: postseasonSummary?.userWonNatl,
+    proAlumniThisYear: seasonRecap.proAlumniSummary.total,
+  });
+  updatedCoach.programFunds = (updatedCoach.programFunds || 0) + boosterFunds;
+  updatedCoach.secretAwards = evaluateSecretAwards(updatedCoach, userTeam);
+
   const buyGameInvites = generateBuyGameInvites(userTeam, divJump.teams);
   const rivalCandidates = generateRivalCandidates(userTeam, divJump.teams);
 
@@ -523,6 +542,7 @@ export function runOffseason(
     jobSecurity,
     buyGameInvites,
     rivalCandidates,
+    boosterFunds,
     updatedTeams: divJump.teams,
     updatedPlayers: nextPlayers,
     updatedCoach,

@@ -81,4 +81,12 @@ export interface Team {
   projectedSeed: number | null;
   quadrants: QuadrantRecord;
   adPatience: number; // 0-100 (Job security meter if AD Expectations enabled)
+
+  facilities?: {
+    arena: number; // 1-5 stars
+    practice: number; // 1-5 stars
+    campusNil: number; // 1-5 stars
+  };
+  courtName?: string;
+  arenaName?: string;
 }

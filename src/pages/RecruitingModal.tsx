@@ -16,6 +16,7 @@ import {
 import type { Team } from "../types/team";
 import type { Player, Position } from "../types/player";
 import type { Coach } from "../types/coach";
+import { getTeamFacilities } from "../engine/campusBuilder";
 import {
   generateRecruitingClass,
   generateWalkOn,
@@ -49,9 +50,10 @@ export const RecruitingModal: React.FC<Props> = ({
   const [prospects, setProspects] = useState<RecruitProspect[]>(() =>
     generateRecruitingClass(team, coach, portalEnabled),
   );
-  const [points, setPoints] = useState<number>(
-    () => 120 + Math.round(coach.recruit * 1.5),
-  );
+  const [points, setPoints] = useState<number>(() => {
+    const nilBonus = (getTeamFacilities(team).campusNil - 1) * 15;
+    return 120 + Math.round(coach.recruit * 1.5) + nilBonus;
+  });
   const [sourceFilter, setSourceFilter] = useState<
     "ALL" | "HIGH_SCHOOL" | "TRANSFER_PORTAL"
   >("ALL");

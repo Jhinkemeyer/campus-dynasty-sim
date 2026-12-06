@@ -117,6 +117,18 @@ export const OffseasonModal: React.FC<Props> = ({
             <span className="text-accent-green font-bold">
               +{report.xpEarned} Coach XP
             </span>
+            <span className="text-accent-green font-bold">
+              +{report.xpEarned} Coach XP
+            </span>
+            {report.boosterFunds ? (
+              <>
+                {" "}
+                ·{" "}
+                <span className="text-amber-400 font-bold">
+                  +${report.boosterFunds}K Boosters
+                </span>
+              </>
+            ) : null}
           </div>
         </div>
 

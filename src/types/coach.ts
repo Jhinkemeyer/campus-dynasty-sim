@@ -68,6 +68,7 @@ export interface Coach {
   rivalTeamId?: string;
   pendingBuyGameId?: string;
   programFunds?: number; // Earned from Buy Games & wins (also powers Phase 16 facilities)
+  secretAwards?: string[];
   hallOfFamers: number;
   natlCoachOfYear: number;
   confCoachOfYear: number;
