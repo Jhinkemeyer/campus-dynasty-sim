@@ -272,14 +272,19 @@ export const RotationManager: React.FC<Props> = ({
                       min={0}
                       max={40}
                       value={p.targetMinutes}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const requested = Number(e.target.value);
+                        const maxAllowed = Math.min(
+                          40,
+                          Math.max(0, 200 - (totalMinutes - p.targetMinutes)),
+                        );
                         onUpdatePlayer(p.id, {
-                          targetMinutes: Number(e.target.value),
-                        })
-                      }
+                          targetMinutes: Math.min(requested, maxAllowed),
+                        });
+                      }}
                       className="flex-1 accent-accent-purple"
                     />
-                  </div>
+                  </div>a
 
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-zinc-400">

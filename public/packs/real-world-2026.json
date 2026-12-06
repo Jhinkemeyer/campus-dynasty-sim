@@ -14,25 +14,36 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-160",
-      "name": "New Hampshire",
-      "abbreviation": "UNH",
-      "mascot": "Wildcats",
-      "tier": "D1",
-      "conferenceId": "Am. East",
-      "prestige": 50,
-      "primaryColor": "#6d28d9",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2349",
       "name": "UMass Lowell",
       "abbreviation": "UML",
       "mascot": "River Hawks",
       "tier": "D1",
       "conferenceId": "Am. East",
-      "prestige": 49,
+      "prestige": 50,
       "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-160",
+      "name": "New Hampshire",
+      "abbreviation": "UNH",
+      "mascot": "Wildcats",
+      "tier": "D1",
+      "conferenceId": "Am. East",
+      "prestige": 49,
+      "primaryColor": "#6d28d9",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2378",
+      "name": "UMBC",
+      "abbreviation": "UMBC",
+      "mascot": "Retrievers",
+      "tier": "D1",
+      "conferenceId": "Am. East",
+      "prestige": 48,
+      "primaryColor": "#1e3a8a",
       "culture": "Standard"
     },
     {
@@ -42,7 +53,7 @@
       "mascot": "Bulldogs",
       "tier": "D1",
       "conferenceId": "Am. East",
-      "prestige": 48,
+      "prestige": 47,
       "primaryColor": "#a16207",
       "culture": "Standard"
     },
@@ -51,17 +62,6 @@
       "name": "Maine",
       "abbreviation": "ME",
       "mascot": "Black Bears",
-      "tier": "D1",
-      "conferenceId": "Am. East",
-      "prestige": 47,
-      "primaryColor": "#1e3a8a",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2378",
-      "name": "UMBC",
-      "abbreviation": "UMBC",
-      "mascot": "Retrievers",
       "tier": "D1",
       "conferenceId": "Am. East",
       "prestige": 46,
@@ -135,25 +135,36 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2226",
-      "name": "Florida Atlantic",
-      "abbreviation": "FAU",
-      "mascot": "Owls",
-      "tier": "D1",
-      "conferenceId": "American",
-      "prestige": 71,
-      "primaryColor": "#4338ca",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-242",
       "name": "Rice",
       "abbreviation": "RICE",
       "mascot": "Owls",
       "tier": "D1",
       "conferenceId": "American",
-      "prestige": 70,
+      "prestige": 71,
       "primaryColor": "#3730a3",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2226",
+      "name": "Florida Atlantic",
+      "abbreviation": "FAU",
+      "mascot": "Owls",
+      "tier": "D1",
+      "conferenceId": "American",
+      "prestige": 70,
+      "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-249",
+      "name": "North Texas",
+      "abbreviation": "UNT",
+      "mascot": "Mean Green",
+      "tier": "D1",
+      "conferenceId": "American",
+      "prestige": 69,
+      "primaryColor": "#4338ca",
       "culture": "Standard"
     },
     {
@@ -163,7 +174,7 @@
       "mascot": "Bulls",
       "tier": "D1",
       "conferenceId": "American",
-      "prestige": 69,
+      "prestige": 68,
       "primaryColor": "#4338ca",
       "culture": "Standard"
     },
@@ -174,19 +185,8 @@
       "mascot": "Golden Hurricane",
       "tier": "D1",
       "conferenceId": "American",
-      "prestige": 68,
-      "primaryColor": "#7c2d12",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-249",
-      "name": "North Texas",
-      "abbreviation": "UNT",
-      "mascot": "Mean Green",
-      "tier": "D1",
-      "conferenceId": "American",
       "prestige": 67,
-      "primaryColor": "#4338ca",
+      "primaryColor": "#7c2d12",
       "culture": "Standard"
     },
     {
@@ -201,24 +201,13 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2636",
-      "name": "UTSA",
-      "abbreviation": "UTSA",
-      "mascot": "Roadrunners",
-      "tier": "D1",
-      "conferenceId": "American",
-      "prestige": 65,
-      "primaryColor": "#047857",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-151",
       "name": "East Carolina",
       "abbreviation": "ECU",
       "mascot": "Pirates",
       "tier": "D1",
       "conferenceId": "American",
-      "prestige": 63,
+      "prestige": 65,
       "primaryColor": "#3730a3",
       "culture": "Standard"
     },
@@ -227,6 +216,17 @@
       "name": "Tulane",
       "abbreviation": "TULN",
       "mascot": "Green Wave",
+      "tier": "D1",
+      "conferenceId": "American",
+      "prestige": 63,
+      "primaryColor": "#047857",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2636",
+      "name": "UTSA",
+      "abbreviation": "UTSA",
+      "mascot": "Roadrunners",
       "tier": "D1",
       "conferenceId": "American",
       "prestige": 62,
@@ -256,25 +256,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2603",
-      "name": "Saint Joseph's",
-      "abbreviation": "JOES",
-      "mascot": "Hawks",
-      "tier": "D1",
-      "conferenceId": "A10",
-      "prestige": 50,
-      "primaryColor": "#047857",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-179",
       "name": "St. Bonaventure",
       "abbreviation": "SBU",
       "mascot": "Bonnies",
       "tier": "D1",
       "conferenceId": "A10",
-      "prestige": 49,
+      "prestige": 50,
       "primaryColor": "#15803d",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2603",
+      "name": "Saint Joseph's",
+      "abbreviation": "JOES",
+      "mascot": "Hawks",
+      "tier": "D1",
+      "conferenceId": "A10",
+      "prestige": 49,
+      "primaryColor": "#047857",
       "culture": "Standard"
     },
     {
@@ -289,13 +289,24 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-45",
+      "name": "George Washington",
+      "abbreviation": "GW",
+      "mascot": "Revolutionaries",
+      "tier": "D1",
+      "conferenceId": "A10",
+      "prestige": 47,
+      "primaryColor": "#1d4ed8",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2166",
       "name": "Davidson",
       "abbreviation": "DAV",
       "mascot": "Wildcats",
       "tier": "D1",
       "conferenceId": "A10",
-      "prestige": 47,
+      "prestige": 46,
       "primaryColor": "#15803d",
       "culture": "Standard"
     },
@@ -306,19 +317,8 @@
       "mascot": "Patriots",
       "tier": "D1",
       "conferenceId": "A10",
-      "prestige": 46,
-      "primaryColor": "#be123c",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-45",
-      "name": "George Washington",
-      "abbreviation": "GW",
-      "mascot": "Revolutionaries",
-      "tier": "D1",
-      "conferenceId": "A10",
       "prestige": 45,
-      "primaryColor": "#1d4ed8",
+      "primaryColor": "#be123c",
       "culture": "Standard"
     },
     {
@@ -355,25 +355,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2168",
-      "name": "Dayton",
-      "abbreviation": "DAY",
-      "mascot": "Flyers",
-      "tier": "D1",
-      "conferenceId": "A10",
-      "prestige": 40,
-      "primaryColor": "#15803d",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2325",
       "name": "La Salle",
       "abbreviation": "LAS",
       "mascot": "Explorers",
       "tier": "D1",
       "conferenceId": "A10",
-      "prestige": 39,
+      "prestige": 40,
       "primaryColor": "#1d4ed8",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2350",
+      "name": "Loyola Chicago",
+      "abbreviation": "LUC",
+      "mascot": "Ramblers",
+      "tier": "D1",
+      "conferenceId": "A10",
+      "prestige": 39,
+      "primaryColor": "#7c2d12",
       "culture": "Standard"
     },
     {
@@ -388,14 +388,14 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2350",
-      "name": "Loyola Chicago",
-      "abbreviation": "LUC",
-      "mascot": "Ramblers",
+      "id": "espn-d1-2168",
+      "name": "Dayton",
+      "abbreviation": "DAY",
+      "mascot": "Flyers",
       "tier": "D1",
       "conferenceId": "A10",
       "prestige": 37,
-      "primaryColor": "#7c2d12",
+      "primaryColor": "#15803d",
       "culture": "Standard"
     },
     {
@@ -432,14 +432,14 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-87",
-      "name": "Notre Dame",
-      "abbreviation": "ND",
-      "mascot": "Fighting Irish",
+      "id": "espn-d1-52",
+      "name": "Florida State",
+      "abbreviation": "FSU",
+      "mascot": "Seminoles",
       "tier": "D1",
       "conferenceId": "ACC",
       "prestige": 83,
-      "primaryColor": "#6d28d9",
+      "primaryColor": "#be123c",
       "culture": "Standard"
     },
     {
@@ -465,25 +465,14 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-52",
-      "name": "Florida State",
-      "abbreviation": "FSU",
-      "mascot": "Seminoles",
+      "id": "espn-d1-150",
+      "name": "Duke",
+      "abbreviation": "DUKE",
+      "mascot": "Blue Devils",
       "tier": "D1",
       "conferenceId": "ACC",
       "prestige": 80,
-      "primaryColor": "#be123c",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-97",
-      "name": "Louisville",
-      "abbreviation": "LOU",
-      "mascot": "Cardinals",
-      "tier": "D1",
-      "conferenceId": "ACC",
-      "prestige": 79,
-      "primaryColor": "#065f46",
+      "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
     {
@@ -493,7 +482,7 @@
       "mascot": "Wolfpack",
       "tier": "D1",
       "conferenceId": "ACC",
-      "prestige": 78,
+      "prestige": 79,
       "primaryColor": "#3730a3",
       "culture": "Standard"
     },
@@ -504,30 +493,8 @@
       "mascot": "Mustangs",
       "tier": "D1",
       "conferenceId": "ACC",
-      "prestige": 77,
+      "prestige": 78,
       "primaryColor": "#0f766e",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-259",
-      "name": "Virginia Tech",
-      "abbreviation": "VT",
-      "mascot": "Hokies",
-      "tier": "D1",
-      "conferenceId": "ACC",
-      "prestige": 75,
-      "primaryColor": "#047857",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-150",
-      "name": "Duke",
-      "abbreviation": "DUKE",
-      "mascot": "Blue Devils",
-      "tier": "D1",
-      "conferenceId": "ACC",
-      "prestige": 74,
-      "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
     {
@@ -537,8 +504,41 @@
       "mascot": "Orange",
       "tier": "D1",
       "conferenceId": "ACC",
-      "prestige": 73,
+      "prestige": 77,
       "primaryColor": "#0f766e",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-87",
+      "name": "Notre Dame",
+      "abbreviation": "ND",
+      "mascot": "Fighting Irish",
+      "tier": "D1",
+      "conferenceId": "ACC",
+      "prestige": 75,
+      "primaryColor": "#6d28d9",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-97",
+      "name": "Louisville",
+      "abbreviation": "LOU",
+      "mascot": "Cardinals",
+      "tier": "D1",
+      "conferenceId": "ACC",
+      "prestige": 74,
+      "primaryColor": "#065f46",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-259",
+      "name": "Virginia Tech",
+      "abbreviation": "VT",
+      "mascot": "Hokies",
+      "tier": "D1",
+      "conferenceId": "ACC",
+      "prestige": 73,
+      "primaryColor": "#047857",
       "culture": "Standard"
     },
     {
@@ -619,25 +619,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-526",
-      "name": "Florida Gulf Coast",
-      "abbreviation": "FGCU",
-      "mascot": "Eagles",
-      "tier": "D1",
-      "conferenceId": "Atlantic Sun",
-      "prestige": 49,
-      "primaryColor": "#3730a3",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2511",
       "name": "Queens University",
       "abbreviation": "QUC",
       "mascot": "Royals",
       "tier": "D1",
       "conferenceId": "Atlantic Sun",
-      "prestige": 48,
+      "prestige": 49,
       "primaryColor": "#9f1239",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-526",
+      "name": "Florida Gulf Coast",
+      "abbreviation": "FGCU",
+      "mascot": "Eagles",
+      "tier": "D1",
+      "conferenceId": "Atlantic Sun",
+      "prestige": 48,
+      "primaryColor": "#3730a3",
       "culture": "Standard"
     },
     {
@@ -652,13 +652,24 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2697",
+      "name": "West Florida",
+      "abbreviation": "UWF",
+      "mascot": "Argonauts",
+      "tier": "D1",
+      "conferenceId": "Atlantic Sun",
+      "prestige": 46,
+      "primaryColor": "#be123c",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-294",
       "name": "Jacksonville",
       "abbreviation": "JAX",
       "mascot": "Dolphins",
       "tier": "D1",
       "conferenceId": "Atlantic Sun",
-      "prestige": 46,
+      "prestige": 45,
       "primaryColor": "#7c2d12",
       "culture": "Standard"
     },
@@ -669,19 +680,8 @@
       "mascot": "Hatters",
       "tier": "D1",
       "conferenceId": "Atlantic Sun",
-      "prestige": 45,
-      "primaryColor": "#1d4ed8",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2697",
-      "name": "West Florida",
-      "abbreviation": "UWF",
-      "mascot": "Argonauts",
-      "tier": "D1",
-      "conferenceId": "Atlantic Sun",
       "prestige": 44,
-      "primaryColor": "#be123c",
+      "primaryColor": "#1d4ed8",
       "culture": "Standard"
     },
     {
@@ -707,14 +707,14 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-12",
-      "name": "Arizona",
-      "abbreviation": "ARIZ",
-      "mascot": "Wildcats",
+      "id": "espn-d1-252",
+      "name": "BYU",
+      "abbreviation": "BYU",
+      "mascot": "Cougars",
       "tier": "D1",
       "conferenceId": "Big 12",
       "prestige": 84,
-      "primaryColor": "#0f766e",
+      "primaryColor": "#1d4ed8",
       "culture": "Standard"
     },
     {
@@ -729,25 +729,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-252",
-      "name": "BYU",
-      "abbreviation": "BYU",
-      "mascot": "Cougars",
-      "tier": "D1",
-      "conferenceId": "Big 12",
-      "prestige": 82,
-      "primaryColor": "#1d4ed8",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2641",
       "name": "Texas Tech",
       "abbreviation": "TTU",
       "mascot": "Red Raiders",
       "tier": "D1",
       "conferenceId": "Big 12",
-      "prestige": 81,
+      "prestige": 82,
       "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-12",
+      "name": "Arizona",
+      "abbreviation": "ARIZ",
+      "mascot": "Wildcats",
+      "tier": "D1",
+      "conferenceId": "Big 12",
+      "prestige": 81,
+      "primaryColor": "#0f766e",
       "culture": "Standard"
     },
     {
@@ -795,25 +795,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2116",
-      "name": "UCF",
-      "abbreviation": "UCF",
-      "mascot": "Knights",
-      "tier": "D1",
-      "conferenceId": "Big 12",
-      "prestige": 75,
-      "primaryColor": "#3730a3",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-239",
       "name": "Baylor",
       "abbreviation": "BAY",
       "mascot": "Bears",
       "tier": "D1",
       "conferenceId": "Big 12",
-      "prestige": 74,
+      "prestige": 75,
       "primaryColor": "#047857",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2116",
+      "name": "UCF",
+      "abbreviation": "UCF",
+      "mascot": "Knights",
+      "tier": "D1",
+      "conferenceId": "Big 12",
+      "prestige": 74,
+      "primaryColor": "#3730a3",
       "culture": "Standard"
     },
     {
@@ -872,36 +872,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-305",
-      "name": "DePaul",
-      "abbreviation": "DEP",
-      "mascot": "Blue Demons",
-      "tier": "D1",
-      "conferenceId": "Big East",
-      "prestige": 85,
-      "primaryColor": "#b91c1c",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2550",
       "name": "Seton Hall",
       "abbreviation": "HALL",
       "mascot": "Pirates",
       "tier": "D1",
       "conferenceId": "Big East",
-      "prestige": 84,
+      "prestige": 85,
       "primaryColor": "#4338ca",
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-156",
-      "name": "Creighton",
-      "abbreviation": "CREI",
-      "mascot": "Bluejays",
+      "id": "espn-d1-305",
+      "name": "DePaul",
+      "abbreviation": "DEP",
+      "mascot": "Blue Demons",
       "tier": "D1",
       "conferenceId": "Big East",
-      "prestige": 83,
-      "primaryColor": "#1d4ed8",
+      "prestige": 84,
+      "primaryColor": "#b91c1c",
       "culture": "Standard"
     },
     {
@@ -911,7 +900,7 @@
       "mascot": "Hoyas",
       "tier": "D1",
       "conferenceId": "Big East",
-      "prestige": 82,
+      "prestige": 83,
       "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
@@ -922,19 +911,19 @@
       "mascot": "Musketeers",
       "tier": "D1",
       "conferenceId": "Big East",
-      "prestige": 81,
+      "prestige": 82,
       "primaryColor": "#15803d",
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-41",
-      "name": "UConn",
-      "abbreviation": "CONN",
-      "mascot": "Huskies",
+      "id": "espn-d1-156",
+      "name": "Creighton",
+      "abbreviation": "CREI",
+      "mascot": "Bluejays",
       "tier": "D1",
       "conferenceId": "Big East",
-      "prestige": 80,
-      "primaryColor": "#6d28d9",
+      "prestige": 81,
+      "primaryColor": "#1d4ed8",
       "culture": "Standard"
     },
     {
@@ -944,19 +933,8 @@
       "mascot": "Bulldogs",
       "tier": "D1",
       "conferenceId": "Big East",
-      "prestige": 79,
+      "prestige": 80,
       "primaryColor": "#be123c",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2507",
-      "name": "Providence",
-      "abbreviation": "PROV",
-      "mascot": "Friars",
-      "tier": "D1",
-      "conferenceId": "Big East",
-      "prestige": 78,
-      "primaryColor": "#c2410c",
       "culture": "Standard"
     },
     {
@@ -966,8 +944,19 @@
       "mascot": "Wildcats",
       "tier": "D1",
       "conferenceId": "Big East",
-      "prestige": 77,
+      "prestige": 79,
       "primaryColor": "#3730a3",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-41",
+      "name": "UConn",
+      "abbreviation": "CONN",
+      "mascot": "Huskies",
+      "tier": "D1",
+      "conferenceId": "Big East",
+      "prestige": 78,
+      "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
     {
@@ -977,8 +966,19 @@
       "mascot": "Golden Eagles",
       "tier": "D1",
       "conferenceId": "Big East",
-      "prestige": 75,
+      "prestige": 77,
       "primaryColor": "#b91c1c",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2507",
+      "name": "Providence",
+      "abbreviation": "PROV",
+      "mascot": "Friars",
+      "tier": "D1",
+      "conferenceId": "Big East",
+      "prestige": 75,
+      "primaryColor": "#c2410c",
       "culture": "Standard"
     },
     {
@@ -993,13 +993,24 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-331",
+      "name": "Eastern Washington",
+      "abbreviation": "EWU",
+      "mascot": "Eagles",
+      "tier": "D1",
+      "conferenceId": "Big Sky",
+      "prestige": 50,
+      "primaryColor": "#065f46",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-253",
       "name": "Southern Utah",
       "abbreviation": "SUU",
       "mascot": "Thunderbirds",
       "tier": "D1",
       "conferenceId": "Big Sky",
-      "prestige": 50,
+      "prestige": 49,
       "primaryColor": "#3730a3",
       "culture": "Standard"
     },
@@ -1008,17 +1019,6 @@
       "name": "Northern Arizona",
       "abbreviation": "NAU",
       "mascot": "Lumberjacks",
-      "tier": "D1",
-      "conferenceId": "Big Sky",
-      "prestige": 49,
-      "primaryColor": "#065f46",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-331",
-      "name": "Eastern Washington",
-      "abbreviation": "EWU",
-      "mascot": "Eagles",
       "tier": "D1",
       "conferenceId": "Big Sky",
       "prestige": 48,
@@ -1048,35 +1048,13 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2502",
-      "name": "Portland State",
-      "abbreviation": "PRST",
-      "mascot": "Vikings",
-      "tier": "D1",
-      "conferenceId": "Big Sky",
-      "prestige": 45,
-      "primaryColor": "#3730a3",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2458",
-      "name": "Northern Colorado",
-      "abbreviation": "UNCO",
-      "mascot": "Bears",
-      "tier": "D1",
-      "conferenceId": "Big Sky",
-      "prestige": 44,
-      "primaryColor": "#15803d",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-149",
       "name": "Montana",
       "abbreviation": "MONT",
       "mascot": "Grizzlies",
       "tier": "D1",
       "conferenceId": "Big Sky",
-      "prestige": 43,
+      "prestige": 45,
       "primaryColor": "#3730a3",
       "culture": "Standard"
     },
@@ -1087,7 +1065,7 @@
       "mascot": "Bengals",
       "tier": "D1",
       "conferenceId": "Big Sky",
-      "prestige": 42,
+      "prestige": 44,
       "primaryColor": "#a16207",
       "culture": "Standard"
     },
@@ -1098,8 +1076,30 @@
       "mascot": "Trailblazers",
       "tier": "D1",
       "conferenceId": "Big Sky",
-      "prestige": 40,
+      "prestige": 43,
       "primaryColor": "#a16207",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2502",
+      "name": "Portland State",
+      "abbreviation": "PRST",
+      "mascot": "Vikings",
+      "tier": "D1",
+      "conferenceId": "Big Sky",
+      "prestige": 42,
+      "primaryColor": "#3730a3",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2458",
+      "name": "Northern Colorado",
+      "abbreviation": "UNCO",
+      "mascot": "Bears",
+      "tier": "D1",
+      "conferenceId": "Big Sky",
+      "prestige": 40,
+      "primaryColor": "#15803d",
       "culture": "Standard"
     },
     {
@@ -1147,13 +1147,24 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2908",
+      "name": "South Carolina Upstate",
+      "abbreviation": "UPST",
+      "mascot": "Spartans",
+      "tier": "D1",
+      "conferenceId": "Big South",
+      "prestige": 47,
+      "primaryColor": "#1e3a8a",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2427",
       "name": "UNC Asheville",
       "abbreviation": "UNCA",
       "mascot": "Bulldogs",
       "tier": "D1",
       "conferenceId": "Big South",
-      "prestige": 47,
+      "prestige": 46,
       "primaryColor": "#4338ca",
       "culture": "Standard"
     },
@@ -1164,19 +1175,8 @@
       "mascot": "Blue Hose",
       "tier": "D1",
       "conferenceId": "Big South",
-      "prestige": 46,
-      "primaryColor": "#4338ca",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2908",
-      "name": "South Carolina Upstate",
-      "abbreviation": "UPST",
-      "mascot": "Spartans",
-      "tier": "D1",
-      "conferenceId": "Big South",
       "prestige": 45,
-      "primaryColor": "#1e3a8a",
+      "primaryColor": "#4338ca",
       "culture": "Standard"
     },
     {
@@ -1202,13 +1202,24 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2483",
+      "name": "Oregon",
+      "abbreviation": "ORE",
+      "mascot": "Ducks",
+      "tier": "D1",
+      "conferenceId": "Big Ten",
+      "prestige": 86,
+      "primaryColor": "#6d28d9",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-158",
       "name": "Nebraska",
       "abbreviation": "NEB",
       "mascot": "Cornhuskers",
       "tier": "D1",
       "conferenceId": "Big Ten",
-      "prestige": 86,
+      "prestige": 85,
       "primaryColor": "#b91c1c",
       "culture": "Standard"
     },
@@ -1219,19 +1230,8 @@
       "mascot": "Golden Gophers",
       "tier": "D1",
       "conferenceId": "Big Ten",
-      "prestige": 85,
-      "primaryColor": "#b91c1c",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-264",
-      "name": "Washington",
-      "abbreviation": "WASH",
-      "mascot": "Huskies",
-      "tier": "D1",
-      "conferenceId": "Big Ten",
       "prestige": 84,
-      "primaryColor": "#c2410c",
+      "primaryColor": "#b91c1c",
       "culture": "Standard"
     },
     {
@@ -1246,25 +1246,25 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-264",
+      "name": "Washington",
+      "abbreviation": "WASH",
+      "mascot": "Huskies",
+      "tier": "D1",
+      "conferenceId": "Big Ten",
+      "prestige": 82,
+      "primaryColor": "#c2410c",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-77",
       "name": "Northwestern",
       "abbreviation": "NU",
       "mascot": "Wildcats",
       "tier": "D1",
       "conferenceId": "Big Ten",
-      "prestige": 82,
-      "primaryColor": "#047857",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2483",
-      "name": "Oregon",
-      "abbreviation": "ORE",
-      "mascot": "Ducks",
-      "tier": "D1",
-      "conferenceId": "Big Ten",
       "prestige": 81,
-      "primaryColor": "#6d28d9",
+      "primaryColor": "#047857",
       "culture": "Standard"
     },
     {
@@ -1334,36 +1334,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-26",
-      "name": "UCLA",
-      "abbreviation": "UCLA",
-      "mascot": "Bruins",
-      "tier": "D1",
-      "conferenceId": "Big Ten",
-      "prestige": 73,
-      "primaryColor": "#15803d",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-30",
-      "name": "USC",
-      "abbreviation": "USC",
-      "mascot": "Trojans",
-      "tier": "D1",
-      "conferenceId": "Big Ten",
-      "prestige": 72,
-      "primaryColor": "#1e3a8a",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-127",
       "name": "Michigan State",
       "abbreviation": "MSU",
       "mascot": "Spartans",
       "tier": "D1",
       "conferenceId": "Big Ten",
-      "prestige": 72,
+      "prestige": 73,
       "primaryColor": "#a16207",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-26",
+      "name": "UCLA",
+      "abbreviation": "UCLA",
+      "mascot": "Bruins",
+      "tier": "D1",
+      "conferenceId": "Big Ten",
+      "prestige": 72,
+      "primaryColor": "#15803d",
       "culture": "Standard"
     },
     {
@@ -1378,17 +1367,6 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-275",
-      "name": "Wisconsin",
-      "abbreviation": "WIS",
-      "mascot": "Badgers",
-      "tier": "D1",
-      "conferenceId": "Big Ten",
-      "prestige": 72,
-      "primaryColor": "#a16207",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-194",
       "name": "Ohio State",
       "abbreviation": "OSU",
@@ -1400,25 +1378,47 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-275",
+      "name": "Wisconsin",
+      "abbreviation": "WIS",
+      "mascot": "Badgers",
+      "tier": "D1",
+      "conferenceId": "Big Ten",
+      "prestige": 72,
+      "primaryColor": "#a16207",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-30",
+      "name": "USC",
+      "abbreviation": "USC",
+      "mascot": "Trojans",
+      "tier": "D1",
+      "conferenceId": "Big Ten",
+      "prestige": 72,
+      "primaryColor": "#1e3a8a",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-16",
+      "name": "Sacramento State",
+      "abbreviation": "SAC",
+      "mascot": "Hornets",
+      "tier": "D1",
+      "conferenceId": "Big West",
+      "prestige": 62,
+      "primaryColor": "#7c2d12",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2540",
       "name": "UC Santa Barbara",
       "abbreviation": "UCSB",
       "mascot": "Gauchos",
       "tier": "D1",
       "conferenceId": "Big West",
-      "prestige": 62,
-      "primaryColor": "#1e3a8a",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-3084",
-      "name": "Utah Valley",
-      "abbreviation": "UVU",
-      "mascot": "Wolverines",
-      "tier": "D1",
-      "conferenceId": "Big West",
       "prestige": 61,
-      "primaryColor": "#0f766e",
+      "primaryColor": "#1e3a8a",
       "culture": "Standard"
     },
     {
@@ -1455,14 +1455,14 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-16",
-      "name": "Sacramento State",
-      "abbreviation": "SAC",
-      "mascot": "Hornets",
+      "id": "espn-d1-3084",
+      "name": "Utah Valley",
+      "abbreviation": "UVU",
+      "mascot": "Wolverines",
       "tier": "D1",
       "conferenceId": "Big West",
       "prestige": 57,
-      "primaryColor": "#7c2d12",
+      "primaryColor": "#0f766e",
       "culture": "Standard"
     },
     {
@@ -1598,13 +1598,24 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2097",
+      "name": "Campbell",
+      "abbreviation": "CAM",
+      "mascot": "Fighting Camels",
+      "tier": "D1",
+      "conferenceId": "CAA",
+      "prestige": 56,
+      "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2182",
       "name": "Drexel",
       "abbreviation": "DREX",
       "mascot": "Dragons",
       "tier": "D1",
       "conferenceId": "CAA",
-      "prestige": 56,
+      "prestige": 55,
       "primaryColor": "#3730a3",
       "culture": "Standard"
     },
@@ -1615,30 +1626,8 @@
       "mascot": "Phoenix",
       "tier": "D1",
       "conferenceId": "CAA",
-      "prestige": 55,
-      "primaryColor": "#15803d",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2097",
-      "name": "Campbell",
-      "abbreviation": "CAM",
-      "mascot": "Fighting Camels",
-      "tier": "D1",
-      "conferenceId": "CAA",
       "prestige": 54,
-      "primaryColor": "#4338ca",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2275",
-      "name": "Hofstra",
-      "abbreviation": "HOF",
-      "mascot": "Pride",
-      "tier": "D1",
-      "conferenceId": "CAA",
-      "prestige": 53,
-      "primaryColor": "#be123c",
+      "primaryColor": "#15803d",
       "culture": "Standard"
     },
     {
@@ -1648,8 +1637,19 @@
       "mascot": "Huskies",
       "tier": "D1",
       "conferenceId": "CAA",
-      "prestige": 51,
+      "prestige": 53,
       "primaryColor": "#9f1239",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2275",
+      "name": "Hofstra",
+      "abbreviation": "HOF",
+      "mascot": "Pride",
+      "tier": "D1",
+      "conferenceId": "CAA",
+      "prestige": 51,
+      "primaryColor": "#be123c",
       "culture": "Standard"
     },
     {
@@ -1686,36 +1686,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-338",
-      "name": "Kennesaw State",
-      "abbreviation": "KENN",
-      "mascot": "Owls",
-      "tier": "D1",
-      "conferenceId": "CUSA",
-      "prestige": 50,
-      "primaryColor": "#1d4ed8",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-98",
-      "name": "Western Kentucky",
-      "abbreviation": "WKU",
-      "mascot": "Hilltoppers",
-      "tier": "D1",
-      "conferenceId": "CUSA",
-      "prestige": 49,
-      "primaryColor": "#c2410c",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2229",
       "name": "Florida International",
       "abbreviation": "FIU",
       "mascot": "Panthers",
       "tier": "D1",
       "conferenceId": "CUSA",
-      "prestige": 48,
+      "prestige": 50,
       "primaryColor": "#15803d",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-338",
+      "name": "Kennesaw State",
+      "abbreviation": "KENN",
+      "mascot": "Owls",
+      "tier": "D1",
+      "conferenceId": "CUSA",
+      "prestige": 49,
+      "primaryColor": "#1d4ed8",
       "culture": "Standard"
     },
     {
@@ -1725,7 +1714,7 @@
       "mascot": "Bears",
       "tier": "D1",
       "conferenceId": "CUSA",
-      "prestige": 47,
+      "prestige": 48,
       "primaryColor": "#3730a3",
       "culture": "Standard"
     },
@@ -1736,7 +1725,7 @@
       "mascot": "Blue Hens",
       "tier": "D1",
       "conferenceId": "CUSA",
-      "prestige": 46,
+      "prestige": 47,
       "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
@@ -1747,8 +1736,19 @@
       "mascot": "Flames",
       "tier": "D1",
       "conferenceId": "CUSA",
-      "prestige": 45,
+      "prestige": 46,
       "primaryColor": "#1e3a8a",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-98",
+      "name": "Western Kentucky",
+      "abbreviation": "WKU",
+      "mascot": "Hilltoppers",
+      "tier": "D1",
+      "conferenceId": "CUSA",
+      "prestige": 45,
+      "primaryColor": "#c2410c",
       "culture": "Standard"
     },
     {
@@ -1796,35 +1796,13 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-325",
-      "name": "Cleveland State",
-      "abbreviation": "CLE",
-      "mascot": "Vikings",
-      "tier": "D1",
-      "conferenceId": "Horizon",
-      "prestige": 50,
-      "primaryColor": "#c2410c",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2739",
-      "name": "Green Bay",
-      "abbreviation": "GB",
-      "mascot": "Phoenix",
-      "tier": "D1",
-      "conferenceId": "Horizon",
-      "prestige": 49,
-      "primaryColor": "#6d28d9",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-270",
       "name": "Milwaukee",
       "abbreviation": "MILW",
       "mascot": "Panthers",
       "tier": "D1",
       "conferenceId": "Horizon",
-      "prestige": 48,
+      "prestige": 50,
       "primaryColor": "#4338ca",
       "culture": "Standard"
     },
@@ -1835,7 +1813,7 @@
       "mascot": "Colonials",
       "tier": "D1",
       "conferenceId": "Horizon",
-      "prestige": 47,
+      "prestige": 49,
       "primaryColor": "#4338ca",
       "culture": "Standard"
     },
@@ -1846,7 +1824,7 @@
       "mascot": "Golden Grizzlies",
       "tier": "D1",
       "conferenceId": "Horizon",
-      "prestige": 46,
+      "prestige": 48,
       "primaryColor": "#be123c",
       "culture": "Standard"
     },
@@ -1857,8 +1835,41 @@
       "mascot": "Raiders",
       "tier": "D1",
       "conferenceId": "Horizon",
-      "prestige": 45,
+      "prestige": 47,
       "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-325",
+      "name": "Cleveland State",
+      "abbreviation": "CLE",
+      "mascot": "Vikings",
+      "tier": "D1",
+      "conferenceId": "Horizon",
+      "prestige": 46,
+      "primaryColor": "#c2410c",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2739",
+      "name": "Green Bay",
+      "abbreviation": "GB",
+      "mascot": "Phoenix",
+      "tier": "D1",
+      "conferenceId": "Horizon",
+      "prestige": 45,
+      "primaryColor": "#6d28d9",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2174",
+      "name": "Detroit Mercy",
+      "abbreviation": "DETM",
+      "mascot": "Titans",
+      "tier": "D1",
+      "conferenceId": "Horizon",
+      "prestige": 44,
+      "primaryColor": "#047857",
       "culture": "Standard"
     },
     {
@@ -1868,7 +1879,7 @@
       "mascot": "Huskies",
       "tier": "D1",
       "conferenceId": "Horizon",
-      "prestige": 44,
+      "prestige": 43,
       "primaryColor": "#b91c1c",
       "culture": "Standard"
     },
@@ -1879,7 +1890,7 @@
       "mascot": "Jaguars",
       "tier": "D1",
       "conferenceId": "Horizon",
-      "prestige": 43,
+      "prestige": 42,
       "primaryColor": "#0f766e",
       "culture": "Standard"
     },
@@ -1890,7 +1901,7 @@
       "mascot": "Penguins",
       "tier": "D1",
       "conferenceId": "Horizon",
-      "prestige": 42,
+      "prestige": 40,
       "primaryColor": "#a16207",
       "culture": "Standard"
     },
@@ -1901,31 +1912,9 @@
       "mascot": "Norse",
       "tier": "D1",
       "conferenceId": "Horizon",
-      "prestige": 40,
+      "prestige": 39,
       "primaryColor": "#b91c1c",
       "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2174",
-      "name": "Detroit Mercy",
-      "abbreviation": "DETM",
-      "mascot": "Titans",
-      "tier": "D1",
-      "conferenceId": "Horizon",
-      "prestige": 39,
-      "primaryColor": "#047857",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-163",
-      "name": "Princeton",
-      "abbreviation": "PRIN",
-      "mascot": "Tigers",
-      "tier": "D1",
-      "conferenceId": "Ivy",
-      "prestige": 62,
-      "primaryColor": "#3730a3",
-      "culture": "Academic_Elite"
     },
     {
       "id": "espn-d1-171",
@@ -1934,19 +1923,19 @@
       "mascot": "Lions",
       "tier": "D1",
       "conferenceId": "Ivy",
-      "prestige": 61,
+      "prestige": 62,
       "primaryColor": "#1d4ed8",
       "culture": "Academic_Elite"
     },
     {
-      "id": "espn-d1-172",
-      "name": "Cornell",
-      "abbreviation": "COR",
-      "mascot": "Big Red",
+      "id": "espn-d1-163",
+      "name": "Princeton",
+      "abbreviation": "PRIN",
+      "mascot": "Tigers",
       "tier": "D1",
       "conferenceId": "Ivy",
-      "prestige": 60,
-      "primaryColor": "#1d4ed8",
+      "prestige": 61,
+      "primaryColor": "#3730a3",
       "culture": "Academic_Elite"
     },
     {
@@ -1956,8 +1945,19 @@
       "mascot": "Quakers",
       "tier": "D1",
       "conferenceId": "Ivy",
-      "prestige": 59,
+      "prestige": 60,
       "primaryColor": "#7c2d12",
+      "culture": "Academic_Elite"
+    },
+    {
+      "id": "espn-d1-172",
+      "name": "Cornell",
+      "abbreviation": "COR",
+      "mascot": "Big Red",
+      "tier": "D1",
+      "conferenceId": "Ivy",
+      "prestige": 59,
+      "primaryColor": "#1d4ed8",
       "culture": "Academic_Elite"
     },
     {
@@ -2016,35 +2016,13 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2217",
-      "name": "Fairfield",
-      "abbreviation": "FAIR",
-      "mascot": "Stags",
-      "tier": "D1",
-      "conferenceId": "Metro",
-      "prestige": 50,
-      "primaryColor": "#15803d",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2561",
-      "name": "Siena",
-      "abbreviation": "SIE",
-      "mascot": "Saints",
-      "tier": "D1",
-      "conferenceId": "Metro",
-      "prestige": 49,
-      "primaryColor": "#b91c1c",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2099",
       "name": "Canisius",
       "abbreviation": "CAN",
       "mascot": "Golden Griffins",
       "tier": "D1",
       "conferenceId": "Metro",
-      "prestige": 48,
+      "prestige": 50,
       "primaryColor": "#be123c",
       "culture": "Standard"
     },
@@ -2055,19 +2033,8 @@
       "mascot": "Red Foxes",
       "tier": "D1",
       "conferenceId": "Metro",
-      "prestige": 47,
+      "prestige": 49,
       "primaryColor": "#a16207",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2529",
-      "name": "Sacred Heart",
-      "abbreviation": "SHU",
-      "mascot": "Pioneers",
-      "tier": "D1",
-      "conferenceId": "Metro",
-      "prestige": 46,
-      "primaryColor": "#15803d",
       "culture": "Standard"
     },
     {
@@ -2077,7 +2044,7 @@
       "mascot": "Warriors",
       "tier": "D1",
       "conferenceId": "Metro",
-      "prestige": 45,
+      "prestige": 48,
       "primaryColor": "#be123c",
       "culture": "Standard"
     },
@@ -2088,19 +2055,8 @@
       "mascot": "Bobcats",
       "tier": "D1",
       "conferenceId": "Metro",
-      "prestige": 44,
+      "prestige": 47,
       "primaryColor": "#9f1239",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-314",
-      "name": "Iona",
-      "abbreviation": "IONA",
-      "mascot": "Gaels",
-      "tier": "D1",
-      "conferenceId": "Metro",
-      "prestige": 43,
-      "primaryColor": "#b91c1c",
       "culture": "Standard"
     },
     {
@@ -2110,8 +2066,52 @@
       "mascot": "Mountaineers",
       "tier": "D1",
       "conferenceId": "Metro",
-      "prestige": 42,
+      "prestige": 46,
       "primaryColor": "#047857",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2217",
+      "name": "Fairfield",
+      "abbreviation": "FAIR",
+      "mascot": "Stags",
+      "tier": "D1",
+      "conferenceId": "Metro",
+      "prestige": 45,
+      "primaryColor": "#15803d",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2561",
+      "name": "Siena",
+      "abbreviation": "SIE",
+      "mascot": "Saints",
+      "tier": "D1",
+      "conferenceId": "Metro",
+      "prestige": 44,
+      "primaryColor": "#b91c1c",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2529",
+      "name": "Sacred Heart",
+      "abbreviation": "SHU",
+      "mascot": "Pioneers",
+      "tier": "D1",
+      "conferenceId": "Metro",
+      "prestige": 43,
+      "primaryColor": "#15803d",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-314",
+      "name": "Iona",
+      "abbreviation": "IONA",
+      "mascot": "Gaels",
+      "tier": "D1",
+      "conferenceId": "Metro",
+      "prestige": 42,
+      "primaryColor": "#b91c1c",
       "culture": "Standard"
     },
     {
@@ -2148,69 +2148,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-113",
-      "name": "Massachusetts",
-      "abbreviation": "MASS",
-      "mascot": "Minutemen",
-      "tier": "D1",
-      "conferenceId": "MAC",
-      "prestige": 62,
-      "primaryColor": "#be123c",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-195",
-      "name": "Ohio",
-      "abbreviation": "OHIO",
-      "mascot": "Bobcats",
-      "tier": "D1",
-      "conferenceId": "MAC",
-      "prestige": 61,
-      "primaryColor": "#a16207",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-189",
-      "name": "Bowling Green",
-      "abbreviation": "BGSU",
-      "mascot": "Falcons",
-      "tier": "D1",
-      "conferenceId": "MAC",
-      "prestige": 60,
-      "primaryColor": "#3730a3",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2117",
       "name": "Central Michigan",
       "abbreviation": "CMU",
       "mascot": "Chippewas",
       "tier": "D1",
       "conferenceId": "MAC",
-      "prestige": 59,
+      "prestige": 62,
       "primaryColor": "#c2410c",
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2050",
-      "name": "Ball State",
-      "abbreviation": "BALL",
-      "mascot": "Cardinals",
+      "id": "espn-d1-113",
+      "name": "Massachusetts",
+      "abbreviation": "MASS",
+      "mascot": "Minutemen",
       "tier": "D1",
       "conferenceId": "MAC",
-      "prestige": 58,
-      "primaryColor": "#1e3a8a",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2084",
-      "name": "Buffalo",
-      "abbreviation": "BUF",
-      "mascot": "Bulls",
-      "tier": "D1",
-      "conferenceId": "MAC",
-      "prestige": 57,
-      "primaryColor": "#9f1239",
+      "prestige": 61,
+      "primaryColor": "#be123c",
       "culture": "Standard"
     },
     {
@@ -2220,7 +2176,7 @@
       "mascot": "RedHawks",
       "tier": "D1",
       "conferenceId": "MAC",
-      "prestige": 56,
+      "prestige": 60,
       "primaryColor": "#9f1239",
       "culture": "Standard"
     },
@@ -2231,7 +2187,7 @@
       "mascot": "Broncos",
       "tier": "D1",
       "conferenceId": "MAC",
-      "prestige": 55,
+      "prestige": 59,
       "primaryColor": "#c2410c",
       "culture": "Standard"
     },
@@ -2240,6 +2196,50 @@
       "name": "Eastern Michigan",
       "abbreviation": "EMU",
       "mascot": "Eagles",
+      "tier": "D1",
+      "conferenceId": "MAC",
+      "prestige": 58,
+      "primaryColor": "#9f1239",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-195",
+      "name": "Ohio",
+      "abbreviation": "OHIO",
+      "mascot": "Bobcats",
+      "tier": "D1",
+      "conferenceId": "MAC",
+      "prestige": 57,
+      "primaryColor": "#a16207",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-189",
+      "name": "Bowling Green",
+      "abbreviation": "BGSU",
+      "mascot": "Falcons",
+      "tier": "D1",
+      "conferenceId": "MAC",
+      "prestige": 56,
+      "primaryColor": "#3730a3",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2050",
+      "name": "Ball State",
+      "abbreviation": "BALL",
+      "mascot": "Cardinals",
+      "tier": "D1",
+      "conferenceId": "MAC",
+      "prestige": 55,
+      "primaryColor": "#1e3a8a",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2084",
+      "name": "Buffalo",
+      "abbreviation": "BUF",
+      "mascot": "Bulls",
       "tier": "D1",
       "conferenceId": "MAC",
       "prestige": 54,
@@ -2302,13 +2302,24 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2569",
+      "name": "South Carolina State",
+      "abbreviation": "SCST",
+      "mascot": "Bulldogs",
+      "tier": "D1",
+      "conferenceId": "MEAC",
+      "prestige": 49,
+      "primaryColor": "#9f1239",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2169",
       "name": "Delaware State",
       "abbreviation": "DSU",
       "mascot": "Hornets",
       "tier": "D1",
       "conferenceId": "MEAC",
-      "prestige": 49,
+      "prestige": 48,
       "primaryColor": "#c2410c",
       "culture": "Standard"
     },
@@ -2319,30 +2330,8 @@
       "mascot": "Eagles",
       "tier": "D1",
       "conferenceId": "MEAC",
-      "prestige": 48,
-      "primaryColor": "#047857",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2569",
-      "name": "South Carolina State",
-      "abbreviation": "SCST",
-      "mascot": "Bulldogs",
-      "tier": "D1",
-      "conferenceId": "MEAC",
       "prestige": 47,
-      "primaryColor": "#9f1239",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2154",
-      "name": "Coppin State",
-      "abbreviation": "COPP",
-      "mascot": "Eagles",
-      "tier": "D1",
-      "conferenceId": "MEAC",
-      "prestige": 46,
-      "primaryColor": "#1e3a8a",
+      "primaryColor": "#047857",
       "culture": "Standard"
     },
     {
@@ -2352,8 +2341,19 @@
       "mascot": "Spartans",
       "tier": "D1",
       "conferenceId": "MEAC",
-      "prestige": 45,
+      "prestige": 46,
       "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2154",
+      "name": "Coppin State",
+      "abbreviation": "COPP",
+      "mascot": "Eagles",
+      "tier": "D1",
+      "conferenceId": "MEAC",
+      "prestige": 45,
+      "primaryColor": "#1e3a8a",
       "culture": "Standard"
     },
     {
@@ -2401,13 +2401,35 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-339",
+      "name": "Evansville",
+      "abbreviation": "EVAN",
+      "mascot": "Purple Aces",
+      "tier": "D1",
+      "conferenceId": "MVC",
+      "prestige": 59,
+      "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-282",
+      "name": "Indiana State",
+      "abbreviation": "INST",
+      "mascot": "Sycamores",
+      "tier": "D1",
+      "conferenceId": "MVC",
+      "prestige": 58,
+      "primaryColor": "#1e3a8a",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2181",
       "name": "Drake",
       "abbreviation": "DRKE",
       "mascot": "Bulldogs",
       "tier": "D1",
       "conferenceId": "MVC",
-      "prestige": 59,
+      "prestige": 57,
       "primaryColor": "#be123c",
       "culture": "Standard"
     },
@@ -2418,41 +2440,19 @@
       "mascot": "Redbirds",
       "tier": "D1",
       "conferenceId": "MVC",
-      "prestige": 58,
+      "prestige": 56,
       "primaryColor": "#1d4ed8",
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-282",
-      "name": "Indiana State",
-      "abbreviation": "INST",
-      "mascot": "Sycamores",
-      "tier": "D1",
-      "conferenceId": "MVC",
-      "prestige": 57,
-      "primaryColor": "#1e3a8a",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-339",
-      "name": "Evansville",
-      "abbreviation": "EVAN",
-      "mascot": "Purple Aces",
-      "tier": "D1",
-      "conferenceId": "MVC",
-      "prestige": 56,
-      "primaryColor": "#4338ca",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-71",
-      "name": "Bradley",
-      "abbreviation": "BRAD",
-      "mascot": "Braves",
+      "id": "espn-d1-2460",
+      "name": "Northern Iowa",
+      "abbreviation": "UNI",
+      "mascot": "Panthers",
       "tier": "D1",
       "conferenceId": "MVC",
       "prestige": 55,
-      "primaryColor": "#6d28d9",
+      "primaryColor": "#1e3a8a",
       "culture": "Standard"
     },
     {
@@ -2467,14 +2467,14 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2460",
-      "name": "Northern Iowa",
-      "abbreviation": "UNI",
-      "mascot": "Panthers",
+      "id": "espn-d1-71",
+      "name": "Bradley",
+      "abbreviation": "BRAD",
+      "mascot": "Braves",
       "tier": "D1",
       "conferenceId": "MVC",
       "prestige": 53,
-      "primaryColor": "#1e3a8a",
+      "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
     {
@@ -2500,24 +2500,35 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2440",
-      "name": "Nevada",
-      "abbreviation": "NEV",
-      "mascot": "Wolf Pack",
-      "tier": "D1",
-      "conferenceId": "Mountain West",
-      "prestige": 73,
-      "primaryColor": "#4338ca",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2751",
       "name": "Wyoming",
       "abbreviation": "WYO",
       "mascot": "Cowboys",
       "tier": "D1",
       "conferenceId": "Mountain West",
+      "prestige": 73,
+      "primaryColor": "#15803d",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2440",
+      "name": "Nevada",
+      "abbreviation": "NEV",
+      "mascot": "Wolf Pack",
+      "tier": "D1",
+      "conferenceId": "Mountain West",
       "prestige": 72,
+      "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-167",
+      "name": "New Mexico",
+      "abbreviation": "UNM",
+      "mascot": "Lobos",
+      "tier": "D1",
+      "conferenceId": "Mountain West",
+      "prestige": 71,
       "primaryColor": "#15803d",
       "culture": "Standard"
     },
@@ -2528,30 +2539,19 @@
       "mascot": "Miners",
       "tier": "D1",
       "conferenceId": "Mountain West",
-      "prestige": 71,
+      "prestige": 70,
       "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-167",
-      "name": "New Mexico",
-      "abbreviation": "UNM",
-      "mascot": "Lobos",
-      "tier": "D1",
-      "conferenceId": "Mountain West",
-      "prestige": 70,
-      "primaryColor": "#15803d",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2439",
-      "name": "UNLV",
-      "abbreviation": "UNLV",
-      "mascot": "Rebels",
+      "id": "espn-d1-62",
+      "name": "Hawai'i",
+      "abbreviation": "HAW",
+      "mascot": "Rainbow Warriors",
       "tier": "D1",
       "conferenceId": "Mountain West",
       "prestige": 69,
-      "primaryColor": "#1e3a8a",
+      "primaryColor": "#c2410c",
       "culture": "Standard"
     },
     {
@@ -2577,14 +2577,14 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-62",
-      "name": "Hawai'i",
-      "abbreviation": "HAW",
-      "mascot": "Rainbow Warriors",
+      "id": "espn-d1-2439",
+      "name": "UNLV",
+      "abbreviation": "UNLV",
+      "mascot": "Rebels",
       "tier": "D1",
       "conferenceId": "Mountain West",
       "prestige": 66,
-      "primaryColor": "#c2410c",
+      "primaryColor": "#1e3a8a",
       "culture": "Standard"
     },
     {
@@ -2643,25 +2643,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2330",
-      "name": "Le Moyne",
-      "abbreviation": "LEM",
-      "mascot": "Dolphins",
-      "tier": "D1",
-      "conferenceId": "NEC",
-      "prestige": 47,
-      "primaryColor": "#3730a3",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-284",
       "name": "Stonehill",
       "abbreviation": "STO",
       "mascot": "Skyhawks",
       "tier": "D1",
       "conferenceId": "NEC",
-      "prestige": 46,
+      "prestige": 47,
       "primaryColor": "#6d28d9",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2330",
+      "name": "Le Moyne",
+      "abbreviation": "LEM",
+      "mascot": "Dolphins",
+      "tier": "D1",
+      "conferenceId": "NEC",
+      "prestige": 46,
+      "primaryColor": "#3730a3",
       "culture": "Standard"
     },
     {
@@ -2720,13 +2720,35 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2634",
+      "name": "Tennessee State",
+      "abbreviation": "TNST",
+      "mascot": "Tigers",
+      "tier": "D1",
+      "conferenceId": "OVC",
+      "prestige": 49,
+      "primaryColor": "#9f1239",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2546",
       "name": "Southeast Missouri State",
       "abbreviation": "SEMO",
       "mascot": "Redhawks",
       "tier": "D1",
       "conferenceId": "OVC",
-      "prestige": 49,
+      "prestige": 48,
+      "primaryColor": "#1e3a8a",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2413",
+      "name": "Morehead State",
+      "abbreviation": "MORE",
+      "mascot": "Eagles",
+      "tier": "D1",
+      "conferenceId": "OVC",
+      "prestige": 47,
       "primaryColor": "#1e3a8a",
       "culture": "Standard"
     },
@@ -2737,40 +2759,7 @@
       "mascot": "Lions",
       "tier": "D1",
       "conferenceId": "OVC",
-      "prestige": 48,
-      "primaryColor": "#9f1239",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2634",
-      "name": "Tennessee State",
-      "abbreviation": "TNST",
-      "mascot": "Tigers",
-      "tier": "D1",
-      "conferenceId": "OVC",
-      "prestige": 47,
-      "primaryColor": "#9f1239",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2413",
-      "name": "Morehead State",
-      "abbreviation": "MORE",
-      "mascot": "Eagles",
-      "tier": "D1",
-      "conferenceId": "OVC",
       "prestige": 46,
-      "primaryColor": "#1e3a8a",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2197",
-      "name": "Eastern Illinois",
-      "abbreviation": "EIU",
-      "mascot": "Panthers",
-      "tier": "D1",
-      "conferenceId": "OVC",
-      "prestige": 45,
       "primaryColor": "#9f1239",
       "culture": "Standard"
     },
@@ -2781,8 +2770,19 @@
       "mascot": "Screaming Eagles",
       "tier": "D1",
       "conferenceId": "OVC",
-      "prestige": 44,
+      "prestige": 45,
       "primaryColor": "#1e3a8a",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2197",
+      "name": "Eastern Illinois",
+      "abbreviation": "EIU",
+      "mascot": "Panthers",
+      "tier": "D1",
+      "conferenceId": "OVC",
+      "prestige": 44,
+      "primaryColor": "#9f1239",
       "culture": "Standard"
     },
     {
@@ -2841,24 +2841,35 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2250",
-      "name": "Gonzaga",
-      "abbreviation": "GONZ",
-      "mascot": "Bulldogs",
-      "tier": "D1",
-      "conferenceId": "Pac-12",
-      "prestige": 82,
-      "primaryColor": "#4338ca",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-21",
       "name": "San Diego State",
       "abbreviation": "SDSU",
       "mascot": "Aztecs",
       "tier": "D1",
       "conferenceId": "Pac-12",
+      "prestige": 82,
+      "primaryColor": "#b91c1c",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2250",
+      "name": "Gonzaga",
+      "abbreviation": "GONZ",
+      "mascot": "Bulldogs",
+      "tier": "D1",
+      "conferenceId": "Pac-12",
       "prestige": 81,
+      "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-278",
+      "name": "Fresno State",
+      "abbreviation": "FRES",
+      "mascot": "Bulldogs",
+      "tier": "D1",
+      "conferenceId": "Pac-12",
+      "prestige": 80,
       "primaryColor": "#b91c1c",
       "culture": "Standard"
     },
@@ -2869,19 +2880,8 @@
       "mascot": "Rams",
       "tier": "D1",
       "conferenceId": "Pac-12",
-      "prestige": 80,
-      "primaryColor": "#3730a3",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-278",
-      "name": "Fresno State",
-      "abbreviation": "FRES",
-      "mascot": "Bulldogs",
-      "tier": "D1",
-      "conferenceId": "Pac-12",
       "prestige": 79,
-      "primaryColor": "#b91c1c",
+      "primaryColor": "#3730a3",
       "culture": "Standard"
     },
     {
@@ -2929,13 +2929,24 @@
       "culture": "Academic_Elite"
     },
     {
+      "id": "espn-d1-2329",
+      "name": "Lehigh",
+      "abbreviation": "LEH",
+      "mascot": "Mountain Hawks",
+      "tier": "D1",
+      "conferenceId": "Patriot",
+      "prestige": 48,
+      "primaryColor": "#15803d",
+      "culture": "Academic_Elite"
+    },
+    {
       "id": "espn-d1-2426",
       "name": "Navy",
       "abbreviation": "NAVY",
       "mascot": "Midshipmen",
       "tier": "D1",
       "conferenceId": "Patriot",
-      "prestige": 48,
+      "prestige": 47,
       "primaryColor": "#a16207",
       "culture": "Academic_Elite"
     },
@@ -2946,19 +2957,8 @@
       "mascot": "Leopards",
       "tier": "D1",
       "conferenceId": "Patriot",
-      "prestige": 47,
-      "primaryColor": "#3730a3",
-      "culture": "Academic_Elite"
-    },
-    {
-      "id": "espn-d1-2329",
-      "name": "Lehigh",
-      "abbreviation": "LEH",
-      "mascot": "Mountain Hawks",
-      "tier": "D1",
-      "conferenceId": "Patriot",
       "prestige": 46,
-      "primaryColor": "#15803d",
+      "primaryColor": "#3730a3",
       "culture": "Academic_Elite"
     },
     {
@@ -2984,25 +2984,25 @@
       "culture": "Academic_Elite"
     },
     {
-      "id": "espn-d1-107",
-      "name": "Holy Cross",
-      "abbreviation": "HC",
-      "mascot": "Crusaders",
-      "tier": "D1",
-      "conferenceId": "Patriot",
-      "prestige": 43,
-      "primaryColor": "#15803d",
-      "culture": "Academic_Elite"
-    },
-    {
       "id": "espn-d1-2083",
       "name": "Bucknell",
       "abbreviation": "BUCK",
       "mascot": "Bison",
       "tier": "D1",
       "conferenceId": "Patriot",
-      "prestige": 42,
+      "prestige": 43,
       "primaryColor": "#a16207",
+      "culture": "Academic_Elite"
+    },
+    {
+      "id": "espn-d1-107",
+      "name": "Holy Cross",
+      "abbreviation": "HC",
+      "mascot": "Crusaders",
+      "tier": "D1",
+      "conferenceId": "Patriot",
+      "prestige": 42,
+      "primaryColor": "#15803d",
       "culture": "Academic_Elite"
     },
     {
@@ -3127,25 +3127,36 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-344",
-      "name": "Mississippi State",
-      "abbreviation": "MSST",
-      "mascot": "Bulldogs",
-      "tier": "D1",
-      "conferenceId": "SEC",
-      "prestige": 74,
-      "primaryColor": "#7c2d12",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-8",
       "name": "Arkansas",
       "abbreviation": "ARK",
       "mascot": "Razorbacks",
       "tier": "D1",
       "conferenceId": "SEC",
-      "prestige": 73,
+      "prestige": 74,
       "primaryColor": "#0f766e",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-96",
+      "name": "Kentucky",
+      "abbreviation": "UK",
+      "mascot": "Wildcats",
+      "tier": "D1",
+      "conferenceId": "SEC",
+      "prestige": 73,
+      "primaryColor": "#9f1239",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-344",
+      "name": "Mississippi State",
+      "abbreviation": "MSST",
+      "mascot": "Bulldogs",
+      "tier": "D1",
+      "conferenceId": "SEC",
+      "prestige": 72,
+      "primaryColor": "#7c2d12",
       "culture": "Standard"
     },
     {
@@ -3157,17 +3168,6 @@
       "conferenceId": "SEC",
       "prestige": 72,
       "primaryColor": "#4338ca",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-96",
-      "name": "Kentucky",
-      "abbreviation": "UK",
-      "mascot": "Wildcats",
-      "tier": "D1",
-      "conferenceId": "SEC",
-      "prestige": 72,
-      "primaryColor": "#9f1239",
       "culture": "Standard"
     },
     {
@@ -3193,14 +3193,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-231",
-      "name": "Furman",
-      "abbreviation": "FUR",
-      "mascot": "Paladins",
+      "id": "espn-d1-2643",
+      "name": "The Citadel",
+      "abbreviation": "CIT",
+      "mascot": "Bulldogs",
       "tier": "D1",
       "conferenceId": "SoCon",
       "prestige": 61,
-      "primaryColor": "#047857",
+      "primaryColor": "#1d4ed8",
+      "culture": "Military_Academy"
+    },
+    {
+      "id": "espn-d1-2747",
+      "name": "Wofford",
+      "abbreviation": "WOF",
+      "mascot": "Terriers",
+      "tier": "D1",
+      "conferenceId": "SoCon",
+      "prestige": 60,
+      "primaryColor": "#c2410c",
       "culture": "Standard"
     },
     {
@@ -3210,7 +3221,7 @@
       "mascot": "Golden Eagles",
       "tier": "D1",
       "conferenceId": "SoCon",
-      "prestige": 60,
+      "prestige": 59,
       "primaryColor": "#1d4ed8",
       "culture": "Standard"
     },
@@ -3221,7 +3232,7 @@
       "mascot": "Bulldogs",
       "tier": "D1",
       "conferenceId": "SoCon",
-      "prestige": 59,
+      "prestige": 58,
       "primaryColor": "#a16207",
       "culture": "Standard"
     },
@@ -3232,63 +3243,8 @@
       "mascot": "Mocs",
       "tier": "D1",
       "conferenceId": "SoCon",
-      "prestige": 58,
-      "primaryColor": "#6d28d9",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2193",
-      "name": "East Tennessee State",
-      "abbreviation": "ETSU",
-      "mascot": "Buccaneers",
-      "tier": "D1",
-      "conferenceId": "SoCon",
       "prestige": 57,
-      "primaryColor": "#1e3a8a",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2643",
-      "name": "The Citadel",
-      "abbreviation": "CIT",
-      "mascot": "Bulldogs",
-      "tier": "D1",
-      "conferenceId": "SoCon",
-      "prestige": 56,
-      "primaryColor": "#1d4ed8",
-      "culture": "Military_Academy"
-    },
-    {
-      "id": "espn-d1-2382",
-      "name": "Mercer",
-      "abbreviation": "MER",
-      "mascot": "Bears",
-      "tier": "D1",
-      "conferenceId": "SoCon",
-      "prestige": 55,
-      "primaryColor": "#4338ca",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2747",
-      "name": "Wofford",
-      "abbreviation": "WOF",
-      "mascot": "Terriers",
-      "tier": "D1",
-      "conferenceId": "SoCon",
-      "prestige": 54,
-      "primaryColor": "#c2410c",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2717",
-      "name": "Western Carolina",
-      "abbreviation": "WCU",
-      "mascot": "Catamounts",
-      "tier": "D1",
-      "conferenceId": "SoCon",
-      "prestige": 53,
-      "primaryColor": "#c2410c",
+      "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
     {
@@ -3298,9 +3254,53 @@
       "mascot": "Keydets",
       "tier": "D1",
       "conferenceId": "SoCon",
-      "prestige": 51,
+      "prestige": 56,
       "primaryColor": "#7c2d12",
       "culture": "Military_Academy"
+    },
+    {
+      "id": "espn-d1-231",
+      "name": "Furman",
+      "abbreviation": "FUR",
+      "mascot": "Paladins",
+      "tier": "D1",
+      "conferenceId": "SoCon",
+      "prestige": 55,
+      "primaryColor": "#047857",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2193",
+      "name": "East Tennessee State",
+      "abbreviation": "ETSU",
+      "mascot": "Buccaneers",
+      "tier": "D1",
+      "conferenceId": "SoCon",
+      "prestige": 54,
+      "primaryColor": "#1e3a8a",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2382",
+      "name": "Mercer",
+      "abbreviation": "MER",
+      "mascot": "Bears",
+      "tier": "D1",
+      "conferenceId": "SoCon",
+      "prestige": 53,
+      "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2717",
+      "name": "Western Carolina",
+      "abbreviation": "WCU",
+      "mascot": "Catamounts",
+      "tier": "D1",
+      "conferenceId": "SoCon",
+      "prestige": 51,
+      "primaryColor": "#c2410c",
+      "culture": "Standard"
     },
     {
       "id": "espn-d1-2447",
@@ -3325,13 +3325,24 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2916",
+      "name": "Incarnate Word",
+      "abbreviation": "UIW",
+      "mascot": "Cardinals",
+      "tier": "D1",
+      "conferenceId": "Southland",
+      "prestige": 49,
+      "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2617",
       "name": "Stephen F. Austin",
       "abbreviation": "SFA",
       "mascot": "Lumberjacks",
       "tier": "D1",
       "conferenceId": "Southland",
-      "prestige": 49,
+      "prestige": 48,
       "primaryColor": "#1d4ed8",
       "culture": "Standard"
     },
@@ -3342,19 +3353,8 @@
       "mascot": "Cardinals",
       "tier": "D1",
       "conferenceId": "Southland",
-      "prestige": 48,
-      "primaryColor": "#065f46",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2377",
-      "name": "McNeese",
-      "abbreviation": "MCN",
-      "mascot": "Cowboys",
-      "tier": "D1",
-      "conferenceId": "Southland",
       "prestige": 47,
-      "primaryColor": "#7c2d12",
+      "primaryColor": "#065f46",
       "culture": "Standard"
     },
     {
@@ -3391,13 +3391,35 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2377",
+      "name": "McNeese",
+      "abbreviation": "MCN",
+      "mascot": "Cowboys",
+      "tier": "D1",
+      "conferenceId": "Southland",
+      "prestige": 43,
+      "primaryColor": "#7c2d12",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-292",
+      "name": "UT Rio Grande Valley",
+      "abbreviation": "RGV",
+      "mascot": "Vaqueros",
+      "tier": "D1",
+      "conferenceId": "Southland",
+      "prestige": 42,
+      "primaryColor": "#047857",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2545",
       "name": "SE Louisiana",
       "abbreviation": "SELA",
       "mascot": "Lions",
       "tier": "D1",
       "conferenceId": "Southland",
-      "prestige": 43,
+      "prestige": 40,
       "primaryColor": "#a16207",
       "culture": "Standard"
     },
@@ -3408,30 +3430,8 @@
       "mascot": "Islanders",
       "tier": "D1",
       "conferenceId": "Southland",
-      "prestige": 42,
-      "primaryColor": "#b91c1c",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2916",
-      "name": "Incarnate Word",
-      "abbreviation": "UIW",
-      "mascot": "Cardinals",
-      "tier": "D1",
-      "conferenceId": "Southland",
-      "prestige": 40,
-      "primaryColor": "#4338ca",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-292",
-      "name": "UT Rio Grande Valley",
-      "abbreviation": "RGV",
-      "mascot": "Vaqueros",
-      "tier": "D1",
-      "conferenceId": "Southland",
       "prestige": 39,
-      "primaryColor": "#047857",
+      "primaryColor": "#b91c1c",
       "culture": "Standard"
     },
     {
@@ -3468,25 +3468,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2296",
-      "name": "Jackson State",
-      "abbreviation": "JKST",
-      "mascot": "Tigers",
-      "tier": "D1",
-      "conferenceId": "SWAC",
-      "prestige": 48,
-      "primaryColor": "#6d28d9",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2504",
       "name": "Prairie View A&M",
       "abbreviation": "PV",
       "mascot": "Panthers",
       "tier": "D1",
       "conferenceId": "SWAC",
-      "prestige": 47,
+      "prestige": 48,
       "primaryColor": "#065f46",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2296",
+      "name": "Jackson State",
+      "abbreviation": "JKST",
+      "mascot": "Tigers",
+      "tier": "D1",
+      "conferenceId": "SWAC",
+      "prestige": 47,
+      "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
     {
@@ -3534,10 +3534,10 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-50",
-      "name": "Florida A&M",
-      "abbreviation": "FAMU",
-      "mascot": "Rattlers",
+      "id": "espn-d1-2029",
+      "name": "Arkansas-Pine Bluff",
+      "abbreviation": "UAPB",
+      "mascot": "Golden Lions",
       "tier": "D1",
       "conferenceId": "SWAC",
       "prestige": 42,
@@ -3545,10 +3545,10 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2029",
-      "name": "Arkansas-Pine Bluff",
-      "abbreviation": "UAPB",
-      "mascot": "Golden Lions",
+      "id": "espn-d1-50",
+      "name": "Florida A&M",
+      "abbreviation": "FAMU",
+      "mascot": "Rattlers",
       "tier": "D1",
       "conferenceId": "SWAC",
       "prestige": 40,
@@ -3567,25 +3567,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-198",
-      "name": "Oral Roberts",
-      "abbreviation": "ORU",
-      "mascot": "Golden Eagles",
-      "tier": "D1",
-      "conferenceId": "Summit",
-      "prestige": 51,
-      "primaryColor": "#065f46",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-155",
       "name": "North Dakota",
       "abbreviation": "UND",
       "mascot": "Fighting Hawks",
       "tier": "D1",
       "conferenceId": "Summit",
-      "prestige": 50,
+      "prestige": 51,
       "primaryColor": "#be123c",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-198",
+      "name": "Oral Roberts",
+      "abbreviation": "ORU",
+      "mascot": "Golden Eagles",
+      "tier": "D1",
+      "conferenceId": "Summit",
+      "prestige": 50,
+      "primaryColor": "#065f46",
       "culture": "Standard"
     },
     {
@@ -3600,25 +3600,25 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2437",
+      "name": "Omaha",
+      "abbreviation": "OMA",
+      "mascot": "Mavericks",
+      "tier": "D1",
+      "conferenceId": "Summit",
+      "prestige": 48,
+      "primaryColor": "#4338ca",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-233",
       "name": "South Dakota",
       "abbreviation": "SDAK",
       "mascot": "Coyotes",
       "tier": "D1",
       "conferenceId": "Summit",
-      "prestige": 48,
-      "primaryColor": "#be123c",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2900",
-      "name": "St. Thomas",
-      "abbreviation": "STMN",
-      "mascot": "Tommies",
-      "tier": "D1",
-      "conferenceId": "Summit",
       "prestige": 47,
-      "primaryColor": "#b91c1c",
+      "primaryColor": "#be123c",
       "culture": "Standard"
     },
     {
@@ -3633,14 +3633,14 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2437",
-      "name": "Omaha",
-      "abbreviation": "OMA",
-      "mascot": "Mavericks",
+      "id": "espn-d1-2900",
+      "name": "St. Thomas",
+      "abbreviation": "STMN",
+      "mascot": "Tommies",
       "tier": "D1",
       "conferenceId": "Summit",
       "prestige": 45,
-      "primaryColor": "#4338ca",
+      "primaryColor": "#b91c1c",
       "culture": "Standard"
     },
     {
@@ -3655,13 +3655,24 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2433",
+      "name": "UL Monroe",
+      "abbreviation": "ULM",
+      "mascot": "Warhawks",
+      "tier": "D1",
+      "conferenceId": "Sun Belt",
+      "prestige": 62,
+      "primaryColor": "#c2410c",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2032",
       "name": "Arkansas State",
       "abbreviation": "ARST",
       "mascot": "Red Wolves",
       "tier": "D1",
       "conferenceId": "Sun Belt",
-      "prestige": 62,
+      "prestige": 61,
       "primaryColor": "#0f766e",
       "culture": "Standard"
     },
@@ -3672,19 +3683,8 @@
       "mascot": "Monarchs",
       "tier": "D1",
       "conferenceId": "Sun Belt",
-      "prestige": 61,
-      "primaryColor": "#a16207",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2026",
-      "name": "App State",
-      "abbreviation": "APP",
-      "mascot": "Mountaineers",
-      "tier": "D1",
-      "conferenceId": "Sun Belt",
       "prestige": 60,
-      "primaryColor": "#7c2d12",
+      "primaryColor": "#a16207",
       "culture": "Standard"
     },
     {
@@ -3699,14 +3699,14 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2348",
-      "name": "Louisiana Tech",
-      "abbreviation": "LT",
-      "mascot": "Bulldogs",
+      "id": "espn-d1-2026",
+      "name": "App State",
+      "abbreviation": "APP",
+      "mascot": "Mountaineers",
       "tier": "D1",
       "conferenceId": "Sun Belt",
       "prestige": 58,
-      "primaryColor": "#047857",
+      "primaryColor": "#7c2d12",
       "culture": "Standard"
     },
     {
@@ -3721,13 +3721,24 @@
       "culture": "Standard"
     },
     {
+      "id": "espn-d1-2348",
+      "name": "Louisiana Tech",
+      "abbreviation": "LT",
+      "mascot": "Bulldogs",
+      "tier": "D1",
+      "conferenceId": "Sun Belt",
+      "prestige": 56,
+      "primaryColor": "#047857",
+      "culture": "Standard"
+    },
+    {
       "id": "espn-d1-2572",
       "name": "Southern Miss",
       "abbreviation": "USM",
       "mascot": "Golden Eagles",
       "tier": "D1",
       "conferenceId": "Sun Belt",
-      "prestige": 56,
+      "prestige": 55,
       "primaryColor": "#be123c",
       "culture": "Standard"
     },
@@ -3738,7 +3749,7 @@
       "mascot": "Thundering Herd",
       "tier": "D1",
       "conferenceId": "Sun Belt",
-      "prestige": 55,
+      "prestige": 54,
       "primaryColor": "#4338ca",
       "culture": "Standard"
     },
@@ -3749,7 +3760,7 @@
       "mascot": "Trojans",
       "tier": "D1",
       "conferenceId": "Sun Belt",
-      "prestige": 54,
+      "prestige": 53,
       "primaryColor": "#1e3a8a",
       "culture": "Standard"
     },
@@ -3760,19 +3771,8 @@
       "mascot": "Chanticleers",
       "tier": "D1",
       "conferenceId": "Sun Belt",
-      "prestige": 53,
-      "primaryColor": "#6d28d9",
-      "culture": "Standard"
-    },
-    {
-      "id": "espn-d1-2247",
-      "name": "Georgia State",
-      "abbreviation": "GAST",
-      "mascot": "Panthers",
-      "tier": "D1",
-      "conferenceId": "Sun Belt",
       "prestige": 51,
-      "primaryColor": "#0f766e",
+      "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
     {
@@ -3798,14 +3798,14 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2433",
-      "name": "UL Monroe",
-      "abbreviation": "ULM",
-      "mascot": "Warhawks",
+      "id": "espn-d1-2247",
+      "name": "Georgia State",
+      "abbreviation": "GAST",
+      "mascot": "Panthers",
       "tier": "D1",
       "conferenceId": "Sun Belt",
       "prestige": 48,
-      "primaryColor": "#c2410c",
+      "primaryColor": "#0f766e",
       "culture": "Standard"
     },
     {
@@ -3820,24 +3820,13 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2627",
-      "name": "Tarleton State",
-      "abbreviation": "TAR",
-      "mascot": "Texans",
-      "tier": "D1",
-      "conferenceId": "UAC",
-      "prestige": 50,
-      "primaryColor": "#b91c1c",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-250",
       "name": "UT Arlington",
       "abbreviation": "UTA",
       "mascot": "Mavericks",
       "tier": "D1",
       "conferenceId": "UAC",
-      "prestige": 49,
+      "prestige": 50,
       "primaryColor": "#0f766e",
       "culture": "Standard"
     },
@@ -3848,7 +3837,7 @@
       "mascot": "Lions",
       "tier": "D1",
       "conferenceId": "UAC",
-      "prestige": 48,
+      "prestige": 49,
       "primaryColor": "#6d28d9",
       "culture": "Standard"
     },
@@ -3859,8 +3848,19 @@
       "mascot": "Bears",
       "tier": "D1",
       "conferenceId": "UAC",
-      "prestige": 47,
+      "prestige": 48,
       "primaryColor": "#a16207",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2627",
+      "name": "Tarleton State",
+      "abbreviation": "TAR",
+      "mascot": "Texans",
+      "tier": "D1",
+      "conferenceId": "UAC",
+      "prestige": 47,
+      "primaryColor": "#b91c1c",
       "culture": "Standard"
     },
     {
@@ -3919,25 +3919,25 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2608",
-      "name": "Saint Mary's",
-      "abbreviation": "SMC",
-      "mascot": "Gaels",
-      "tier": "D1",
-      "conferenceId": "WCC",
-      "prestige": 73,
-      "primaryColor": "#c2410c",
-      "culture": "Standard"
-    },
-    {
       "id": "espn-d1-2541",
       "name": "Santa Clara",
       "abbreviation": "SCU",
       "mascot": "Broncos",
       "tier": "D1",
       "conferenceId": "WCC",
-      "prestige": 72,
+      "prestige": 73,
       "primaryColor": "#9f1239",
+      "culture": "Standard"
+    },
+    {
+      "id": "espn-d1-2608",
+      "name": "Saint Mary's",
+      "abbreviation": "SMC",
+      "mascot": "Gaels",
+      "tier": "D1",
+      "conferenceId": "WCC",
+      "prestige": 72,
+      "primaryColor": "#c2410c",
       "culture": "Standard"
     },
     {
@@ -3974,10 +3974,10 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2351",
-      "name": "Loyola Marymount",
-      "abbreviation": "LMU",
-      "mascot": "Lions",
+      "id": "espn-d1-2539",
+      "name": "San Francisco",
+      "abbreviation": "SF",
+      "mascot": "Dons",
       "tier": "D1",
       "conferenceId": "WCC",
       "prestige": 68,
@@ -3985,10 +3985,10 @@
       "culture": "Standard"
     },
     {
-      "id": "espn-d1-2539",
-      "name": "San Francisco",
-      "abbreviation": "SF",
-      "mascot": "Dons",
+      "id": "espn-d1-2351",
+      "name": "Loyola Marymount",
+      "abbreviation": "LMU",
+      "mascot": "Lions",
       "tier": "D1",
       "conferenceId": "WCC",
       "prestige": 67,
@@ -12598,376 +12598,6 @@
       "culture": "D3_Homegrown"
     },
     {
-      "name": "1.1 Alabama",
-      "abbreviation": "ALAB",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 49,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.2 Arizona",
-      "abbreviation": "ARIZ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 49,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.3 California",
-      "abbreviation": "CALI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 52,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.4 Colorado",
-      "abbreviation": "COLO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.5 Florida",
-      "abbreviation": "FLOR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 49,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.6 Georgia",
-      "abbreviation": "GEOR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 49,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.7 Idaho",
-      "abbreviation": "IDAH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 47,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.8 Illinois",
-      "abbreviation": "ILLI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.9 Indiana",
-      "abbreviation": "INDI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 49,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.10 Iowa",
-      "abbreviation": "IOWA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 47,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.11 Kansas",
-      "abbreviation": "KANS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 49,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.12 Kentucky",
-      "abbreviation": "KENT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.13 Louisiana",
-      "abbreviation": "LOUI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 52,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.14 Maryland",
-      "abbreviation": "MARY",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.15 Mississippi",
-      "abbreviation": "MISS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 39,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.16 Missouri",
-      "abbreviation": "MISS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.17 Montana",
-      "abbreviation": "MONT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.18 Nebraska",
-      "abbreviation": "NEBR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.19 Nevada",
-      "abbreviation": "NEVA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 49,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.20 New Mexico",
-      "abbreviation": "NM",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 38,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.21 New York",
-      "abbreviation": "NY",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.22 North Carolina",
-      "abbreviation": "NC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 42,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.23 North Dakota",
-      "abbreviation": "ND",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 40,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.24 Ohio",
-      "abbreviation": "OHIO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 47,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.25 Oklahoma",
-      "abbreviation": "OKLA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.26 Pennsylvania",
-      "abbreviation": "PENN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 40,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.27 South Carolina",
-      "abbreviation": "SC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 42,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.28 Tennessee",
-      "abbreviation": "TENN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 52,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.29 Texas",
-      "abbreviation": "TEXA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 48,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.30 Utah",
-      "abbreviation": "UTAH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 47,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.31 Washington",
-      "abbreviation": "WASH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 38,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.32 West Virginia",
-      "abbreviation": "WV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 41,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.33 Wyoming",
-      "abbreviation": "WYOM",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2 Note",
-      "abbreviation": "NOTE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 44,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "3 See also",
-      "abbreviation": "SA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 48,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "4 References",
-      "abbreviation": "REFE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "5 External links",
-      "abbreviation": "EL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 39,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
       "name": "Bevill State Community College",
       "abbreviation": "BSCC",
       "mascot": "Bears",
@@ -15328,16 +14958,6 @@
       "culture": "JuCo_Talent_Pool"
     },
     {
-      "name": "^ Shields, Brandon (August 22, 2018). \"Out with the Generals,",
-      "abbreviation": "SBOW",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 39,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
       "name": "NJCAA members",
       "abbreviation": "NM",
       "mascot": "Eagles",
@@ -15345,716 +14965,6 @@
       "conferenceId": "NJCAA - Note",
       "prestige": 51,
       "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "NJCAA archived",
-      "abbreviation": "NA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 52,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Division I",
-      "abbreviation": "DI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 48,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Division II",
-      "abbreviation": "DI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 49,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Division III",
-      "abbreviation": "DI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 50,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Alabama",
-      "abbreviation": "ALAB",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 45,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Arizona",
-      "abbreviation": "ARIZ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 45,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Arrowhead",
-      "abbreviation": "ARRO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 47,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Bi-State",
-      "abbreviation": "BIST",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 46,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Carolinas",
-      "abbreviation": "CARO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 47,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Eastern Pennsylvania",
-      "abbreviation": "EP",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 43,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Garden State",
-      "abbreviation": "GS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 50,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Georgia",
-      "abbreviation": "GEOR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 45,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Illinois Skyway",
-      "abbreviation": "IS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 38,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Iowa",
-      "abbreviation": "IOWA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 42,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Kansas Jayhawk",
-      "abbreviation": "KJ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 52,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Louisiana",
-      "abbreviation": "LOUI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 47,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Maryland",
-      "abbreviation": "MARY",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 46,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Massachusetts",
-      "abbreviation": "MASS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 51,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Metro",
-      "abbreviation": "METR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 43,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Michigan",
-      "abbreviation": "MICH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 46,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mid-Florida",
-      "abbreviation": "MIDF",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 49,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mid Hudson",
-      "abbreviation": "MH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 48,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mid-State",
-      "abbreviation": "MIDS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 47,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mid-West",
-      "abbreviation": "MIDW",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 46,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Minnesota",
-      "abbreviation": "MINN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 47,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mississippi",
-      "abbreviation": "MISS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 49,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Missouri",
-      "abbreviation": "MISS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 46,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mon-Dak",
-      "abbreviation": "MOND",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 45,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "North Central",
-      "abbreviation": "NC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 51,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "North Texas Junior",
-      "abbreviation": "NTJ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 41,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Ohio",
-      "abbreviation": "OHIO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 42,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Panhandle",
-      "abbreviation": "PANH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 47,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Scenic West",
-      "abbreviation": "SW",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 49,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Suncoast",
-      "abbreviation": "SUNC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 46,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Southern",
-      "abbreviation": "SOUT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 46,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Southwest",
-      "abbreviation": "SOUT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 47,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Southwest Junior College",
-      "abbreviation": "SJC",
-      "mascot": "Football Conference",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 47,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Tennessee Junior",
-      "abbreviation": "TJ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 39,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Western",
-      "abbreviation": "WEST",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 45,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Western Pennsylvania",
-      "abbreviation": "WP",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 43,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Region 8",
-      "abbreviation": "REGI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 46,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Region 23",
-      "abbreviation": "REGI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 47,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Basketball (men's)",
-      "abbreviation": "BASK",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 41,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Basketball (women's)",
-      "abbreviation": "BASK",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 43,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Cross country (men's)",
-      "abbreviation": "CC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 44,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Football",
-      "abbreviation": "FOOT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA - Note",
-      "prestige": 46,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.2 Arkansas",
-      "abbreviation": "ARKA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.3 Arizona",
-      "abbreviation": "ARIZ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 49,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.4 Delaware",
-      "abbreviation": "DELA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.6 Illinois",
-      "abbreviation": "ILLI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.7 Indiana",
-      "abbreviation": "INDI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 49,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.8 Iowa",
-      "abbreviation": "IOWA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 46,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.9 Kansas",
-      "abbreviation": "KANS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 48,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.10 Louisiana",
-      "abbreviation": "LOUI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 52,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.11 Maryland",
-      "abbreviation": "MARY",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.12 Massachusetts",
-      "abbreviation": "MASS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 41,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.13 Michigan",
-      "abbreviation": "MICH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.14 Minnesota",
-      "abbreviation": "MINN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 52,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.15 Missouri",
-      "abbreviation": "MISS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.16 Nebraska",
-      "abbreviation": "NEBR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.17 New Jersey",
-      "abbreviation": "NJ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 38,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.18 New York",
-      "abbreviation": "NY",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.19 North Carolina",
-      "abbreviation": "NC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 42,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.20 North Dakota",
-      "abbreviation": "ND",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 40,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.21 Ohio",
-      "abbreviation": "OHIO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 47,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.22 Oklahoma",
-      "abbreviation": "OKLA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.23 Pennsylvania",
-      "abbreviation": "PENN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 40,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.24 Rhode Island",
-      "abbreviation": "RI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 40,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.25 Texas",
-      "abbreviation": "TEXA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 48,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.26 Virginia",
-      "abbreviation": "VIRG",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.27 Wisconsin",
-      "abbreviation": "WISC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 52,
-      "primaryColor": "#a16207",
       "culture": "JuCo_Talent_Pool"
     },
     {
@@ -17288,176 +16198,6 @@
       "culture": "JuCo_Talent_Pool"
     },
     {
-      "name": "1.1 Connecticut",
-      "abbreviation": "CONN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 38,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.2 Georgia",
-      "abbreviation": "GEOR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 49,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.3 Illinois",
-      "abbreviation": "ILLI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.4 Kentucky",
-      "abbreviation": "KENT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.5 Maryland",
-      "abbreviation": "MARY",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.6 Massachusetts",
-      "abbreviation": "MASS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 40,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.7 Minnesota",
-      "abbreviation": "MINN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.8 New Jersey",
-      "abbreviation": "NJ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 52,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.9 New York",
-      "abbreviation": "NY",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 50,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.10 North Carolina",
-      "abbreviation": "NC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 42,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.11 Ohio",
-      "abbreviation": "OHIO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 47,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.12 Pennsylvania",
-      "abbreviation": "PENN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 40,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.13 Texas",
-      "abbreviation": "TEXA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 48,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.14 Virginia",
-      "abbreviation": "VIRG",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 51,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.15 Wisconsin",
-      "abbreviation": "WISC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 52,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2 See also",
-      "abbreviation": "SA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 48,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "3 External links",
-      "abbreviation": "EL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "NJCAA",
-      "prestige": 39,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
       "name": "Gateway Community College",
       "abbreviation": "GCC",
       "mascot": "Lions",
@@ -18435,186 +17175,6 @@
       "conferenceId": "NJCAA - Wisconsin",
       "prestige": 51,
       "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1 Sports 1.1 Records",
-      "abbreviation": "SR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 43,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "1.1 Records",
-      "abbreviation": "RECO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 49,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.1 Bay Valley",
-      "abbreviation": "BV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 52,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.2 Big 8",
-      "abbreviation": "BIG",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 47,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.3 Central Valley",
-      "abbreviation": "CV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 41,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.4 Coast 2.4.1 North 2.4.2 South",
-      "abbreviation": "CNS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 41,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.4.1 North",
-      "abbreviation": "NORT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 49,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.4.2 South",
-      "abbreviation": "SOUT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 49,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.5 Golden Valley",
-      "abbreviation": "GV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 40,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.6 Inland Empire",
-      "abbreviation": "IE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 40,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.7 Orange Empire",
-      "abbreviation": "OE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 40,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.8 Pacific Coast",
-      "abbreviation": "PC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 40,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.9 South Coast",
-      "abbreviation": "SC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 38,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.10 Western State 2.10.1 North 2.10.2 South",
-      "abbreviation": "WSNS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 52,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.10.1 North",
-      "abbreviation": "NORT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 50,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "2.10.2 South",
-      "abbreviation": "SOUT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 50,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "3 References",
-      "abbreviation": "REFE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 50,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "4 External links",
-      "abbreviation": "EL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA",
-      "prestige": 39,
-      "primaryColor": "#9f1239",
       "culture": "JuCo_Talent_Pool"
     },
     {
@@ -19705,1796 +18265,6 @@
       "conferenceId": "CCCAA - South",
       "prestige": 47,
       "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "^ \"CCCAA\" (PDF). CCCAA. Retrieved January 30, 2024.",
-      "abbreviation": "CCRJ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Official website",
-      "abbreviation": "OW",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 39,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Alameda",
-      "abbreviation": "ALAM",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Allan Hancock",
-      "abbreviation": "AH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "American River",
-      "abbreviation": "AR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 52,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Antelope Valley",
-      "abbreviation": "AV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Bakersfield",
-      "abbreviation": "BAKE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Barstow",
-      "abbreviation": "BARS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Berkeley City",
-      "abbreviation": "BC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Butte",
-      "abbreviation": "BUTT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Cabrillo",
-      "abbreviation": "CABR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Calbright",
-      "abbreviation": "CALB",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Cañada",
-      "abbreviation": "CAAD",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Canyons",
-      "abbreviation": "CANY",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Cerritos",
-      "abbreviation": "CERR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Cerro Coso",
-      "abbreviation": "CC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 48,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Chabot",
-      "abbreviation": "CHAB",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Chaffey",
-      "abbreviation": "CHAF",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Citrus",
-      "abbreviation": "CITR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Clovis",
-      "abbreviation": "CLOV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Coalinga",
-      "abbreviation": "COAL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Coastline",
-      "abbreviation": "COAS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Columbia",
-      "abbreviation": "COLU",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Compton",
-      "abbreviation": "COMP",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Contra Costa",
-      "abbreviation": "CC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 50,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Copper Mountain",
-      "abbreviation": "CM",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Cosumnes River",
-      "abbreviation": "CR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 52,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Crafton Hills",
-      "abbreviation": "CH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Cuesta",
-      "abbreviation": "CUES",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Cuyamaca",
-      "abbreviation": "CUYA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Cypress",
-      "abbreviation": "CYPR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "De Anza",
-      "abbreviation": "DA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Desert",
-      "abbreviation": "DESE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Diablo Valley",
-      "abbreviation": "DV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "East L.A.",
-      "abbreviation": "EL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "El Camino",
-      "abbreviation": "EC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Evergreen Valley",
-      "abbreviation": "EV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 39,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Feather River",
-      "abbreviation": "FR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Folsom Lake",
-      "abbreviation": "FL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Foothill",
-      "abbreviation": "FOOT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Fresno City",
-      "abbreviation": "FC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Fullerton",
-      "abbreviation": "FULL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Gavilan",
-      "abbreviation": "GAVI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Glendale",
-      "abbreviation": "GLEN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Golden West",
-      "abbreviation": "GW",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Grossmont",
-      "abbreviation": "GROS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Hartnell",
-      "abbreviation": "HART",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Imperial Valley",
-      "abbreviation": "IV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Irvine Valley",
-      "abbreviation": "IV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Lake Tahoe",
-      "abbreviation": "LT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 48,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Laney",
-      "abbreviation": "LANE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Las Positas",
-      "abbreviation": "LP",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Lassen",
-      "abbreviation": "LASS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Lemoore",
-      "abbreviation": "LEMO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Long Beach City",
-      "abbreviation": "LBC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "L.A. City",
-      "abbreviation": "LC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "L.A. Harbor",
-      "abbreviation": "LH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "L.A. Mission",
-      "abbreviation": "LM",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 50,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "L.A. Pierce",
-      "abbreviation": "LP",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "L.A. Southwest",
-      "abbreviation": "LS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 52,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "L.A. Trade–Tech",
-      "abbreviation": "LT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "L.A. Valley",
-      "abbreviation": "LV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Los Medanos",
-      "abbreviation": "LM",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Madera",
-      "abbreviation": "MADE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Marin",
-      "abbreviation": "MARI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mendocino",
-      "abbreviation": "MEND",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Merced",
-      "abbreviation": "MERC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Merritt",
-      "abbreviation": "MERR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "MiraCosta",
-      "abbreviation": "MIRA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mission",
-      "abbreviation": "MISS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Modesto",
-      "abbreviation": "MODE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Monterey Peninsula",
-      "abbreviation": "MP",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 41,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Moorpark",
-      "abbreviation": "MOOR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Moreno Valley",
-      "abbreviation": "MV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mt. San Antonio",
-      "abbreviation": "MSA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mt. San Jacinto",
-      "abbreviation": "MSJ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Napa Valley",
-      "abbreviation": "NV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Norco",
-      "abbreviation": "NORC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Ohlone",
-      "abbreviation": "OHLO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Orange Coast",
-      "abbreviation": "OC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 50,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Oxnard",
-      "abbreviation": "OXNA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Palo Verde",
-      "abbreviation": "PV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 48,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Palomar",
-      "abbreviation": "PALO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Pasadena City",
-      "abbreviation": "PC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Porterville",
-      "abbreviation": "PORT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Reedley",
-      "abbreviation": "REED",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Redwoods",
-      "abbreviation": "REDW",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Rio Hondo",
-      "abbreviation": "RH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Riverside",
-      "abbreviation": "RIVE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Sacramento City",
-      "abbreviation": "SC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Saddleback",
-      "abbreviation": "SADD",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 48,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Bernardino Valley",
-      "abbreviation": "SBV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Diego City",
-      "abbreviation": "SDC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 52,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Diego Continuing Education",
-      "abbreviation": "SDCE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Diego Mesa",
-      "abbreviation": "SDM",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 52,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Diego Miramar",
-      "abbreviation": "SDM",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 40,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Joaquin Delta",
-      "abbreviation": "SJD",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 40,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Jose City",
-      "abbreviation": "SJC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Mateo",
-      "abbreviation": "SM",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Santa Ana",
-      "abbreviation": "SA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Santa Barbara City",
-      "abbreviation": "SBC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 41,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Santa Monica",
-      "abbreviation": "SM",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 50,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Santa Rosa",
-      "abbreviation": "SR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 48,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Santiago Canyon",
-      "abbreviation": "SC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Sequoias",
-      "abbreviation": "SEQU",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Shasta",
-      "abbreviation": "SHAS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Sierra",
-      "abbreviation": "SIER",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Siskiyous",
-      "abbreviation": "SISK",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Skyline",
-      "abbreviation": "SKYL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Solano",
-      "abbreviation": "SOLA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Southwestern",
-      "abbreviation": "SOUT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 50,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Taft",
-      "abbreviation": "TAFT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 42,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Ventura",
-      "abbreviation": "VENT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Victor Valley",
-      "abbreviation": "VV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "West L.A.",
-      "abbreviation": "WL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#047857",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "West Valley",
-      "abbreviation": "WV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Woodland",
-      "abbreviation": "WOOD",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Yuba",
-      "abbreviation": "YUBA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 42,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Butte–Glenn",
-      "abbreviation": "BUTT",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "California Online",
-      "abbreviation": "CO",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 40,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Chabot–Las Positas",
-      "abbreviation": "CP",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 41,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Coast",
-      "abbreviation": "COAS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Foothill–De Anza",
-      "abbreviation": "FA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 39,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Grossmont–Cuyamaca",
-      "abbreviation": "GROS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 41,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Imperial",
-      "abbreviation": "IMPE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Kern",
-      "abbreviation": "KERN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 42,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Long Beach",
-      "abbreviation": "LB",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 48,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Los Angeles",
-      "abbreviation": "LA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 49,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Los Rios",
-      "abbreviation": "LR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Mendocino–Lake",
-      "abbreviation": "MEND",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 52,
-      "primaryColor": "#15803d",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "North Orange County",
-      "abbreviation": "NOC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 42,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Pasadena Area",
-      "abbreviation": "PA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Peralta",
-      "abbreviation": "PERA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Rancho Santiago",
-      "abbreviation": "RS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Bernardino",
-      "abbreviation": "SB",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 52,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Diego",
-      "abbreviation": "SD",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Francisco",
-      "abbreviation": "SF",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Jose–Evergreen",
-      "abbreviation": "SJ",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 41,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Luis Obispo County",
-      "abbreviation": "SLOC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "San Mateo County",
-      "abbreviation": "SMC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 39,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Santa Barbara",
-      "abbreviation": "SB",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Santa Clarita",
-      "abbreviation": "SC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Shasta–Tehama–Trinity",
-      "abbreviation": "SHAS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 44,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Solano County",
-      "abbreviation": "SC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Sonoma County",
-      "abbreviation": "SC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "South Orange County",
-      "abbreviation": "SOC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 42,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "State Center",
-      "abbreviation": "SC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 50,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Ventura County",
-      "abbreviation": "VC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 52,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "West Hills",
-      "abbreviation": "WH",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 48,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "West Kern",
-      "abbreviation": "WK",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "West Valley–Mission",
-      "abbreviation": "WV",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 42,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Yosemite",
-      "abbreviation": "YOSE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Advanced Tech. & Education Park",
-      "abbreviation": "ATEP",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 39,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "California Community College",
-      "abbreviation": "CCC",
-      "mascot": "Athletic Association",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#be123c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "ACCA",
-      "abbreviation": "ACCA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 42,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "AIAW (defunct)",
-      "abbreviation": "AIAW",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 52,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "CCCAA",
-      "abbreviation": "CCCA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "NCCAA",
-      "abbreviation": "NCCA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "NJCAA",
-      "abbreviation": "NJCA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#c2410c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "NWAC",
-      "abbreviation": "NWAC",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 42,
-      "primaryColor": "#3730a3",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "USCAA",
-      "abbreviation": "USCA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Boxing (NCBA)",
-      "abbreviation": "BOXI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Boxing (USIBA)",
-      "abbreviation": "BOXI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 52,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Curling",
-      "abbreviation": "CURL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#0f766e",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Cycling",
-      "abbreviation": "CYCL",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#a16207",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Equestrian",
-      "abbreviation": "EQUE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 48,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Horse riding",
-      "abbreviation": "HR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 50,
-      "primaryColor": "#065f46",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Lacrosse",
-      "abbreviation": "LACR",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 46,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Pickleball (NCPA)",
-      "abbreviation": "PICK",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 40,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Rodeo",
-      "abbreviation": "RODE",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#1e3a8a",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Rowing (ACRA)",
-      "abbreviation": "ROWI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 51,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Rowing (IRA)",
-      "abbreviation": "ROWI",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 50,
-      "primaryColor": "#6d28d9",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Rugby",
-      "abbreviation": "RUGB",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Running",
-      "abbreviation": "RUNN",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 45,
-      "primaryColor": "#1d4ed8",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Wrestling",
-      "abbreviation": "WRES",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 47,
-      "primaryColor": "#b91c1c",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "FISU World University Games",
-      "abbreviation": "FWUG",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 50,
-      "primaryColor": "#9f1239",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "NIRSA",
-      "abbreviation": "NIRS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 43,
-      "primaryColor": "#4338ca",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Student athlete",
-      "abbreviation": "SA",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 38,
-      "primaryColor": "#7c2d12",
-      "culture": "JuCo_Talent_Pool"
-    },
-    {
-      "name": "Youth sports",
-      "abbreviation": "YS",
-      "mascot": "Eagles",
-      "tier": "JUCO",
-      "conferenceId": "CCCAA - South",
-      "prestige": 50,
-      "primaryColor": "#065f46",
       "culture": "JuCo_Talent_Pool"
     }
   ]

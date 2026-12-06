@@ -83,6 +83,23 @@ export function App() {
   const [rosterSubTab, setRosterSubTab] = useState<
     "Ratings" | "Rotation" | "Positional_Fluidity"
   >("Ratings");
+  const [rosterSortKey, setRosterSortKey] = useState<
+    | "name"
+    | "slot"
+    | "ovr"
+    | "pot"
+    | "off"
+    | "def"
+    | "sht"
+    | "hdl"
+    | "pass"
+    | "reb"
+    | "perD"
+    | "intD"
+    | "stl"
+    | "blk"
+  >("ovr");
+  const [rosterSortDir, setRosterSortDir] = useState<"asc" | "desc">("desc");
   const [activeGame, setActiveGame] = useState<{
     session: LiveGameSession;
     mode: "instant" | "coach";
@@ -246,6 +263,42 @@ export function App() {
   const teamRoster = players
     .filter((p) => p.teamId === userTeam.id)
     .sort((a, b) => b.ratings.ovr - a.ratings.ovr);
+    const handleRosterSort = (key: typeof rosterSortKey) => {
+    if (rosterSortKey === key) {
+      setRosterSortDir((d) => (d === "desc" ? "asc" : "desc"));
+    } else {
+      setRosterSortKey(key);
+      setRosterSortDir(key === "name" || key === "slot" ? "asc" : "desc");
+    }
+  };
+
+  const sortedTeamRoster = [...teamRoster].sort((a, b) => {
+    const mult = rosterSortDir === "asc" ? 1 : -1;
+    if (rosterSortKey === "name") {
+      return a.lastName.localeCompare(b.lastName) * mult;
+    }
+    if (rosterSortKey === "slot") {
+      return (
+        (POSITIONS.indexOf(a.assignedSlot) -
+          POSITIONS.indexOf(b.assignedSlot)) *
+        mult
+      );
+    }
+    if (rosterSortKey === "ovr") {
+      const aOvr = calculateEffectiveRating(
+        a,
+        a.assignedSlot,
+        userTeam.offensiveScheme,
+      ).effectiveOvr;
+      const bOvr = calculateEffectiveRating(
+        b,
+        b.assignedSlot,
+        userTeam.offensiveScheme,
+      ).effectiveOvr;
+      return (aOvr - bOvr) * mult;
+    }
+    return (a.ratings[rosterSortKey] - b.ratings[rosterSortKey]) * mult;
+  });
 
   const cycleAssignedPosition = (playerId: string, currentSlot: Position) => {
     const nextSlot =
@@ -750,11 +803,31 @@ export function App() {
             </div>
             <div>
               <div className="text-[10px] text-zinc-500">WIN %</div>
-              <div className="text-lg font-bold">.000</div>
+              <div className="text-lg font-bold">
+                {userTeam.wins + userTeam.losses > 0
+                  ? (userTeam.wins / (userTeam.wins + userTeam.losses))
+                      .toFixed(3)
+                      .replace(/^0/, "")
+                  : ".000"}
+              </div>
             </div>
             <div>
               <div className="text-[10px] text-zinc-500">STRK</div>
-              <div className="text-lg font-bold">--</div>
+              <div
+                className={`text-lg font-bold ${
+                  userTeam.streak > 0
+                    ? "text-accent-green"
+                    : userTeam.streak < 0
+                      ? "text-accent-red"
+                      : ""
+                }`}
+              >
+                {userTeam.streak > 0
+                  ? `W${userTeam.streak}`
+                  : userTeam.streak < 0
+                    ? `L${Math.abs(userTeam.streak)}`
+                    : "--"}
+              </div>
             </div>
             <div>
               <div className="text-[10px] text-zinc-500">PROJ SEED</div>
@@ -902,25 +975,43 @@ export function App() {
             <div className="overflow-x-auto bg-bg-card border border-zinc-800/80 rounded-2xl">
               <table className="w-full text-xs text-center">
                 <thead>
-                  <tr className="border-b border-zinc-800 text-[10px] text-zinc-400 uppercase">
-                    <th className="py-3 px-2 text-left">Player</th>
-                    <th className="py-3 px-1.5">Slot</th>
-                    <th className="py-3 px-1.5 text-accent-purpleLight">OVR</th>
-                    <th className="py-3 px-1.5">POT</th>
-                    <th className="py-3 px-1.5">OFF</th>
-                    <th className="py-3 px-1.5">DEF</th>
-                    <th className="py-3 px-1.5">SHT</th>
-                    <th className="py-3 px-1.5">HDL</th>
-                    <th className="py-3 px-1.5">PASS</th>
-                    <th className="py-3 px-1.5">REB</th>
-                    <th className="py-3 px-1.5">PER D</th>
-                    <th className="py-3 px-1.5">INT D</th>
-                    <th className="py-3 px-1.5">STL</th>
-                    <th className="py-3 px-1.5">BLK</th>
+                  <tr className="border-b border-zinc-800 text-[10px] text-zinc-400 uppercase select-none">
+                    {(
+                      [
+                        ["name", "Player", "text-left px-2"],
+                        ["slot", "Slot", "px-1.5"],
+                        ["ovr", "OVR", "px-1.5"],
+                        ["pot", "POT", "px-1.5"],
+                        ["off", "OFF", "px-1.5"],
+                        ["def", "DEF", "px-1.5"],
+                        ["sht", "SHT", "px-1.5"],
+                        ["hdl", "HDL", "px-1.5"],
+                        ["pass", "PASS", "px-1.5"],
+                        ["reb", "REB", "px-1.5"],
+                        ["perD", "PER D", "px-1.5"],
+                        ["intD", "INT D", "px-1.5"],
+                        ["stl", "STL", "px-1.5"],
+                        ["blk", "BLK", "px-1.5"],
+                      ] as const
+                    ).map(([key, label, cls]) => {
+                      const active = rosterSortKey === key;
+                      return (
+                        <th
+                          key={key}
+                          onClick={() => handleRosterSort(key)}
+                          className={`py-3 ${cls} cursor-pointer hover:text-white transition ${
+                            active ? "text-accent-purpleLight" : ""
+                          }`}
+                        >
+                          {label}
+                          {active ? (rosterSortDir === "desc" ? " ↓" : " ↑") : ""}
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60">
-                  {teamRoster.map((p) => {
+                  {sortedTeamRoster.map((p) => {
                     const fluid = calculateEffectiveRating(
                       p,
                       p.assignedSlot,
@@ -1178,22 +1269,6 @@ export function App() {
             <ConferenceStandings teams={teams} userTeam={userTeam} />
           ) : leagueSubTab === "polls" ? (
             <Top25Polls teams={teams} userTeam={userTeam} />
-          ) : leagueSubTab === "leaders" ? (
-            <LeagueLeaders
-              teams={teams}
-              players={players}
-              userTeam={userTeam}
-            />
-          ) : (
-            <LocalNewspaper
-              userTeam={userTeam}
-              seasonYear={seasonYear}
-              articles={articles}
-            />
-          )}
-
-          {leagueSubTab === "standings" ? (
-            <ConferenceStandings teams={teams} userTeam={userTeam} />
           ) : leagueSubTab === "leaders" ? (
             <LeagueLeaders
               teams={teams}

@@ -100,7 +100,8 @@ export const RecruitingModal: React.FC<Props> = ({
     if (
       points < OFFER_COST ||
       openSpots <= 0 ||
-      prospect.status !== "AVAILABLE"
+      prospect.status !== "AVAILABLE" ||
+      posCounts[prospect.player.naturalPos] >= 3
     )
       return;
     setPoints((prev) => prev - OFFER_COST);

@@ -1,0 +1,45 @@
+# Campus Dynasty Sim — Cycle 4 Roadmap
+
+## Phase 13A: Core Bug Fixes & Cleanup
+- [ ] Fix Coach Prestige progression (`offseason.ts`)
+- [ ] Fix Streak tracking for user & AI teams (`App.tsx`, `leagueSim.ts`)
+- [ ] Remove duplicated Standings & Local Paper views (`App.tsx`)
+- [ ] Enforce 200-minute Rotation cap (`RotationManager.tsx`)
+- [ ] Relax hard per-position signing cap in Recruiting
+- [ ] Clean JuCo pack names (`scripts/buildRealWorldPack.mjs`)
+- [ ] Sortable Roster Details table (`Program > Roster Details`)
+
+## Phase 13B: Ratings Impact, Walk-Ons & QoL
+- [ ] Wire Coach Ratings (`Off`/`Def`/`Dev`) into `gameSim.ts` & add UI tooltips
+- [ ] Preferred Walk-On (PWO) offers in Recruiting
+- [ ] Custom Team Color picker (persisted in save slot)
+- [ ] Async "Sim Regular Season" & "Sim 5 Games" buttons
+
+## Phase 14A: NET/SOS Rankings, 4-Region Brackets & D1 NIT
+- [ ] Upgrade AP/Tournament selection math (SOS, Conf Strength, Prestige, Quads)
+- [ ] Global `#Top 25` rank badges (Header, Schedule, GameModal)
+- [ ] 4-Region 64-team brackets (four #1–#16 seeds) & dynamic round labels
+- [ ] Division 1 NIT postseason bracket
+
+## Phase 14B: Postseason Payoff, Early Draft & Carousel
+- [ ] Fix early NBA draftees leaving rosters before Senior year
+- [ ] All-4-tier NBA Draft with division badges (`D1`/`D2`/`D3`/`JUCO`)
+- [ ] National & Conference Championship banners in Offseason Report
+- [ ] Special Championship editions in Local Newspaper
+- [ ] Expanded pro tiers & silly graduation outcomes (tracked for HOF)
+- [ ] Rebalance Coaching Carousel offers after COTY / deep runs
+
+## Phase 15: Stakes, Buy Games & Rivalries
+- [ ] Dynamic AD Goals, Admin Patience & Hot Seat / Firing
+- [ ] Offseason Buy Game (Guarantee Game) invites
+- [ ] Offseason Rivalry declarations & rivalry bonuses
+
+## Phase 16: Campus Builder, Boosters & Secret Milestones
+- [ ] 3 upgradeable 1–5★ facility ratings (Arena, Practice, Campus/NIL)
+- [ ] Booster/Alumni funding from wins, Buy Games, and pro alumni
+- [ ] Court/Arena naming rights & Secret Awards
+
+## Phase 17: Hall of Fame & Multi-Generational Legacy Mode
+- [ ] Advanced Career Stats & division-agnostic Hall of Fame Index
+- [ ] Manual Retirement + Age-75 prompt
+- [ ] Legacy Coach succession (Family Heir or Former Player)

@@ -76,10 +76,22 @@ export function runOffseason(
     .reduce((sum, g) => sum + g.rewardXp, 0);
   const seasonBonusXp = userTeam.wins * 8 + Math.round(completedGoalsXp * 0.5);
 
+  const totalGames = Math.max(1, userTeam.wins + userTeam.losses);
+  const winPct = userTeam.wins / totalGames;
+  let coachPrestigeDelta = 0;
+  if (winPct >= 0.75) coachPrestigeDelta = 5;
+  else if (winPct >= 0.65) coachPrestigeDelta = 3;
+  else if (winPct >= 0.55) coachPrestigeDelta = 2;
+  else if (winPct >= 0.45) coachPrestigeDelta = 1;
+  else if (winPct < 0.3) coachPrestigeDelta = -2;
+  else if (winPct < 0.4) coachPrestigeDelta = -1;
+  if (userTeam.wins >= 20) coachPrestigeDelta += 2;
+
   /* 2. Archive Coach History & Add XP */
   const updatedCoach: Coach = {
     ...coach,
     age: coach.age + 1,
+    prestige: clamp((coach.prestige ?? 30) + coachPrestigeDelta, 10, 99),
     xpPoints: coach.xpPoints + seasonBonusXp,
     history: [
       {
@@ -332,9 +344,23 @@ export function runOffseason(
     /* 4. Fill Open Roster Spots with Incoming Freshmen (AI teams only; User recruits interactively) */
     if (!isUser) {
       const needed = Math.max(0, 11 - survivingPlayers.length);
+      const posCounts: Record<Position, number> = {
+        PG: 0,
+        SG: 0,
+        SF: 0,
+        PF: 0,
+        C: 0,
+      };
+      survivingPlayers.forEach((p) => {
+        posCounts[p.naturalPos] = (posCounts[p.naturalPos] || 0) + 1;
+      });
+
       for (let i = 0; i < needed; i++) {
-        const pos = POSITIONS[i % POSITIONS.length];
-        const recruit = generatePlayerForTeam(team, pos, false, 100 + i);
+        const neediestPos = [...POSITIONS].sort(
+          (a, b) => posCounts[a] - posCounts[b],
+        )[0];
+        posCounts[neediestPos] += 1;
+        const recruit = generatePlayerForTeam(team, neediestPos, false, 100 + i);
         recruit.classYear = "FR";
         survivingPlayers.push(recruit);
       }

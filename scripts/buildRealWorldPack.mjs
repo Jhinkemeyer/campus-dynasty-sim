@@ -175,8 +175,9 @@ function parseNcaaHtmlTables(html, tier, defaultCulture, basePrestige) {
 
 function parseJucoHtmlLists(html, fallbackConfPrefix) {
   const $ = cheerio.load(html);
-  $("sup, .reference, style, script, .mw-editsection").remove();
-
+  $(
+    "sup, .reference, style, script, .mw-editsection, .toc, #toc, .navbox, .reflist, .mw-references-wrap",
+  ).remove();
   const teams = [];
   let currentRegion = fallbackConfPrefix;
 
@@ -206,7 +207,10 @@ function parseJucoHtmlLists(html, fallbackConfPrefix) {
               !text ||
               text.length < 4 ||
               text.includes(":") ||
-              /list of|category/i.test(text)
+              /^\d+(\.\d+)*\s/.test(text) ||
+              /list of|category|archived|retrieved|official website|njcaa\.org|http|isbn|issn/i.test(
+                text,
+              )
             )
               return;
 
