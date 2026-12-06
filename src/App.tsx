@@ -17,7 +17,7 @@ import type { DynastyRulesConfig } from "./types/league";
 import type { Coach } from "./types/coach";
 import { RotationManager } from "./components/roster/RotationManager";
 import type { Position, Player } from "./types/player";
-import { initGameSession } from "./engine/gameSim";
+import { initGameSession, simToEnd } from "./engine/gameSim";
 import { GameModal } from "./pages/GameModal";
 import type { LiveGameSession } from "./types/game";
 import {
@@ -108,6 +108,10 @@ export function App() {
   const [schedule, setSchedule] = useState<ScheduledGame[]>([]);
   const [adGoals, setAdGoals] = useState<AdGoal[]>([]);
   const [showSchedule, setShowSchedule] = useState(false);
+  const [simProgress, setSimProgress] = useState<{
+    current: number;
+    total: number;
+  } | null>(null);
   const [seasonYear, setSeasonYear] = useState(2026);
   const [offseasonReport, setOffseasonReport] =
     useState<OffseasonReport | null>(null);
@@ -363,8 +367,8 @@ export function App() {
     if (!nextScheduledGame || !nextOpponent) return;
     const oppRoster = players.filter((p) => p.teamId === nextOpponent.id);
     const session = nextScheduledGame.isHome
-      ? initGameSession(userTeam, nextOpponent, teamRoster, oppRoster, true)
-      : initGameSession(nextOpponent, userTeam, oppRoster, teamRoster, false);
+      ? initGameSession(userTeam, nextOpponent, teamRoster, oppRoster, true, coach)
+      : initGameSession(nextOpponent, userTeam, oppRoster, teamRoster, false, coach);
     setActiveGame({ session, mode });
   };
 
@@ -553,6 +557,177 @@ export function App() {
     setActiveGame(null);
   };
 
+  const handleSimMultipleGames = async (maxGames: number) => {
+    if (simProgress) return;
+    const unplayed = schedule.filter((g) => !g.played).slice(0, maxGames);
+    if (unplayed.length === 0) return;
+
+    setSimProgress({ current: 0, total: unplayed.length });
+
+    let curTeams = teams;
+    let curPlayers = players;
+    let curSchedule = schedule;
+    let curAdGoals = adGoals;
+    let curCoach = coach;
+    let curArticles = articles;
+
+    for (let i = 0; i < unplayed.length; i++) {
+      const game = unplayed[i];
+      const curUserTeam =
+        curTeams.find((t) => t.id === curCoach.currentTeamId) || curTeams[0];
+      const oppTeam = curTeams.find((t) => t.id === game.opponentId);
+      if (!oppTeam) continue;
+
+      const userRoster = curPlayers.filter((p) => p.teamId === curUserTeam.id);
+      const oppRoster = curPlayers.filter((p) => p.teamId === oppTeam.id);
+
+      const session = game.isHome
+        ? initGameSession(curUserTeam, oppTeam, userRoster, oppRoster, true, curCoach)
+        : initGameSession(oppTeam, curUserTeam, oppRoster, userRoster, false, curCoach);
+
+      const finalSession = simToEnd(session, {
+        pace: "Normal",
+        offensiveScheme: curUserTeam.offensiveScheme,
+        defensiveScheme: curUserTeam.defensiveScheme,
+        activePreset: "Standard Rotation",
+        pressActive: false,
+        intentionalFoul: false,
+      });
+
+      const userScore = finalSession.userIsHome
+        ? finalSession.homeScore
+        : finalSession.awayScore;
+      const oppScore = finalSession.userIsHome
+        ? finalSession.awayScore
+        : finalSession.homeScore;
+      const userWon = userScore > oppScore;
+
+      curSchedule = curSchedule.map((g) =>
+        g.id === game.id ? { ...g, played: true, userScore, oppScore } : g,
+      );
+
+      const newWins = curUserTeam.wins + (userWon ? 1 : 0);
+      const newConfWins =
+        curUserTeam.confWins + (userWon && game.isConference ? 1 : 0);
+
+      curAdGoals = curAdGoals.map((goal) => {
+        if (goal.completed) return goal;
+        if (goal.type === "WINS" && newWins >= goal.targetValue)
+          return { ...goal, completed: true };
+        if (goal.type === "CONF_WINS" && newConfWins >= goal.targetValue)
+          return { ...goal, completed: true };
+        if (
+          goal.type === "PRESTIGE_UPSET" &&
+          userWon &&
+          oppTeam.prestige > curUserTeam.prestige
+        ) {
+          return { ...goal, completed: true };
+        }
+        return goal;
+      });
+
+      const isConf = Boolean(game.isConference);
+      const withUserGame = curTeams.map((t) => {
+        if (t.id === curUserTeam.id) {
+          return {
+            ...t,
+            wins: t.wins + (userWon ? 1 : 0),
+            losses: t.losses + (userWon ? 0 : 1),
+            confWins: t.confWins + (isConf && userWon ? 1 : 0),
+            confLosses: t.confLosses + (isConf && !userWon ? 1 : 0),
+            streak: userWon
+              ? t.streak > 0
+                ? t.streak + 1
+                : 1
+              : t.streak < 0
+                ? t.streak - 1
+                : -1,
+          };
+        }
+        if (t.id === oppTeam.id) {
+          return {
+            ...t,
+            wins: t.wins + (userWon ? 0 : 1),
+            losses: t.losses + (userWon ? 1 : 0),
+            confWins: t.confWins + (isConf && !userWon ? 1 : 0),
+            confLosses: t.confLosses + (isConf && userWon ? 1 : 0),
+            streak: !userWon
+              ? t.streak > 0
+                ? t.streak + 1
+                : 1
+              : t.streak < 0
+                ? t.streak - 1
+                : -1,
+          };
+        }
+        return t;
+      });
+
+      const simmedDay = simulateLeagueGameDay(
+        withUserGame,
+        curPlayers,
+        curUserTeam.id,
+        oppTeam.id,
+        isConf,
+      );
+      curTeams = simmedDay.teams;
+      curPlayers = simmedDay.players;
+
+      const prestigeGap = oppTeam.prestige - curUserTeam.prestige;
+      const isBuyGame =
+        prestigeGap >= 15 || oppTeam.tier !== curUserTeam.tier;
+      const margin = Math.abs(userScore - oppScore);
+      const diffXpMult =
+        rules.difficulty === "Casual"
+          ? 1.2
+          : rules.difficulty === "Hardcore"
+            ? 0.8
+            : 1.0;
+
+      let earnedXp = 8;
+      if (userWon) {
+        const prestigeBonus = Math.max(
+          -5,
+          Math.min(30, Math.round(prestigeGap * 1.2)),
+        );
+        earnedXp = 20 + prestigeBonus + (isBuyGame ? 45 : 0);
+      } else if (isBuyGame && margin <= 9) {
+        earnedXp = 22;
+      }
+
+      curCoach = {
+        ...curCoach,
+        careerWins: curCoach.careerWins + (userWon ? 1 : 0),
+        careerLosses: curCoach.careerLosses + (userWon ? 0 : 1),
+        xpPoints: curCoach.xpPoints + Math.max(5, Math.round(earnedXp * diffXpMult)),
+      };
+
+      const recap = generateGameRecapArticle({
+        seasonYear,
+        gameNumber: curUserTeam.wins + curUserTeam.losses + 1,
+        userTeam: curUserTeam,
+        oppTeam,
+        userScore,
+        oppScore,
+        roster: userRoster,
+        coach: curCoach,
+        isTournament: false,
+      });
+      curArticles = [recap, ...curArticles.slice(0, 49)];
+
+      setSimProgress({ current: i + 1, total: unplayed.length });
+      await new Promise((r) => setTimeout(r, 0));
+    }
+
+    setTeams(curTeams);
+    setPlayers(curPlayers);
+    setSchedule(curSchedule);
+    setAdGoals(curAdGoals);
+    setCoach(curCoach);
+    setArticles(curArticles);
+    setSimProgress(null);
+  };
+
   const handleEnterPostseason = () => {
     setTournament(createConferenceTournament(userTeam, teams));
   };
@@ -567,7 +742,7 @@ export function App() {
     const rosterB = players.filter((p) => p.teamId === teamB.id);
     const userIsHome = teamA.id === userTeam.id;
 
-    const session = initGameSession(teamA, teamB, rosterA, rosterB, userIsHome);
+    const session = initGameSession(teamA, teamB, rosterA, rosterB, userIsHome, coach);
     setActiveGame({ session, mode, tournamentMatchupId: matchup.id });
   };
 
@@ -723,21 +898,45 @@ export function App() {
         <div className="p-4 space-y-5">
           {/* Play Next Game or Advance to Offseason */}
           {nextScheduledGame ? (
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => startNextGame("coach")}
-                className="py-3.5 px-4 rounded-2xl bg-accent-purple hover:bg-accent-purpleLight text-white font-bold text-sm shadow-lg shadow-accent-purple/25 transition"
-              >
-                Coach Game (Critical Moments)
-              </button>
-              <button
-                onClick={() => startNextGame("instant")}
-                className="py-3.5 px-4 rounded-2xl bg-bg-card border border-zinc-700 hover:bg-zinc-800 text-white font-bold text-sm transition"
-              >
-                Instant Sim
-              </button>
-            </div>
-          ) : (
+         <div className="space-y-2">
+           <div className="grid grid-cols-2 gap-3">
+             <button
+               disabled={Boolean(simProgress)}
+               onClick={() => startNextGame("coach")}
+               className="py-3.5 px-4 rounded-2xl bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-40 text-white font-bold text-sm shadow-lg shadow-accent-purple/25 transition"
+             >
+               Coach Game (Critical Moments)
+             </button>
+             <button
+               disabled={Boolean(simProgress)}
+               onClick={() => startNextGame("instant")}
+               className="py-3.5 px-4 rounded-2xl bg-bg-card border border-zinc-700 hover:bg-zinc-800 disabled:opacity-40 text-white font-bold text-sm transition"
+             >
+               Instant Sim
+             </button>
+           </div>
+           <div className="grid grid-cols-2 gap-2">
+             <button
+               disabled={Boolean(simProgress)}
+               onClick={() => handleSimMultipleGames(5)}
+               className="py-2 px-3 rounded-xl bg-bg-card border border-zinc-800 hover:border-accent-purple/50 disabled:opacity-40 text-zinc-300 font-bold text-xs transition"
+             >
+               {simProgress
+                 ? `Simming ${simProgress.current}/${simProgress.total}...`
+                 : "Sim 5 Games"}
+             </button>
+             <button
+               disabled={Boolean(simProgress)}
+               onClick={() => handleSimMultipleGames(schedule.length)}
+               className="py-2 px-3 rounded-xl bg-bg-card border border-zinc-800 hover:border-accent-purple/50 disabled:opacity-40 text-zinc-300 font-bold text-xs transition"
+             >
+               {simProgress
+                 ? `Simming ${simProgress.current}/${simProgress.total}...`
+                 : "Sim Regular Season"}
+             </button>
+           </div>
+         </div>
+       ) : (
             <button
               onClick={handleEnterPostseason}
               className="w-full py-4 px-4 rounded-2xl bg-accent-green hover:bg-green-400 text-zinc-950 font-black text-sm shadow-lg transition"
@@ -960,6 +1159,58 @@ export function App() {
               </button>
             </div>
           </div>
+
+          {/* Custom Team Color Picker */}
+       <div className="bg-bg-card border border-zinc-800/80 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+         <div className="text-xs font-bold text-zinc-300">
+           Team Primary Color
+         </div>
+         <div className="flex items-center gap-1.5">
+           {[
+             "#b91c1c",
+             "#1d4ed8",
+             "#047857",
+             "#6d28d9",
+             "#c2410c",
+             "#a16207",
+             "#0f766e",
+             "#18181b",
+           ].map((hex) => (
+             <button
+               key={hex}
+               type="button"
+               onClick={() =>
+                 setTeams((prev) =>
+                   prev.map((t) =>
+                     t.id === userTeam.id ? { ...t, primaryColor: hex } : t,
+                   ),
+                 )
+               }
+               className={`w-5 h-5 rounded-full border-2 transition ${
+                 userTeam.primaryColor.toLowerCase() === hex
+                   ? "border-white scale-110"
+                   : "border-zinc-700"
+               }`}
+               style={{ backgroundColor: hex }}
+               title={`Set color ${hex}`}
+             />
+           ))}
+           <input
+             type="color"
+             value={userTeam.primaryColor}
+             onChange={(e) => {
+               const hex = e.target.value;
+               setTeams((prev) =>
+                 prev.map((t) =>
+                   t.id === userTeam.id ? { ...t, primaryColor: hex } : t,
+                 ),
+               );
+             }}
+             className="w-6 h-6 rounded cursor-pointer bg-transparent border-0"
+             title="Pick custom color"
+           />
+         </div>
+       </div>
 
           {rosterSubTab === "Rotation" ? (
             <RotationManager
@@ -1203,6 +1454,39 @@ export function App() {
               </div>
             </div>
           </div>
+
+          {/* Coach Rating Live Effects */}
+       <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-3.5 space-y-1.5 text-[11px] text-zinc-400">
+         <div className="text-xs font-bold text-white mb-1">
+           Active Coaching Bonuses
+         </div>
+         <div className="flex justify-between">
+           <span>Offense ({coach.offense})</span>
+           <span className="text-zinc-200 font-semibold">
+             {((coach.offense - 60) * 0.18) >= 0 ? "+" : ""}
+             {((coach.offense - 60) * 0.18).toFixed(1)}% Team FG% &amp; ball security
+           </span>
+         </div>
+         <div className="flex justify-between">
+           <span>Defense ({coach.defense})</span>
+           <span className="text-zinc-200 font-semibold">
+             {((coach.defense - 60) * 0.18) >= 0 ? "-" : "+"}
+             {Math.abs((coach.defense - 60) * 0.18).toFixed(1)}% Opp FG% &amp; forced TOs
+           </span>
+         </div>
+         <div className="flex justify-between">
+           <span>Recruiting ({coach.recruit})</span>
+           <span className="text-zinc-200 font-semibold">
+             Boosts offseason Recruiting Points &amp; pitch pull
+           </span>
+         </div>
+         <div className="flex justify-between">
+           <span>Development ({coach.develop})</span>
+           <span className="text-zinc-200 font-semibold">
+             {Math.round((coach.develop / 100) * 45)}% offseason potential growth rate
+           </span>
+         </div>
+       </div>
 
           <button
             onClick={handleResetDynasty}

@@ -33,6 +33,7 @@ interface Props {
 
 const PITCH_COST = 20;
 const OFFER_COST = 30;
+const PWO_COST = 10;
 const MAX_ROSTER_SIZE = 13;
 const MIN_ROSTER_SIZE = 11;
 const POSITIONS: Position[] = ["PG", "SG", "SF", "PF", "C"];
@@ -106,6 +107,36 @@ export const RecruitingModal: React.FC<Props> = ({
       return;
     setPoints((prev) => prev - OFFER_COST);
     const accepted = Math.random() * 100 < prospect.interestPct;
+
+    setProspects((prev) =>
+      prev.map((p) =>
+        p.id === prospect.id
+          ? { ...p, status: accepted ? "COMMITTED" : "DECLINED" }
+          : p,
+      ),
+    );
+  };
+
+  const getPwoChance = (prospect: RecruitProspect) => {
+    if (prospect.stars <= 2) {
+      return Math.max(12, Math.round(prospect.interestPct * 0.65));
+    }
+    if (prospect.stars === 3) {
+      return Math.max(5, Math.round(prospect.interestPct * 0.22));
+    }
+    return 2; // 4- and 5-star recruits almost never walk on
+  };
+
+  const handleWalkOnOffer = (prospect: RecruitProspect) => {
+    if (
+      points < PWO_COST ||
+      openSpots <= 0 ||
+      prospect.status !== "AVAILABLE" ||
+      posCounts[prospect.player.naturalPos] >= 3
+    )
+      return;
+    setPoints((prev) => prev - PWO_COST);
+    const accepted = Math.random() * 100 < getPwoChance(prospect);
 
     setProspects((prev) =>
       prev.map((p) =>
@@ -440,12 +471,35 @@ export const RecruitingModal: React.FC<Props> = ({
                         {pitchInfo.label.split(" ")[0]} (+{pitchInfo.gain}%)
                       </button>
                       <button
-                        disabled={points < OFFER_COST || openSpots <= 0}
-                        onClick={() => handleOffer(prospect)}
-                        className="px-3 py-1.5 rounded-lg bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-35 text-xs font-bold text-white transition"
-                      >
-                        Offer ({OFFER_COST})
-                      </button>
+                     disabled={
+                       points < PWO_COST ||
+                       openSpots <= 0 ||
+                       posCounts[p.naturalPos] >= 3
+                     }
+                     onClick={() => handleWalkOnOffer(prospect)}
+                     title={`Offer Preferred Walk-On (${getPwoChance(prospect)}% chance)`}
+                     className="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-accent-green disabled:opacity-35 text-xs font-bold text-zinc-200 transition"
+                   >
+                     PWO ({PWO_COST})
+                   </button>
+                   <button
+                     disabled={
+                       points < OFFER_COST ||
+                       openSpots <= 0 ||
+                       posCounts[p.naturalPos] >= 3
+                     }
+                     onClick={() => handleOffer(prospect)}
+                     title={
+                       posCounts[p.naturalPos] >= 3
+                         ? `Position cap reached (3/3 ${p.naturalPos})`
+                         : "Offer Scholarship"
+                     }
+                     className="px-3 py-1.5 rounded-lg bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-35 text-xs font-bold text-white transition"
+                   >
+                     {posCounts[p.naturalPos] >= 3
+                       ? "3/3 Full"
+                       : `Offer (${OFFER_COST})`}
+                   </button>
                     </div>
                   )}
                 </div>

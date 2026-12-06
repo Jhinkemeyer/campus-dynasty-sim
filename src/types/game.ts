@@ -82,4 +82,6 @@ export interface LiveGameSession {
   boxScore: Record<string, PlayerBoxLine>;
   playByPlay: PlayByPlayEvent[];
   benchedPlayerIds?: string[];
+  userCoachOffense?: number;
+  userCoachDefense?: number;
 }

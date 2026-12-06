@@ -78,6 +78,7 @@ export function initGameSession(
   homeRoster: Player[],
   awayRoster: Player[],
   userIsHome: boolean,
+  coach?: { offense: number; defense: number },
 ): LiveGameSession {
   const boxScore: Record<string, PlayerBoxLine> = {};
   [...homeRoster, ...awayRoster].forEach((p) => {
@@ -125,6 +126,8 @@ export function initGameSession(
     awayStats: createEmptyTeamStats(),
     boxScore,
     playByPlay: [],
+    userCoachOffense: coach?.offense ?? 60,
+    userCoachDefense: coach?.defense ?? 60,
   };
 }
 
@@ -261,6 +264,11 @@ export function simulatePossession(
   let tovChance =
     0.14 - (effHdl - 60) * 0.0015 + (defender.ratings.stl - 60) * 0.0015;
   if (pressActive) tovChance += 0.05;
+  if (isUserOff) {
+    tovChance -= ((next.userCoachOffense ?? 60) - 60) * 0.0008;
+  } else {
+    tovChance += ((next.userCoachDefense ?? 60) - 60) * 0.0008;
+  }
   if (activeOffScheme === "Slow Motion / Princeton")
     tovChance -= (shooter.ratings.iq - 60) * 0.001;
 
@@ -349,6 +357,11 @@ export function simulatePossession(
         schemeBonus -= 0.06;
       if (activeDefScheme === "Box-and-One" && shooter.usageWeight >= 4)
         schemeBonus -= 0.09;
+      if (isUserOff) {
+        schemeBonus += ((next.userCoachOffense ?? 60) - 60) * 0.0018;
+      } else {
+        schemeBonus -= ((next.userCoachDefense ?? 60) - 60) * 0.0018;
+      }
 
       const makePct = Math.max(
         0.14,
