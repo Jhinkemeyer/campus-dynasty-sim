@@ -34,6 +34,7 @@ import {
   createConferenceTournament,
   createPostseasonBracket,
   advanceBracketRound,
+  createNitBracket,
 } from "./engine/tournaments";
 import type { PostseasonBracket, BracketMatchup } from "./types/tournament";
 import { TournamentModal } from "./pages/TournamentModal";
@@ -44,6 +45,7 @@ import { simulateLeagueGameDay } from "./engine/leagueSim";
 import { ConferenceStandings } from "./components/league/ConferenceStandings";
 import { LeagueLeaders } from "./components/league/LeagueLeaders";
 import { Top25Polls } from "./components/league/Top25Polls";
+import { getTop25Map } from "./engine/rankings";
 import {
   generatePreseasonArticle,
   generateGameRecapArticle,
@@ -264,6 +266,8 @@ export function App() {
   }
 
   const userTeam = teams.find((t) => t.id === coach.currentTeamId) || teams[0];
+  const userTierTop25 = getTop25Map(teams, userTeam.tier);
+  const userRank = userTierTop25.get(userTeam.id);
   const teamRoster = players
     .filter((p) => p.teamId === userTeam.id)
     .sort((a, b) => b.ratings.ovr - a.ratings.ovr);
@@ -847,9 +851,16 @@ export function App() {
             {userTeam.abbreviation}
           </div>
           <div>
-            <div className="font-bold text-lg text-white leading-tight">
-              {userTeam.name} ({userTeam.abbreviation})
-            </div>
+            <div className="font-bold text-lg text-white leading-tight flex items-center gap-1.5">
+          {userRank && (
+            <span className="text-xs font-black px-1.5 py-0.5 rounded bg-accent-orange/20 text-accent-orange">
+              #{userRank}
+            </span>
+          )}
+          <span>
+            {userTeam.name} ({userTeam.abbreviation})
+          </span>
+        </div>
             <div className="text-xs text-zinc-400">
               {userTeam.mascot} · {userTeam.tier} ·{" "}
               {userTeam.culture.replace("_", " ")}
@@ -887,7 +898,11 @@ export function App() {
           </div>
           <div className="font-bold text-sm">
             {nextScheduledGame && nextOpponent
-              ? `${nextScheduledGame.isHome ? "vs" : "@"} ${nextOpponent.abbreviation}`
+            ? `${nextScheduledGame.isHome ? "vs" : "@"} ${
+                userTierTop25.has(nextOpponent.id)
+                  ? `#${userTierTop25.get(nextOpponent.id)} `
+                  : ""
+              }${nextOpponent.abbreviation}`
               : "SEASON DONE"}
           </div>
         </div>
@@ -1633,13 +1648,23 @@ export function App() {
           }
           onProceedToOffseason={() => {
             if (tournament.stage === "CONFERENCE") {
-              setTournament(
-                createPostseasonBracket(userTeam, teams, tournament.championId),
-              );
-            } else {
-              setTournament(null);
-              handleStartOffseason();
+            const ncaa = createPostseasonBracket(
+              userTeam,
+              teams,
+              tournament.championId,
+            );
+            if (userTeam.tier === "D1" && !ncaa.userQualified) {
+              const nit = createNitBracket(userTeam, teams, ncaa);
+              if (nit.userQualified) {
+                setTournament(nit);
+                return;
+              }
             }
+            setTournament(ncaa);
+          } else {
+            setTournament(null);
+            handleStartOffseason();
+          }
           }}
         />
       )}

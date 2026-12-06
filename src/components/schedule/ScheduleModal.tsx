@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { X, ArrowLeftRight, Calendar, TrendingDown } from 'lucide-react';
 import type { Team } from '../../types/team';
 import type { ScheduledGame } from '../../types/schedule';
+import { getTop25Map } from '../../engine/rankings';
 
 interface Props {
   userTeam: Team;
@@ -20,6 +21,10 @@ export const ScheduleModal: React.FC<Props> = ({
 }) => {
   const [editingGameId, setEditingGameId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'prestige' | 'power' | 'value'>('value');
+  const top25Map = useMemo(
+    () => getTop25Map(allTeams, userTeam.tier),
+    [allTeams, userTeam.tier],
+  );
 
   const availableOpponents = allTeams
     .filter((t) => t.id !== userTeam.id && t.conferenceId !== userTeam.conferenceId)
@@ -156,7 +161,15 @@ export const ScheduleModal: React.FC<Props> = ({
                     </div>
                     <div>
                       <div className="font-bold text-white text-sm flex items-center gap-2">
-                        <span>{g.isHome ? 'vs' : '@'} {opp.name}</span>
+                        <span>
+                        {g.isHome ? 'vs' : '@'}{' '}
+                        {top25Map.has(opp.id) && (
+                          <span className="text-accent-orange font-black mr-1">
+                            #{top25Map.get(opp.id)}
+                          </span>
+                        )}
+                        {opp.name}
+                      </span>
                         <span
                           className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
                             g.isConference

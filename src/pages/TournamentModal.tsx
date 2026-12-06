@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Trophy, Play, FastForward, ArrowRight } from "lucide-react";
 import type { Team } from "../types/team";
 import type { PostseasonBracket, BracketMatchup } from "../types/tournament";
@@ -24,6 +24,9 @@ export const TournamentModal: React.FC<Props> = ({
   onProceedToOffseason,
 }) => {
   const getTeam = (id: string) => allTeams.find((t) => t.id === id);
+  const [regionFilter, setRegionFilter] = useState<
+    "ALL" | "East" | "West" | "South" | "Midwest"
+  >("ALL");
 
   const activeUserMatchup = !bracket.championId
     ? bracket.matchups.find(
@@ -37,10 +40,20 @@ export const TournamentModal: React.FC<Props> = ({
   const champion = bracket.championId ? getTeam(bracket.championId) : null;
 
   const getRoundName = (round: number) => {
-    if (round === bracket.totalRounds) return "Championship";
-    if (round === bracket.totalRounds - 1) return "Semifinals";
-    if (round === bracket.totalRounds - 2) return "Quarterfinals";
-    return "Round of 16";
+    const fromEnd = bracket.totalRounds - round;
+    if (bracket.stage === "CONFERENCE") {
+      if (fromEnd === 0) return "Conference Championship";
+      if (fromEnd === 1) return "Semifinals";
+      if (fromEnd === 2) return "Quarterfinals";
+      return "First Round";
+    }
+    if (fromEnd === 0) return "National Championship";
+    if (fromEnd === 1) return "Final Four";
+    if (fromEnd === 2) return "Elite 8";
+    if (fromEnd === 3) return "Sweet 16";
+    if (fromEnd === 4) return "Round of 32";
+    if (fromEnd === 5) return "Round of 64";
+    return `Round ${round}`;
   };
 
   return (
@@ -111,11 +124,36 @@ export const TournamentModal: React.FC<Props> = ({
           </button>
         )}
 
+        {/* 4-Region Filter (64-Team Brackets) */}
+        {bracket.hasRegions && (
+          <div className="grid grid-cols-5 gap-1 bg-bg-card p-1 rounded-xl border border-zinc-800">
+            {(["ALL", "East", "West", "South", "Midwest"] as const).map((reg) => (
+              <button
+                key={reg}
+                onClick={() => setRegionFilter(reg)}
+                className={`py-1.5 rounded-lg text-[11px] font-bold transition ${
+                  regionFilter === reg
+                    ? "bg-accent-purple text-white"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                {reg === "ALL" ? "All" : reg}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Rounds Display */}
         {Array.from({ length: bracket.currentRound }, (_, i) => i + 1)
           .reverse()
           .map((roundNum) => {
-            const games = bracket.matchups.filter((m) => m.round === roundNum);
+            const games = bracket.matchups.filter(
+              (m) =>
+                m.round === roundNum &&
+                (regionFilter === "ALL" ||
+                  !m.region ||
+                  m.region === regionFilter),
+            );
             return (
               <div key={roundNum} className="space-y-2.5">
                 <div className="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1">
@@ -137,6 +175,11 @@ export const TournamentModal: React.FC<Props> = ({
                           : "border-zinc-800/80"
                       }`}
                     >
+                      {m.region && (
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                          {m.region} Region
+                        </div>
+                      )}
                       {[
                         {
                           team: teamA,

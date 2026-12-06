@@ -1,25 +1,25 @@
 # Campus Dynasty Sim — Cycle 4 Roadmap
 
 ## Phase 13A: Core Bug Fixes & Cleanup
-- [ ] Fix Coach Prestige progression (`offseason.ts`)
-- [ ] Fix Streak tracking for user & AI teams (`App.tsx`, `leagueSim.ts`)
-- [ ] Remove duplicated Standings & Local Paper views (`App.tsx`)
-- [ ] Enforce 200-minute Rotation cap (`RotationManager.tsx`)
-- [ ] Relax hard per-position signing cap in Recruiting
-- [ ] Clean JuCo pack names (`scripts/buildRealWorldPack.mjs`)
-- [ ] Sortable Roster Details table (`Program > Roster Details`)
+- [x ] Fix Coach Prestige progression (`offseason.ts`)
+- [x ] Fix Streak tracking for user & AI teams (`App.tsx`, `leagueSim.ts`)
+- [x ] Remove duplicated Standings & Local Paper views (`App.tsx`)
+- [x ] Enforce 200-minute Rotation cap (`RotationManager.tsx`)
+- [x ] Relax hard per-position signing cap in Recruiting
+- [x ] Clean JuCo pack names (`scripts/buildRealWorldPack.mjs`)
+- [x ] Sortable Roster Details table (`Program > Roster Details`)
 
 ## Phase 13B: Ratings Impact, Walk-Ons & QoL
-- [ ] Wire Coach Ratings (`Off`/`Def`/`Dev`) into `gameSim.ts` & add UI tooltips
-- [ ] Preferred Walk-On (PWO) offers in Recruiting
-- [ ] Custom Team Color picker (persisted in save slot)
-- [ ] Async "Sim Regular Season" & "Sim 5 Games" buttons
+- [x ] Wire Coach Ratings (`Off`/`Def`/`Dev`) into `gameSim.ts` & add UI tooltips
+- [x ] Preferred Walk-On (PWO) offers in Recruiting
+- [x ] Custom Team Color picker (persisted in save slot)
+- [x ] Async "Sim Regular Season" & "Sim 5 Games" buttons
 
 ## Phase 14A: NET/SOS Rankings, 4-Region Brackets & D1 NIT
-- [ ] Upgrade AP/Tournament selection math (SOS, Conf Strength, Prestige, Quads)
-- [ ] Global `#Top 25` rank badges (Header, Schedule, GameModal)
-- [ ] 4-Region 64-team brackets (four #1–#16 seeds) & dynamic round labels
-- [ ] Division 1 NIT postseason bracket
+- [x ] Upgrade AP/Tournament selection math (SOS, Conf Strength, Prestige, Quads)
+- [x ] Global `#Top 25` rank badges (Header, Schedule, GameModal)
+- [x ] 4-Region 64-team brackets (four #1–#16 seeds) & dynamic round labels
+- [x ] Division 1 NIT postseason bracket
 
 ## Phase 14B: Postseason Payoff, Early Draft & Carousel
 - [ ] Fix early NBA draftees leaving rosters before Senior year

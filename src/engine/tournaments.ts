@@ -2,6 +2,7 @@ import type { Team } from "../types/team";
 import type { Player } from "../types/player";
 import type { PostseasonBracket, BracketMatchup } from "../types/tournament";
 import { initGameSession, simToEnd } from "./gameSim";
+import { getRankedTierTeams } from "./rankings";
 
 const TIER_TITLES: Record<string, string> = {
   D1: "Division I National Championship",
@@ -133,14 +134,14 @@ export function createConferenceTournament(
   };
 }
 
+const REGIONS = ["East", "West", "South", "Midwest"] as const;
+
 export function createPostseasonBracket(
   userTeam: Team,
   allTeams: Team[],
   autoBidTeamId?: string | null,
 ): PostseasonBracket {
-  const tierTeams = allTeams
-    .filter((t) => t.tier === userTeam.tier)
-    .sort((a, b) => b.wins - a.wins || b.power - a.power);
+  const tierTeams = getRankedTierTeams(allTeams, userTeam.tier);
 
   const targetSize = userTeam.tier === "JUCO" ? 32 : 64;
   const bracketSize =
@@ -180,20 +181,67 @@ export function createPostseasonBracket(
     if (!selectedMap.has(leader.id)) selectedMap.set(leader.id, leader);
   }
 
-  // 3. Fill all remaining spots with the highest-ranked At-Large teams
+  // 3. Fill all remaining spots with the highest-ranked At-Large teams (by NET/Resume)
   for (const t of tierTeams) {
     if (selectedMap.size >= bracketSize) break;
     if (!selectedMap.has(t.id)) selectedMap.set(t.id, t);
   }
 
-  // Seed the full field 1 through bracketSize
-  const qualified = Array.from(selectedMap.values()).sort(
-    (a, b) => b.wins - a.wins || b.power - a.power,
-  );
-
+  // Order qualified teams by their NET/Resume rank
+  const qualified = tierTeams.filter((t) => selectedMap.has(t.id));
   const userQualified = qualified.some((t) => t.id === userTeam.id);
-  const pairs = buildStandardPairs(bracketSize);
 
+  // 4-Region NCAA-style seeding (four #1-#16 seeds) for 64-team brackets
+  if (bracketSize === 64) {
+    const regionBuckets: Record<(typeof REGIONS)[number], Team[]> = {
+      East: [],
+      West: [],
+      South: [],
+      Midwest: [],
+    };
+
+    // S-Curve distribution across the 4 regions
+    qualified.forEach((team, idx) => {
+      const seedLine = Math.floor(idx / 4);
+      const offset = idx % 4;
+      const regionIdx = seedLine % 2 === 0 ? offset : 3 - offset;
+      regionBuckets[REGIONS[regionIdx]].push(team);
+    });
+
+    const regionPairs = buildStandardPairs(16);
+    const matchups: BracketMatchup[] = [];
+    let matchCounter = 1;
+
+    for (const region of REGIONS) {
+      const regionTeams = regionBuckets[region];
+      for (const [a, b] of regionPairs) {
+        matchups.push({
+          id: `r1-m${matchCounter++}`,
+          round: 1,
+          region,
+          seedA: a + 1,
+          seedB: b + 1,
+          teamAId: regionTeams[a].id,
+          teamBId: regionTeams[b].id,
+        });
+      }
+    }
+
+    return {
+      tier: userTeam.tier,
+      stage: "NATIONAL",
+      hasRegions: true,
+      title: `${TIER_TITLES[userTeam.tier] || "Championship Tournament"} (64-Team)`,
+      totalRounds: 6,
+      currentRound: 1,
+      userQualified,
+      userEliminated: !userQualified,
+      championId: null,
+      matchups,
+    };
+  }
+
+  const pairs = buildStandardPairs(bracketSize);
   const matchups: BracketMatchup[] = pairs.map(([a, b], idx) => ({
     id: `r1-m${idx + 1}`,
     round: 1,
@@ -207,6 +255,54 @@ export function createPostseasonBracket(
     tier: userTeam.tier,
     stage: "NATIONAL",
     title: `${TIER_TITLES[userTeam.tier] || "Championship Tournament"} (${bracketSize}-Team)`,
+    totalRounds: Math.log2(bracketSize),
+    currentRound: 1,
+    userQualified,
+    userEliminated: !userQualified,
+    championId: null,
+    matchups,
+  };
+}
+
+export function createNitBracket(
+  userTeam: Team,
+  allTeams: Team[],
+  ncaaBracket: PostseasonBracket,
+): PostseasonBracket {
+  const ncaaTeamIds = new Set<string>();
+  ncaaBracket.matchups.forEach((m) => {
+    ncaaTeamIds.add(m.teamAId);
+    ncaaTeamIds.add(m.teamBId);
+  });
+
+  const remainingD1 = getRankedTierTeams(allTeams, "D1").filter(
+    (t) => !ncaaTeamIds.has(t.id),
+  );
+  const bracketSize =
+    remainingD1.length >= 32
+      ? 32
+      : remainingD1.length >= 16
+        ? 16
+        : remainingD1.length >= 8
+          ? 8
+          : 4;
+  const qualified = remainingD1.slice(0, bracketSize);
+  const userQualified = qualified.some((t) => t.id === userTeam.id);
+  const pairs = buildStandardPairs(bracketSize);
+
+  const matchups: BracketMatchup[] = pairs.map(([a, b], idx) => ({
+    id: `r1-m${idx + 1}`,
+    round: 1,
+    seedA: a + 1,
+    seedB: b + 1,
+    teamAId: qualified[a].id,
+    teamBId: qualified[b].id,
+  }));
+
+  return {
+    tier: "D1",
+    stage: "NIT",
+    title: `National Invitation Tournament — NIT (${bracketSize}-Team)`,
     totalRounds: Math.log2(bracketSize),
     currentRound: 1,
     userQualified,
@@ -293,6 +389,7 @@ export function advanceBracketRound(
     nextMatchups.push({
       id: `r${nextRound}-m${i / 2 + 1}`,
       round: nextRound,
+      region: g1.region && g1.region === g2.region ? g1.region : undefined,
       seedA,
       seedB,
       teamAId: g1.winnerId,

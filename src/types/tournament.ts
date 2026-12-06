@@ -3,6 +3,7 @@ import type { LeagueTier } from "./team";
 export interface BracketMatchup {
   id: string;
   round: number; // 1 = QF (or SF in 4-team), 2 = SF, 3 = Final
+  region?: "East" | "West" | "South" | "Midwest";
   seedA: number;
   seedB: number;
   teamAId: string;
@@ -20,7 +21,8 @@ export interface PostseasonBracket {
   userQualified: boolean;
   userEliminated: boolean;
   championId: string | null;
-  stage?: "CONFERENCE" | "NATIONAL";
+  stage?: "CONFERENCE" | "NATIONAL" | "NIT";
+  hasRegions?: boolean;
   divisionNote?: string;
   matchups: BracketMatchup[];
 }

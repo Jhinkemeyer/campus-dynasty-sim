@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { Trophy } from "lucide-react";
 import type { Team, LeagueTier } from "../../types/team";
+import { getResumeScore, getRankedTierTeams } from "../../engine/rankings";
 
 interface Props {
   teams: Team[];
@@ -10,29 +11,14 @@ interface Props {
 const TIERS: LeagueTier[] = ["D1", "D2", "D3", "JUCO"];
 
 export function getPollScore(t: Team): number {
-  const gp = t.wins + t.losses;
-  const winPct = gp > 0 ? t.wins / gp : 0.5;
-  // Blend preseason prestige/power with actual season results
-  const recordWeight = Math.min(1, gp / 10);
-  const preseasonScore = t.power * 0.65 + t.prestige * 0.35;
-  const seasonScore =
-    winPct * 100 + t.wins * 1.4 - t.losses * 2.2 + t.power * 0.45;
-  const streakBonus =
-    t.streak > 0 ? Math.min(4, t.streak * 0.5) : Math.max(-4, t.streak * 0.5);
-  return (
-    preseasonScore * (1 - recordWeight * 0.65) +
-    seasonScore * (recordWeight * 0.65) +
-    streakBonus
-  );
+  return getResumeScore(t);
 }
 
 export const Top25Polls: React.FC<Props> = ({ teams, userTeam }) => {
   const [selectedTier, setSelectedTier] = useState<LeagueTier>(userTeam.tier);
 
   const rankedTeams = useMemo(() => {
-    return teams
-      .filter((t) => t.tier === selectedTier)
-      .sort((a, b) => getPollScore(b) - getPollScore(a));
+    return getRankedTierTeams(teams, selectedTier);
   }, [teams, selectedTier]);
 
   const top25 = rankedTeams.slice(0, 25);
