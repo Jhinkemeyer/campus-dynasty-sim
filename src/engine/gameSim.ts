@@ -11,6 +11,7 @@ import {
   calculateEffectiveRating,
   getPositionalModifiers,
 } from "./positionalFluidity";
+import { getTeamFacilities } from "./campusBuilder";
 
 export function formatClock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
@@ -36,6 +37,32 @@ function createEmptyTeamStats(): TeamBoxStats {
     tov: 0,
     pf: 0,
     possessions: 0,
+  };
+}
+
+export function getAiCoachRatings(team: Team): {
+  offense: number;
+  defense: number;
+} {
+  const tierBase =
+    team.tier === "D1"
+      ? 60
+      : team.tier === "D2"
+        ? 53
+        : team.tier === "D3"
+          ? 48
+          : 46;
+  const presWeight = team.tier === "D1" ? 0.58 : 0.45;
+  const base =
+    tierBase + (team.prestige - 50) * presWeight + (team.power - 65) * 0.12;
+  const tilt = Math.max(
+    -6,
+    Math.min(6, (team.offRating - team.defRating) * 0.2),
+  );
+  const clamp = (n: number) => Math.max(40, Math.min(94, Math.round(n)));
+  return {
+    offense: clamp(base + tilt),
+    defense: clamp(base - tilt),
   };
 }
 
@@ -128,6 +155,12 @@ export function initGameSession(
     playByPlay: [],
     userCoachOffense: coach?.offense ?? 60,
     userCoachDefense: coach?.defense ?? 60,
+    oppCoachOffense: getAiCoachRatings(userIsHome ? awayTeam : homeTeam)
+      .offense,
+    oppCoachDefense: getAiCoachRatings(userIsHome ? awayTeam : homeTeam)
+      .defense,
+    homeShootJitter: (Math.random() + Math.random() - 1) * 0.05,
+    awayShootJitter: (Math.random() + Math.random() - 1) * 0.05,
   };
 }
 
@@ -264,10 +297,28 @@ export function simulatePossession(
   let tovChance =
     0.14 - (effHdl - 60) * 0.0015 + (defender.ratings.stl - 60) * 0.0015;
   if (pressActive) tovChance += 0.05;
-  if (isUserOff) {
-    tovChance -= ((next.userCoachOffense ?? 60) - 60) * 0.0008;
-  } else {
-    tovChance += ((next.userCoachDefense ?? 60) - 60) * 0.0008;
+  const aiOffCoach = getAiCoachRatings(offTeam).offense;
+  const aiDefCoach = getAiCoachRatings(defTeam).defense;
+  const offCoachRating = isUserOff
+    ? (next.userCoachOffense ?? 60)
+    : (next.oppCoachOffense ?? aiOffCoach);
+  const defCoachRating = !isUserOff
+    ? (next.userCoachDefense ?? 60)
+    : (next.oppCoachDefense ?? aiDefCoach);
+  const coachEdge = Math.tanh((offCoachRating - defCoachRating) / 35);
+
+  const offArena = getTeamFacilities(offTeam).arena;
+  const defArena = getTeamFacilities(defTeam).arena;
+  const homeCourtBonus = isHomeOff
+    ? 0.008 + offArena * 0.0022
+    : -(0.006 + defArena * 0.0018);
+  const shootJitter = isHomeOff
+    ? (next.homeShootJitter ?? 0)
+    : (next.awayShootJitter ?? 0);
+
+  tovChance -= coachEdge * 0.012;
+  if (!isHomeOff) {
+    tovChance += 0.004 + defArena * 0.0015;
   }
   if (activeOffScheme === "Slow Motion / Princeton")
     tovChance -= (shooter.ratings.iq - 60) * 0.001;
@@ -357,11 +408,7 @@ export function simulatePossession(
         schemeBonus -= 0.06;
       if (activeDefScheme === "Box-and-One" && shooter.usageWeight >= 4)
         schemeBonus -= 0.09;
-      if (isUserOff) {
-        schemeBonus += ((next.userCoachOffense ?? 60) - 60) * 0.0018;
-      } else {
-        schemeBonus -= ((next.userCoachDefense ?? 60) - 60) * 0.0018;
-      }
+      schemeBonus += coachEdge * 0.022;
 
       const makePct = Math.max(
         0.14,
@@ -371,6 +418,8 @@ export function simulatePossession(
             (offSkill - defSkill) * 0.0045 +
             shooterFluid.delta * 0.004 +
             schemeBonus +
+            homeCourtBonus +
+            shootJitter +
             fatiguePenalty,
         ),
       );

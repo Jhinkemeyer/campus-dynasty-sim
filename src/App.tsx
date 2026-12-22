@@ -225,8 +225,7 @@ export function App() {
     nextCoach: Coach,
     startingTeamId: string,
   ) => {
-    const nextTeam =
-      teams.find((t) => t.id === startingTeamId) || teams[0];
+    const nextTeam = teams.find((t) => t.id === startingTeamId) || teams[0];
     const nextRoster = players.filter((p) => p.teamId === startingTeamId);
 
     setCoach(nextCoach);
@@ -307,7 +306,7 @@ export function App() {
   const teamRoster = players
     .filter((p) => p.teamId === userTeam.id)
     .sort((a, b) => b.ratings.ovr - a.ratings.ovr);
-    const handleRosterSort = (key: typeof rosterSortKey) => {
+  const handleRosterSort = (key: typeof rosterSortKey) => {
     if (rosterSortKey === key) {
       setRosterSortDir((d) => (d === "desc" ? "asc" : "desc"));
     } else {
@@ -354,9 +353,7 @@ export function App() {
     );
   };
 
-  const handleUpgradeFacility = (
-    key: "arena" | "practice" | "campusNil",
-  ) => {
+  const handleUpgradeFacility = (key: "arena" | "practice" | "campusNil") => {
     const currentFac = getTeamFacilities(userTeam);
     const currentStars = currentFac[key];
     if (currentStars >= 5) return;
@@ -376,10 +373,7 @@ export function App() {
         ...prev,
         programFunds: (prev.programFunds || 0) - cost,
       };
-      nextCoach.secretAwards = evaluateSecretAwards(
-        nextCoach,
-        updatedUserTeam,
-      );
+      nextCoach.secretAwards = evaluateSecretAwards(nextCoach, updatedUserTeam);
       return nextCoach;
     });
   };
@@ -437,8 +431,22 @@ export function App() {
     if (!nextScheduledGame || !nextOpponent) return;
     const oppRoster = players.filter((p) => p.teamId === nextOpponent.id);
     const session = nextScheduledGame.isHome
-      ? initGameSession(userTeam, nextOpponent, teamRoster, oppRoster, true, coach)
-      : initGameSession(nextOpponent, userTeam, oppRoster, teamRoster, false, coach);
+      ? initGameSession(
+          userTeam,
+          nextOpponent,
+          teamRoster,
+          oppRoster,
+          true,
+          coach,
+        )
+      : initGameSession(
+          nextOpponent,
+          userTeam,
+          oppRoster,
+          teamRoster,
+          false,
+          coach,
+        );
     setActiveGame({ session, mode });
   };
 
@@ -468,14 +476,62 @@ export function App() {
       );
       setTournament(updatedBracket);
 
+      setTeams((prev) =>
+        prev.map((t) => {
+          if (t.id === userTeam.id) {
+            return {
+              ...t,
+              wins: t.wins + (userWon ? 1 : 0),
+              losses: t.losses + (userWon ? 0 : 1),
+              streak: userWon
+                ? t.streak > 0
+                  ? t.streak + 1
+                  : 1
+                : t.streak < 0
+                  ? t.streak - 1
+                  : -1,
+            };
+          }
+          if (t.id === oppTeam.id) {
+            return {
+              ...t,
+              wins: t.wins + (userWon ? 0 : 1),
+              losses: t.losses + (userWon ? 1 : 0),
+              streak: !userWon
+                ? t.streak > 0
+                  ? t.streak + 1
+                  : 1
+                : t.streak < 0
+                  ? t.streak - 1
+                  : -1,
+            };
+          }
+          return t;
+        }),
+      );
+
       const userWonTitle = updatedBracket.championId === userTeam.id;
+      const isConfTourney = tournament.stage === "CONFERENCE";
+      const isNit = tournament.stage === "NIT";
       setCoach((prev) =>
         prev
           ? {
               ...prev,
-              ncaaTourneyWins: prev.ncaaTourneyWins + (userWon ? 1 : 0),
-              ncaaTourneyLosses: prev.ncaaTourneyLosses + (userWon ? 0 : 1),
-              championships: prev.championships + (userWonTitle ? 1 : 0),
+              careerWins: prev.careerWins + (userWon ? 1 : 0),
+              careerLosses: prev.careerLosses + (userWon ? 0 : 1),
+              confTourneyWins:
+                (prev.confTourneyWins || 0) +
+                (isConfTourney && userWon ? 1 : 0),
+              confTourneyLosses:
+                (prev.confTourneyLosses || 0) +
+                (isConfTourney && !userWon ? 1 : 0),
+              ncaaTourneyWins:
+                prev.ncaaTourneyWins + (!isConfTourney && userWon ? 1 : 0),
+              ncaaTourneyLosses:
+                prev.ncaaTourneyLosses + (!isConfTourney && !userWon ? 1 : 0),
+              championships:
+                prev.championships +
+                (!isConfTourney && !isNit && userWonTitle ? 1 : 0),
               xpPoints:
                 prev.xpPoints + (userWonTitle ? 300 : userWon ? 60 : 15),
             }
@@ -656,8 +712,22 @@ export function App() {
       const oppRoster = curPlayers.filter((p) => p.teamId === oppTeam.id);
 
       const session = game.isHome
-        ? initGameSession(curUserTeam, oppTeam, userRoster, oppRoster, true, curCoach)
-        : initGameSession(oppTeam, curUserTeam, oppRoster, userRoster, false, curCoach);
+        ? initGameSession(
+            curUserTeam,
+            oppTeam,
+            userRoster,
+            oppRoster,
+            true,
+            curCoach,
+          )
+        : initGameSession(
+            oppTeam,
+            curUserTeam,
+            oppRoster,
+            userRoster,
+            false,
+            curCoach,
+          );
 
       const finalSession = simToEnd(session, {
         pace: "Normal",
@@ -748,8 +818,7 @@ export function App() {
       curPlayers = simmedDay.players;
 
       const prestigeGap = oppTeam.prestige - curUserTeam.prestige;
-      const isBuyGame =
-        prestigeGap >= 15 || oppTeam.tier !== curUserTeam.tier;
+      const isBuyGame = prestigeGap >= 15 || oppTeam.tier !== curUserTeam.tier;
       const margin = Math.abs(userScore - oppScore);
       const diffXpMult =
         rules.difficulty === "Casual"
@@ -773,7 +842,8 @@ export function App() {
         ...curCoach,
         careerWins: curCoach.careerWins + (userWon ? 1 : 0),
         careerLosses: curCoach.careerLosses + (userWon ? 0 : 1),
-        xpPoints: curCoach.xpPoints + Math.max(5, Math.round(earnedXp * diffXpMult)),
+        xpPoints:
+          curCoach.xpPoints + Math.max(5, Math.round(earnedXp * diffXpMult)),
       };
 
       const recap = generateGameRecapArticle({
@@ -816,7 +886,14 @@ export function App() {
     const rosterB = players.filter((p) => p.teamId === teamB.id);
     const userIsHome = teamA.id === userTeam.id;
 
-    const session = initGameSession(teamA, teamB, rosterA, rosterB, userIsHome, coach);
+    const session = initGameSession(
+      teamA,
+      teamB,
+      rosterA,
+      rosterB,
+      userIsHome,
+      coach,
+    );
     setActiveGame({ session, mode, tournamentMatchupId: matchup.id });
   };
 
@@ -932,15 +1009,15 @@ export function App() {
           </div>
           <div>
             <div className="font-bold text-lg text-white leading-tight flex items-center gap-1.5">
-          {userRank && (
-            <span className="text-xs font-black px-1.5 py-0.5 rounded bg-accent-orange/20 text-accent-orange">
-              #{userRank}
-            </span>
-          )}
-          <span>
-            {userTeam.name} ({userTeam.abbreviation})
-          </span>
-        </div>
+              {userRank && (
+                <span className="text-xs font-black px-1.5 py-0.5 rounded bg-accent-orange/20 text-accent-orange">
+                  #{userRank}
+                </span>
+              )}
+              <span>
+                {userTeam.name} ({userTeam.abbreviation})
+              </span>
+            </div>
             <div className="text-xs text-zinc-400">
               {userTeam.mascot} · {userTeam.tier} ·{" "}
               {userTeam.culture.replace("_", " ")}
@@ -978,11 +1055,11 @@ export function App() {
           </div>
           <div className="font-bold text-sm">
             {nextScheduledGame && nextOpponent
-            ? `${nextScheduledGame.isHome ? "vs" : "@"} ${
-                userTierTop25.has(nextOpponent.id)
-                  ? `#${userTierTop25.get(nextOpponent.id)} `
-                  : ""
-              }${nextOpponent.abbreviation}`
+              ? `${nextScheduledGame.isHome ? "vs" : "@"} ${
+                  userTierTop25.has(nextOpponent.id)
+                    ? `#${userTierTop25.get(nextOpponent.id)} `
+                    : ""
+                }${nextOpponent.abbreviation}`
               : "SEASON DONE"}
           </div>
         </div>
@@ -991,69 +1068,68 @@ export function App() {
       {/* TAB 1: HOME OVERVIEW */}
       {activeTab === "Home" && (
         <div className="p-4 space-y-5">
-
           {/* Age-75 Retirement Milestone Prompt */}
-       {coach.age >= 75 && (
-         <div className="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-           <div className="text-xs">
-             <div className="font-black text-amber-300">
-               Age {coach.age} Legacy Milestone
-             </div>
-             <div className="text-zinc-300">
-               Ready to enter the Hall of Fame &amp; pass the torch to Gen{" "}
-               {(coach.generation || 1) + 1}?
-             </div>
-           </div>
-           <button
-             onClick={() => setShowRetirement(true)}
-             className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs shrink-0 transition"
-           >
-             Retire
-           </button>
-         </div>
-       )}
+          {coach.age >= 75 && (
+            <div className="bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div className="text-xs">
+                <div className="font-black text-amber-300">
+                  Age {coach.age} Legacy Milestone
+                </div>
+                <div className="text-zinc-300">
+                  Ready to enter the Hall of Fame &amp; pass the torch to Gen{" "}
+                  {(coach.generation || 1) + 1}?
+                </div>
+              </div>
+              <button
+                onClick={() => setShowRetirement(true)}
+                className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xs shrink-0 transition"
+              >
+                Retire
+              </button>
+            </div>
+          )}
 
           {/* Play Next Game or Advance to Offseason */}
           {nextScheduledGame ? (
-         <div className="space-y-2">
-           <div className="grid grid-cols-2 gap-3">
-             <button
-               disabled={Boolean(simProgress)}
-               onClick={() => startNextGame("coach")}
-               className="py-3.5 px-4 rounded-2xl bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-40 text-white font-bold text-sm shadow-lg shadow-accent-purple/25 transition"
-             >
-               Coach Game (Critical Moments)
-             </button>
-             <button
-               disabled={Boolean(simProgress)}
-               onClick={() => startNextGame("instant")}
-               className="py-3.5 px-4 rounded-2xl bg-bg-card border border-zinc-700 hover:bg-zinc-800 disabled:opacity-40 text-white font-bold text-sm transition"
-             >
-               Instant Sim
-             </button>
-           </div>
-           <div className="grid grid-cols-2 gap-2">
-             <button
-               disabled={Boolean(simProgress)}
-               onClick={() => handleSimMultipleGames(5)}
-               className="py-2 px-3 rounded-xl bg-bg-card border border-zinc-800 hover:border-accent-purple/50 disabled:opacity-40 text-zinc-300 font-bold text-xs transition"
-             >
-               {simProgress
-                 ? `Simming ${simProgress.current}/${simProgress.total}...`
-                 : "Sim 5 Games"}
-             </button>
-             <button
-               disabled={Boolean(simProgress)}
-               onClick={() => handleSimMultipleGames(schedule.length)}
-               className="py-2 px-3 rounded-xl bg-bg-card border border-zinc-800 hover:border-accent-purple/50 disabled:opacity-40 text-zinc-300 font-bold text-xs transition"
-             >
-               {simProgress
-                 ? `Simming ${simProgress.current}/${simProgress.total}...`
-                 : "Sim Regular Season"}
-             </button>
-           </div>
-         </div>
-       ) : (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  disabled={Boolean(simProgress)}
+                  onClick={() => startNextGame("coach")}
+                  className="py-3.5 px-4 rounded-2xl bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-40 text-white font-bold text-sm shadow-lg shadow-accent-purple/25 transition"
+                >
+                  Coach Game (Critical Moments)
+                </button>
+                <button
+                  disabled={Boolean(simProgress)}
+                  onClick={() => startNextGame("instant")}
+                  className="py-3.5 px-4 rounded-2xl bg-bg-card border border-zinc-700 hover:bg-zinc-800 disabled:opacity-40 text-white font-bold text-sm transition"
+                >
+                  Instant Sim
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  disabled={Boolean(simProgress)}
+                  onClick={() => handleSimMultipleGames(5)}
+                  className="py-2 px-3 rounded-xl bg-bg-card border border-zinc-800 hover:border-accent-purple/50 disabled:opacity-40 text-zinc-300 font-bold text-xs transition"
+                >
+                  {simProgress
+                    ? `Simming ${simProgress.current}/${simProgress.total}...`
+                    : "Sim 5 Games"}
+                </button>
+                <button
+                  disabled={Boolean(simProgress)}
+                  onClick={() => handleSimMultipleGames(schedule.length)}
+                  className="py-2 px-3 rounded-xl bg-bg-card border border-zinc-800 hover:border-accent-purple/50 disabled:opacity-40 text-zinc-300 font-bold text-xs transition"
+                >
+                  {simProgress
+                    ? `Simming ${simProgress.current}/${simProgress.total}...`
+                    : "Sim Regular Season"}
+                </button>
+              </div>
+            </div>
+          ) : (
             <button
               onClick={handleEnterPostseason}
               className="w-full py-4 px-4 rounded-2xl bg-accent-green hover:bg-green-400 text-zinc-950 font-black text-sm shadow-lg transition"
@@ -1288,56 +1364,56 @@ export function App() {
           </div>
 
           {/* Custom Team Color Picker */}
-       <div className="bg-bg-card border border-zinc-800/80 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-         <div className="text-xs font-bold text-zinc-300">
-           Team Primary Color
-         </div>
-         <div className="flex items-center gap-1.5">
-           {[
-             "#b91c1c",
-             "#1d4ed8",
-             "#047857",
-             "#6d28d9",
-             "#c2410c",
-             "#a16207",
-             "#0f766e",
-             "#18181b",
-           ].map((hex) => (
-             <button
-               key={hex}
-               type="button"
-               onClick={() =>
-                 setTeams((prev) =>
-                   prev.map((t) =>
-                     t.id === userTeam.id ? { ...t, primaryColor: hex } : t,
-                   ),
-                 )
-               }
-               className={`w-5 h-5 rounded-full border-2 transition ${
-                 userTeam.primaryColor.toLowerCase() === hex
-                   ? "border-white scale-110"
-                   : "border-zinc-700"
-               }`}
-               style={{ backgroundColor: hex }}
-               title={`Set color ${hex}`}
-             />
-           ))}
-           <input
-             type="color"
-             value={userTeam.primaryColor}
-             onChange={(e) => {
-               const hex = e.target.value;
-               setTeams((prev) =>
-                 prev.map((t) =>
-                   t.id === userTeam.id ? { ...t, primaryColor: hex } : t,
-                 ),
-               );
-             }}
-             className="w-6 h-6 rounded cursor-pointer bg-transparent border-0"
-             title="Pick custom color"
-           />
-         </div>
-       </div>
+          <div className="bg-bg-card border border-zinc-800/80 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+            <div className="text-xs font-bold text-zinc-300">
+              Team Primary Color
+            </div>
+            <div className="flex items-center gap-1.5">
+              {[
+                "#b91c1c",
+                "#1d4ed8",
+                "#047857",
+                "#6d28d9",
+                "#c2410c",
+                "#a16207",
+                "#0f766e",
+                "#18181b",
+              ].map((hex) => (
+                <button
+                  key={hex}
+                  type="button"
+                  onClick={() =>
+                    setTeams((prev) =>
+                      prev.map((t) =>
+                        t.id === userTeam.id ? { ...t, primaryColor: hex } : t,
+                      ),
+                    )
+                  }
+                  className={`w-5 h-5 rounded-full border-2 transition ${
+                    userTeam.primaryColor.toLowerCase() === hex
+                      ? "border-white scale-110"
+                      : "border-zinc-700"
+                  }`}
+                  style={{ backgroundColor: hex }}
+                  title={`Set color ${hex}`}
+                />
+              ))}
+              <input
+                type="color"
+                value={userTeam.primaryColor}
+                onChange={(e) => {
+                  const hex = e.target.value;
+                  setTeams((prev) =>
+                    prev.map((t) =>
+                      t.id === userTeam.id ? { ...t, primaryColor: hex } : t,
+                    ),
+                  );
+                }}
+                className="w-6 h-6 rounded cursor-pointer bg-transparent border-0"
+                title="Pick custom color"
+              />
+            </div>
+          </div>
 
           {rosterSubTab === "Campus" ? (
             (() => {
@@ -1518,7 +1594,11 @@ export function App() {
                           }`}
                         >
                           {label}
-                          {active ? (rosterSortDir === "desc" ? " ↓" : " ↑") : ""}
+                          {active
+                            ? rosterSortDir === "desc"
+                              ? " ↓"
+                              : " ↑"
+                            : ""}
                         </th>
                       );
                     })}
@@ -1719,176 +1799,176 @@ export function App() {
           </div>
 
           {/* Coach Rating Live Effects */}
-       <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-3.5 space-y-1.5 text-[11px] text-zinc-400">
-         <div className="text-xs font-bold text-white mb-1">
-           Active Coaching Bonuses
-         </div>
-         <div className="flex justify-between">
-           <span>Offense ({coach.offense})</span>
-           <span className="text-zinc-200 font-semibold">
-             {((coach.offense - 60) * 0.18) >= 0 ? "+" : ""}
-             {((coach.offense - 60) * 0.18).toFixed(1)}% Team FG% &amp; ball security
-           </span>
-         </div>
-         <div className="flex justify-between">
-           <span>Defense ({coach.defense})</span>
-           <span className="text-zinc-200 font-semibold">
-             {((coach.defense - 60) * 0.18) >= 0 ? "-" : "+"}
-             {Math.abs((coach.defense - 60) * 0.18).toFixed(1)}% Opp FG% &amp; forced TOs
-           </span>
-         </div>
-         <div className="flex justify-between">
-           <span>Recruiting ({coach.recruit})</span>
-           <span className="text-zinc-200 font-semibold">
-             Boosts offseason Recruiting Points &amp; pitch pull
-           </span>
-         </div>
-         <div className="flex justify-between">
-           <span>Development ({coach.develop})</span>
-           <span className="text-zinc-200 font-semibold">
-             {Math.round((coach.develop / 100) * 45)}% offseason potential growth rate
-           </span>
-         </div>
-       </div>
+          <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-3.5 space-y-1.5 text-[11px] text-zinc-400">
+            <div className="text-xs font-bold text-white mb-1">
+              Active Coaching Bonuses
+            </div>
+            <div className="flex justify-between">
+              <span>Offense ({coach.offense})</span>
+              <span className="text-zinc-200 font-semibold">
+                Up to ±2.2% FG% edge vs. opposing coach
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>Defense ({coach.defense})</span>
+              <span className="text-zinc-200 font-semibold">
+                Up to ±2.2% Opp FG% &amp; ±1.2% TOV edge
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>Recruiting ({coach.recruit})</span>
+              <span className="text-zinc-200 font-semibold">
+                Boosts offseason Recruiting Points &amp; pitch pull
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>Development ({coach.develop})</span>
+              <span className="text-zinc-200 font-semibold">
+                {Math.round((coach.develop / 100) * 45)}% offseason potential
+                growth rate
+              </span>
+            </div>
+          </div>
 
-       {/* Secret Awards & Career Milestones */}
-       <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 space-y-2.5">
-         <div className="flex items-center justify-between">
-           <div className="text-xs font-bold text-white uppercase tracking-wider">
-             Secret Awards &amp; Milestones
-           </div>
-           <span className="text-[11px] font-bold text-accent-purpleLight">
-             {(coach.secretAwards || []).length} / {SECRET_AWARDS.length}{" "}
-             Unlocked
-           </span>
-         </div>
-         {(coach.secretAwards || []).length === 0 ? (
-           <div className="text-xs text-zinc-500">
-             Hidden career milestones unlock automatically as you climb tiers,
-             send players pro, or build a 5★ campus.
-           </div>
-         ) : (
-           <div className="space-y-1.5">
-             {SECRET_AWARDS.filter((a) =>
-               (coach.secretAwards || []).includes(a.id),
-             ).map((award) => (
-               <div
-                 key={award.id}
-                 className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30"
-               >
-                 <div className="text-xs font-bold text-amber-300">
-                   ★ {award.title}
-                 </div>
-                 <div className="text-[11px] text-zinc-300">
-                   {award.description}
-                 </div>
-               </div>
-             ))}
-           </div>
-         )}
-       </div>
+          {/* Secret Awards & Career Milestones */}
+          <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-bold text-white uppercase tracking-wider">
+                Secret Awards &amp; Milestones
+              </div>
+              <span className="text-[11px] font-bold text-accent-purpleLight">
+                {(coach.secretAwards || []).length} / {SECRET_AWARDS.length}{" "}
+                Unlocked
+              </span>
+            </div>
+            {(coach.secretAwards || []).length === 0 ? (
+              <div className="text-xs text-zinc-500">
+                Hidden career milestones unlock automatically as you climb
+                tiers, send players pro, or build a 5★ campus.
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                {SECRET_AWARDS.filter((a) =>
+                  (coach.secretAwards || []).includes(a.id),
+                ).map((award) => (
+                  <div
+                    key={award.id}
+                    className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30"
+                  >
+                    <div className="text-xs font-bold text-amber-300">
+                      ★ {award.title}
+                    </div>
+                    <div className="text-[11px] text-zinc-300">
+                      {award.description}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
-       {/* Advanced Career Stats & Hall of Fame Index */}
-       {(() => {
-         const hof = calculateHofIndex(coach);
-         const totalG = coach.careerWins + coach.careerLosses;
-         const winPct =
-           totalG > 0
-             ? ((coach.careerWins / totalG) * 100).toFixed(1)
-             : "0.0";
-         return (
-           <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 space-y-3">
-             <div className="flex items-center justify-between">
-               <div>
-                 <div className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                   Hall of Fame Index
-                 </div>
-                 <div className="text-sm font-black text-white">
-                   {hof.tier} · {hof.score} / 65 pts
-                 </div>
-               </div>
-               <span
-                 className={`text-[10px] font-black px-2.5 py-1 rounded-lg ${
-                   hof.inducted
-                     ? "bg-amber-400 text-zinc-950"
-                     : "bg-zinc-800 text-zinc-300"
-                 }`}
-               >
-                 {hof.inducted ? "HOF LOCK" : "BUILDING CASE"}
-               </span>
-             </div>
+          {/* Advanced Career Stats & Hall of Fame Index */}
+          {(() => {
+            const hof = calculateHofIndex(coach);
+            const totalG = coach.careerWins + coach.careerLosses;
+            const winPct =
+              totalG > 0
+                ? ((coach.careerWins / totalG) * 100).toFixed(1)
+                : "0.0";
+            return (
+              <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                      Hall of Fame Index
+                    </div>
+                    <div className="text-sm font-black text-white">
+                      {hof.tier} · {hof.score} / 65 pts
+                    </div>
+                  </div>
+                  <span
+                    className={`text-[10px] font-black px-2.5 py-1 rounded-lg ${
+                      hof.inducted
+                        ? "bg-amber-400 text-zinc-950"
+                        : "bg-zinc-800 text-zinc-300"
+                    }`}
+                  >
+                    {hof.inducted ? "HOF LOCK" : "BUILDING CASE"}
+                  </span>
+                </div>
 
-             {coach.lineageNote && (
-               <div className="text-[11px] text-accent-purpleLight font-semibold">
-                 {coach.lineageNote}
-               </div>
-             )}
+                {coach.lineageNote && (
+                  <div className="text-[11px] text-accent-purpleLight font-semibold">
+                    {coach.lineageNote}
+                  </div>
+                )}
 
-             <div className="grid grid-cols-4 gap-2 text-center bg-zinc-900/80 rounded-xl p-2.5 text-xs">
-               <div>
-                 <div className="text-[10px] text-zinc-500">RECORD</div>
-                 <div className="font-bold text-white">
-                   {coach.careerWins}-{coach.careerLosses}
-                 </div>
-               </div>
-               <div>
-                 <div className="text-[10px] text-zinc-500">WIN %</div>
-                 <div className="font-bold text-white">{winPct}%</div>
-               </div>
-               <div>
-                 <div className="text-[10px] text-zinc-500">TITLES</div>
-                 <div className="font-bold text-amber-400">
-                   {coach.championships || 0}
-                 </div>
-               </div>
-               <div>
-                 <div className="text-[10px] text-zinc-500">PRO ALUMNI</div>
-                 <div className="font-bold text-accent-green">
-                   {(coach.playersDrafted || 0) + (coach.proAlumni || 0)}
-                 </div>
-               </div>
-             </div>
+                <div className="grid grid-cols-4 gap-2 text-center bg-zinc-900/80 rounded-xl p-2.5 text-xs">
+                  <div>
+                    <div className="text-[10px] text-zinc-500">RECORD</div>
+                    <div className="font-bold text-white">
+                      {coach.careerWins}-{coach.careerLosses}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-zinc-500">WIN %</div>
+                    <div className="font-bold text-white">{winPct}%</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-zinc-500">TITLES</div>
+                    <div className="font-bold text-amber-400">
+                      {coach.championships || 0}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-zinc-500">PRO ALUMNI</div>
+                    <div className="font-bold text-accent-green">
+                      {(coach.playersDrafted || 0) + (coach.proAlumni || 0)}
+                    </div>
+                  </div>
+                </div>
 
-             {coach.retiredLegends && coach.retiredLegends.length > 0 && (
-               <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
-                 <div className="text-[10px] font-bold uppercase text-zinc-400">
-                   Dynasty Lineage &amp; Hall of Fame Wall
-                 </div>
-                 {coach.retiredLegends.map((leg) => (
-                   <div
-                     key={leg.id}
-                     className="flex items-center justify-between text-xs bg-zinc-900/70 rounded-lg px-2.5 py-1.5"
-                   >
-                     <div>
-                       <span className="font-bold text-white">
-                         Gen {leg.generation}: {leg.name}
-                       </span>
-                       <span className="text-[10px] text-zinc-400 ml-1.5">
-                         ({leg.wins}-{leg.losses}, {leg.championships} titles)
-                       </span>
-                     </div>
-                     <span
-                       className={`text-[10px] font-black ${
-                         leg.inducted ? "text-amber-400" : "text-zinc-400"
-                       }`}
-                     >
-                       {leg.inducted ? "HOF" : `${leg.hofScore} pts`}
-                     </span>
-                   </div>
-                 ))}
-               </div>
-             )}
+                {coach.retiredLegends && coach.retiredLegends.length > 0 && (
+                  <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">
+                    <div className="text-[10px] font-bold uppercase text-zinc-400">
+                      Dynasty Lineage &amp; Hall of Fame Wall
+                    </div>
+                    {coach.retiredLegends.map((leg) => (
+                      <div
+                        key={leg.id}
+                        className="flex items-center justify-between text-xs bg-zinc-900/70 rounded-lg px-2.5 py-1.5"
+                      >
+                        <div>
+                          <span className="font-bold text-white">
+                            Gen {leg.generation}: {leg.name}
+                          </span>
+                          <span className="text-[10px] text-zinc-400 ml-1.5">
+                            ({leg.wins}-{leg.losses}, {leg.championships}{" "}
+                            titles)
+                          </span>
+                        </div>
+                        <span
+                          className={`text-[10px] font-black ${
+                            leg.inducted ? "text-amber-400" : "text-zinc-400"
+                          }`}
+                        >
+                          {leg.inducted ? "HOF" : `${leg.hofScore} pts`}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-             <button
-               onClick={() => setShowRetirement(true)}
-               className="w-full py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 font-bold text-xs transition"
-             >
-               Retire Coach &amp; Pass the Torch (Gen{" "}
-               {(coach.generation || 1) + 1})
-             </button>
-           </div>
-         );
-       })()}
+                <button
+                  onClick={() => setShowRetirement(true)}
+                  className="w-full py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 font-bold text-xs transition"
+                >
+                  Retire Coach &amp; Pass the Torch (Gen{" "}
+                  {(coach.generation || 1) + 1})
+                </button>
+              </div>
+            );
+          })()}
 
           <button
             onClick={handleResetDynasty}
@@ -2034,9 +2114,7 @@ export function App() {
             )
           }
           onProceedToOffseason={() => {
-            const champTeam = teams.find(
-              (t) => t.id === tournament.championId,
-            );
+            const champTeam = teams.find((t) => t.id === tournament.championId);
             if (champTeam) {
               const specialArticle = generateChampionshipArticle({
                 seasonYear,
@@ -2103,17 +2181,16 @@ export function App() {
       )}
 
       {showRetirement && (
-     <RetirementModal
-       coach={coach}
-       currentTeam={userTeam}
-       allTeams={teams}
-       seasonYear={seasonYear}
-       isAgePrompt={coach.age >= 75}
-       onConfirmSuccession={handleConfirmSuccession}
-       onCancel={() => setShowRetirement(false)}
-     />
-   )}
-
+        <RetirementModal
+          coach={coach}
+          currentTeam={userTeam}
+          allTeams={teams}
+          seasonYear={seasonYear}
+          isAgePrompt={coach.age >= 75}
+          onConfirmSuccession={handleConfirmSuccession}
+          onCancel={() => setShowRetirement(false)}
+        />
+      )}
     </div>
   );
 }

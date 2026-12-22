@@ -34,7 +34,7 @@ interface Props {
 
 const PITCH_COST = 20;
 const OFFER_COST = 30;
-const PWO_COST = 10;
+const PWO_COST = 1;
 const MAX_ROSTER_SIZE = 13;
 const MIN_ROSTER_SIZE = 11;
 const POSITIONS: Position[] = ["PG", "SG", "SF", "PF", "C"];
@@ -55,7 +55,7 @@ export const RecruitingModal: React.FC<Props> = ({
     return 120 + Math.round(coach.recruit * 1.5) + nilBonus;
   });
   const [sourceFilter, setSourceFilter] = useState<
-    "ALL" | "HIGH_SCHOOL" | "TRANSFER_PORTAL"
+    "ALL" | "TARGETS" | "HIGH_SCHOOL" | "TRANSFER_PORTAL"
   >("ALL");
   const [posFilter, setPosFilter] = useState<"ALL" | Position>("ALL");
   const [showRoster, setShowRoster] = useState(false);
@@ -168,11 +168,29 @@ export const RecruitingModal: React.FC<Props> = ({
     onCompleteRecruiting(finalAdditions);
   };
 
-  const visibleProspects = prospects.filter((p) => {
-    if (sourceFilter !== "ALL" && p.source !== sourceFilter) return false;
-    if (posFilter !== "ALL" && p.player.naturalPos !== posFilter) return false;
-    return true;
-  });
+  const isTarget = (p: RecruitProspect) =>
+    p.pitchCount > 0 || p.status !== "AVAILABLE";
+  const targetCount = prospects.filter(isTarget).length;
+
+  const visibleProspects = prospects
+    .filter((p) => {
+      if (sourceFilter === "TARGETS") {
+        if (!isTarget(p)) return false;
+      } else if (sourceFilter !== "ALL" && p.source !== sourceFilter) {
+        return false;
+      }
+      if (posFilter !== "ALL" && p.player.naturalPos !== posFilter)
+        return false;
+      return true;
+    })
+    .sort((a, b) => {
+      if (sourceFilter !== "TARGETS") return 0;
+      const order = { AVAILABLE: 0, COMMITTED: 1, DECLINED: 2 };
+      if (order[a.status] !== order[b.status]) {
+        return order[a.status] - order[b.status];
+      }
+      return b.interestPct - a.interestPct;
+    });
 
   return (
     <div className="fixed inset-0 z-50 bg-bg-main overflow-y-auto">
@@ -298,22 +316,20 @@ export const RecruitingModal: React.FC<Props> = ({
 
         {/* Filters */}
         <div className="space-y-2">
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5">
             {(
               [
-                ["ALL", "All Prospects"],
-                ["HIGH_SCHOOL", "High School"],
-                [
-                  "TRANSFER_PORTAL",
-                  portalEnabled ? "Transfer Portal" : "Portal Off",
-                ],
+                ["ALL", "All"],
+                ["TARGETS", `Targets (${targetCount})`],
+                ["HIGH_SCHOOL", "HS"],
+                ["TRANSFER_PORTAL", portalEnabled ? "Portal" : "Portal Off"],
               ] as const
             ).map(([key, label]) => (
               <button
                 key={key}
                 disabled={key === "TRANSFER_PORTAL" && !portalEnabled}
                 onClick={() => setSourceFilter(key)}
-                className={`py-2 rounded-xl text-xs font-bold transition disabled:opacity-35 ${
+                className={`py-2 px-1 rounded-xl text-[11px] font-bold transition disabled:opacity-35 truncate ${
                   sourceFilter === key
                     ? "bg-accent-purple text-white"
                     : "bg-bg-card border border-zinc-800 text-zinc-400"
@@ -343,6 +359,13 @@ export const RecruitingModal: React.FC<Props> = ({
 
         {/* Prospects List */}
         <div className="space-y-2.5">
+          {visibleProspects.length === 0 && (
+            <div className="bg-bg-card border border-zinc-800 rounded-2xl p-6 text-center text-xs text-zinc-400">
+              {sourceFilter === "TARGETS"
+                ? "No targets yet — pitch, offer, or extend a PWO to any prospect to track them here."
+                : "No prospects match the selected filters."}
+            </div>
+          )}
           {visibleProspects.map((prospect) => {
             const p = prospect.player;
             const pitchInfo = getPitchBonus(prospect);
@@ -473,35 +496,35 @@ export const RecruitingModal: React.FC<Props> = ({
                         {pitchInfo.label.split(" ")[0]} (+{pitchInfo.gain}%)
                       </button>
                       <button
-                     disabled={
-                       points < PWO_COST ||
-                       openSpots <= 0 ||
-                       posCounts[p.naturalPos] >= 3
-                     }
-                     onClick={() => handleWalkOnOffer(prospect)}
-                     title={`Offer Preferred Walk-On (${getPwoChance(prospect)}% chance)`}
-                     className="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-accent-green disabled:opacity-35 text-xs font-bold text-zinc-200 transition"
-                   >
-                     PWO ({PWO_COST})
-                   </button>
-                   <button
-                     disabled={
-                       points < OFFER_COST ||
-                       openSpots <= 0 ||
-                       posCounts[p.naturalPos] >= 3
-                     }
-                     onClick={() => handleOffer(prospect)}
-                     title={
-                       posCounts[p.naturalPos] >= 3
-                         ? `Position cap reached (3/3 ${p.naturalPos})`
-                         : "Offer Scholarship"
-                     }
-                     className="px-3 py-1.5 rounded-lg bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-35 text-xs font-bold text-white transition"
-                   >
-                     {posCounts[p.naturalPos] >= 3
-                       ? "3/3 Full"
-                       : `Offer (${OFFER_COST})`}
-                   </button>
+                        disabled={
+                          points < PWO_COST ||
+                          openSpots <= 0 ||
+                          posCounts[p.naturalPos] >= 3
+                        }
+                        onClick={() => handleWalkOnOffer(prospect)}
+                        title={`Offer Preferred Walk-On (${getPwoChance(prospect)}% chance)`}
+                        className="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-700 hover:border-accent-green disabled:opacity-35 text-xs font-bold text-zinc-200 transition"
+                      >
+                        PWO ({PWO_COST})
+                      </button>
+                      <button
+                        disabled={
+                          points < OFFER_COST ||
+                          openSpots <= 0 ||
+                          posCounts[p.naturalPos] >= 3
+                        }
+                        onClick={() => handleOffer(prospect)}
+                        title={
+                          posCounts[p.naturalPos] >= 3
+                            ? `Position cap reached (3/3 ${p.naturalPos})`
+                            : "Offer Scholarship"
+                        }
+                        className="px-3 py-1.5 rounded-lg bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-35 text-xs font-bold text-white transition"
+                      >
+                        {posCounts[p.naturalPos] >= 3
+                          ? "3/3 Full"
+                          : `Offer (${OFFER_COST})`}
+                      </button>
                     </div>
                   )}
                 </div>

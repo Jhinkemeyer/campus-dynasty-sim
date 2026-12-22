@@ -1,13 +1,23 @@
 import type { Team } from "../types/team";
 import type { Player } from "../types/player";
+import { getAiCoachRatings } from "./gameSim";
+import { getTeamFacilities } from "./campusBuilder";
 
 function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5);
 }
 
 function fastSimMatchup(home: Team, away: Team): { homeWon: boolean } {
-  const ratingDiff = home.power - away.power + 3.5;
-  const variance = (Math.random() + Math.random() + Math.random() - 1.5) * 18;
+  const homeCoach = getAiCoachRatings(home);
+  const awayCoach = getAiCoachRatings(away);
+  const coachDiff =
+    (homeCoach.offense +
+      homeCoach.defense -
+      (awayCoach.offense + awayCoach.defense)) *
+    0.07;
+  const arenaEdge = 2.0 + getTeamFacilities(home).arena * 0.55;
+  const ratingDiff = home.power - away.power + coachDiff + arenaEdge;
+  const variance = (Math.random() + Math.random() + Math.random() - 1.5) * 20;
   return { homeWon: ratingDiff + variance >= 0 };
 }
 
@@ -57,7 +67,7 @@ function addSimulatedGameStats(
   );
   const ftm = Math.min(
     fta,
-    Math.round(fta * (0.65 + (player.ratings.sht - 50) * 0.004)),
+    Math.round(fta * (0.65 + (player.ratings.ft - 50) * 0.004)),
   );
 
   const pts = (fgm - tpm) * 2 + tpm * 3 + ftm;

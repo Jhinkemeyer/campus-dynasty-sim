@@ -84,4 +84,8 @@ export interface LiveGameSession {
   benchedPlayerIds?: string[];
   userCoachOffense?: number;
   userCoachDefense?: number;
+  oppCoachOffense?: number;
+  oppCoachDefense?: number;
+  homeShootJitter?: number;
+  awayShootJitter?: number;
 }
