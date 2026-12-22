@@ -52,6 +52,7 @@ import {
   generateGameRecapArticle,
   generateChampionshipArticle,
   type NewsArticle,
+  generateNarrativeColumn,
 } from "./engine/newspaper";
 import { LocalNewspaper } from "./components/news/LocalNewspaper";
 import {
@@ -142,6 +143,7 @@ export function App() {
   }>({});
   const [showRecruiting, setShowRecruiting] = useState(false);
   const [showRetirement, setShowRetirement] = useState(false);
+  const [showCareerLog, setShowCareerLog] = useState(false);
   const [isLoadingSave, setIsLoadingSave] = useState(true);
 
   // Load saved dynasty on startup
@@ -539,6 +541,11 @@ export function App() {
               championships:
                 prev.championships +
                 (!isConfTourney && !isNit && userWonTitle ? 1 : 0),
+              confTourneyTitles:
+                (prev.confTourneyTitles || 0) +
+                (isConfTourney && userWonTitle ? 1 : 0),
+              nitTitles:
+                (prev.nitTitles || 0) + (isNit && userWonTitle ? 1 : 0),
               xpPoints:
                 prev.xpPoints + (userWonTitle ? 300 : userWon ? 60 : 15),
             }
@@ -551,10 +558,13 @@ export function App() {
         oppTeam,
         userScore,
         oppScore,
+        boxScore: finalSession.boxScore,
         roster: players.filter((p) => p.teamId === userTeam.id),
         coach,
         isTournament: Boolean(activeGame?.tournamentMatchupId),
       });
+      const gamesPlayedAfter = userTeam.wins + userTeam.losses + 1;
+      const nextArticles = [recap];
       setArticles((prev) => [recap, ...prev.slice(0, 49)]);
       setActiveGame(null);
       return;
@@ -691,11 +701,41 @@ export function App() {
       oppTeam,
       userScore,
       oppScore,
+      boxScore: finalSession.boxScore,
       roster: players.filter((p) => p.teamId === userTeam.id),
       coach,
       isTournament: Boolean(activeGame?.tournamentMatchupId),
     });
-    setArticles((prev) => [recap, ...prev.slice(0, 49)]);
+    const gamesPlayedAfter = userTeam.wins + userTeam.losses + 1;
+    const nextArticles = [recap];
+    if (gamesPlayedAfter === 16 && newWins / gamesPlayedAfter < 0.45) {
+      nextArticles.unshift(
+        generateNarrativeColumn({
+          kind: "HOT_SEAT",
+          seasonYear,
+          userTeam: {
+            ...userTeam,
+            wins: newWins,
+            losses: userTeam.losses + (userWon ? 0 : 1),
+          },
+          coach,
+        }),
+      );
+    } else if (gamesPlayedAfter === 24) {
+      nextArticles.unshift(
+        generateNarrativeColumn({
+          kind: "BUBBLE_WATCH",
+          seasonYear,
+          userTeam: {
+            ...userTeam,
+            wins: newWins,
+            losses: userTeam.losses + (userWon ? 0 : 1),
+          },
+          coach,
+        }),
+      );
+    }
+    setArticles((prev) => [...nextArticles, ...prev].slice(0, 50));
     setActiveGame(null);
   };
 
@@ -865,6 +905,7 @@ export function App() {
         oppTeam,
         userScore,
         oppScore,
+        boxScore: finalSession.boxScore,
         roster: userRoster,
         coach: curCoach,
         isTournament: false,
@@ -987,13 +1028,25 @@ export function App() {
     const nextRoster = offseasonReport.updatedPlayers.filter(
       (p) => p.teamId === selectedTeamId,
     );
-    setArticles((prev) => [
+    const newSeasonArticles: NewsArticle[] = [
       generatePreseasonArticle(nextYear, nextUserTeam, nextRoster, {
         ...finalCoach,
         currentTeamId: selectedTeamId,
       }),
-      ...prev.slice(0, 49),
-    ]);
+    ];
+    const proSum = offseasonReport.seasonRecap?.proAlumniSummary;
+    if (proSum && proSum.total > 0) {
+      newSeasonArticles.push(
+        generateNarrativeColumn({
+          kind: "DRAFT_GRADES",
+          seasonYear,
+          userTeam,
+          coach: finalCoach,
+          extraDetail: `${userTeam.name} placed ${proSum.nba} player${proSum.nba === 1 ? "" : "s"} in the NBA Draft (${proSum.nbaLottery} lottery) and ${proSum.pro} more into the G-League & overseas pro ranks.`,
+        }),
+      );
+    }
+    setArticles((prev) => [...newSeasonArticles, ...prev].slice(0, 50));
     setOffseasonReport(null);
     setShowRecruiting(true);
   };
@@ -1998,18 +2051,110 @@ export function App() {
                     <div className="font-bold text-white">{winPct}%</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-zinc-500">TITLES</div>
+                    <div className="text-[10px] text-zinc-500">NATL / CONF</div>
                     <div className="font-bold text-amber-400">
-                      {coach.championships || 0}
+                      {coach.championships || 0} /{" "}
+                      {(coach.confTourneyTitles || 0) +
+                        (coach.confRegTitles || 0)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-zinc-500">PRO ALUMNI</div>
+                    <div className="text-[10px] text-zinc-500">NBA / PRO</div>
                     <div className="font-bold text-accent-green">
-                      {(coach.playersDrafted || 0) + (coach.proAlumni || 0)}
+                      {coach.playersDrafted || 0} / {coach.proAlumni || 0}
                     </div>
                   </div>
                 </div>
+
+                {/* Granular HOF Point Breakdown */}
+                <div className="bg-zinc-900/60 rounded-xl p-2.5 space-y-1 text-[11px]">
+                  {hof.breakdown.map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex items-center justify-between text-zinc-300"
+                    >
+                      <span className="text-zinc-400">{row.label}</span>
+                      <span className="font-bold text-white">
+                        +{row.pts} pts
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Expandable Season-by-Season Career Log */}
+                {coach.history.length > 0 && (
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowCareerLog((prev) => !prev)}
+                      className="w-full py-2 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-xs font-bold text-zinc-200 transition"
+                    >
+                      {showCareerLog
+                        ? "Hide Season-by-Season Career Log"
+                        : `View Full Career Log (${coach.history.length} Seasons)`}
+                    </button>
+
+                    {showCareerLog && (
+                      <div className="mt-2 overflow-x-auto bg-zinc-900/80 border border-zinc-800 rounded-xl">
+                        <table className="w-full text-[11px] text-left">
+                          <thead>
+                            <tr className="border-b border-zinc-800 text-[10px] text-zinc-500 uppercase">
+                              <th className="py-2 px-2">Yr</th>
+                              <th className="py-2 px-2">Program</th>
+                              <th className="py-2 px-2">W-L</th>
+                              <th className="py-2 px-2">Conf</th>
+                              <th className="py-2 px-2">Finish</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-zinc-800/60">
+                            {coach.history.map((h, idx) => (
+                              <tr key={`${h.year}-${h.teamId}-${idx}`}>
+                                <td className="py-1.5 px-2 font-bold text-zinc-300">
+                                  {h.year}
+                                </td>
+                                <td className="py-1.5 px-2">
+                                  <div className="font-bold text-white">
+                                    {h.teamName}
+                                  </div>
+                                  <div className="text-[9px] text-zinc-500">
+                                    {h.tier}
+                                    {h.conferenceId
+                                      ? ` · ${h.conferenceId}`
+                                      : ""}
+                                  </div>
+                                </td>
+                                <td className="py-1.5 px-2 font-semibold text-white">
+                                  {h.wins}-{h.losses}
+                                </td>
+                                <td className="py-1.5 px-2 text-zinc-400">
+                                  {h.confWins}-{h.confLosses}
+                                </td>
+                                <td className="py-1.5 px-2">
+                                  <span
+                                    className={`font-bold ${
+                                      h.wonNatlTitle
+                                        ? "text-amber-400"
+                                        : h.wonConfTitle
+                                          ? "text-accent-green"
+                                          : "text-zinc-300"
+                                    }`}
+                                  >
+                                    {h.postseasonResult}
+                                  </span>
+                                  {h.drafteesCount ? (
+                                    <span className="block text-[9px] text-accent-purpleLight">
+                                      {h.drafteesCount} NBA
+                                    </span>
+                                  ) : null}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {coach.retiredLegends && coach.retiredLegends.length > 0 && (
                   <div className="space-y-1.5 pt-2 border-t border-zinc-800/80">

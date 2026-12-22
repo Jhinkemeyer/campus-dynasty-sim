@@ -39,6 +39,10 @@ export interface CoachSeasonHistory {
   confWins: number;
   confLosses: number;
   postseasonResult: string; // e.g., "Missed", "NIT R1", "D3 Elite 8", "NCAA Sweet 16", "National Champ"
+  conferenceId?: string;
+  wonConfTitle?: boolean;
+  wonNatlTitle?: boolean;
+  drafteesCount?: number;
 }
 
 export interface RetiredCoachRecord {
@@ -95,6 +99,14 @@ export interface Coach {
   championships: number;
   playersDrafted: number;
   proAlumni?: number;
+  confRegTitles?: number;
+  confTourneyTitles?: number;
+  nitTitles?: number;
+  nbaLotteryPicks?: number;
+  nbaDraftees?: number; // Non-lottery NBA picks
+  gLeagueAlumni?: number;
+  euroLeagueAlumni?: number;
+  otherProAlumni?: number;
   jobSecurity?: number; // 0-100; <= 0 triggers firing when AD Firing is enabled
   rivalTeamId?: string;
   pendingBuyGameId?: string;

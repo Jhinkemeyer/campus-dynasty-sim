@@ -127,25 +127,48 @@ export function runOffseason(
   if (userTeam.wins >= 20) coachPrestigeDelta += 2;
 
   /* 2. Archive Coach History & Add XP */
+  const confPeers = allTeams.filter(
+    (t) => t.tier === userTeam.tier && t.conferenceId === userTeam.conferenceId,
+  );
+  const bestConfWins = Math.max(...confPeers.map((t) => t.confWins), 0);
+  const wonConfReg =
+    confPeers.length > 1 &&
+    userTeam.confWins > 0 &&
+    userTeam.confWins >= bestConfWins;
+
+  const postseasonLabel = postseasonSummary?.userWonNatl
+    ? "National Champ"
+    : postseasonSummary?.userWonConf
+      ? "Conf Tourney Champ"
+      : wonConfReg
+        ? "Conf Reg Champ"
+        : userTeam.wins >= 18
+          ? "Postseason Bid"
+          : "Regular Season";
+
+  /* 2. Archive Coach History & Add XP */
   const updatedCoach: Coach = {
     ...coach,
     age: coach.age + 1,
     prestige: clamp((coach.prestige ?? 30) + coachPrestigeDelta, 10, 99),
     xpPoints: coach.xpPoints + seasonBonusXp,
     activeFocusCamp: null,
+    confRegTitles: (coach.confRegTitles || 0) + (wonConfReg ? 1 : 0),
     history: [
       {
         year: seasonYear,
         teamId: userTeam.id,
         teamName: userTeam.name,
         tier: userTeam.tier,
+        conferenceId: userTeam.conferenceId,
         prestigeAtEnd: userTeam.prestige,
         wins: userTeam.wins,
         losses: userTeam.losses,
         confWins: userTeam.confWins,
         confLosses: userTeam.confLosses,
-        postseasonResult:
-          userTeam.wins >= 12 ? "Tournament Bid" : "Regular Season",
+        postseasonResult: postseasonLabel,
+        wonConfTitle: Boolean(postseasonSummary?.userWonConf || wonConfReg),
+        wonNatlTitle: Boolean(postseasonSummary?.userWonNatl),
       },
       ...coach.history,
     ],
@@ -519,6 +542,24 @@ export function runOffseason(
     (updatedCoach.playersDrafted || 0) + seasonRecap.proAlumniSummary.nba;
   updatedCoach.proAlumni =
     (updatedCoach.proAlumni || 0) + seasonRecap.proAlumniSummary.pro;
+  updatedCoach.nbaLotteryPicks =
+    (updatedCoach.nbaLotteryPicks || 0) +
+    seasonRecap.proAlumniSummary.nbaLottery;
+  updatedCoach.nbaDraftees =
+    (updatedCoach.nbaDraftees || 0) + seasonRecap.proAlumniSummary.nbaOther;
+  updatedCoach.gLeagueAlumni =
+    (updatedCoach.gLeagueAlumni || 0) + seasonRecap.proAlumniSummary.gLeague;
+  updatedCoach.euroLeagueAlumni =
+    (updatedCoach.euroLeagueAlumni || 0) +
+    seasonRecap.proAlumniSummary.euroLeague;
+  updatedCoach.otherProAlumni =
+    (updatedCoach.otherProAlumni || 0) + seasonRecap.proAlumniSummary.otherPro;
+  if (updatedCoach.history[0]) {
+    updatedCoach.history[0] = {
+      ...updatedCoach.history[0],
+      drafteesCount: seasonRecap.proAlumniSummary.nba,
+    };
+  }
   if (userWonCoty) {
     updatedCoach.natlCoachOfYear = (updatedCoach.natlCoachOfYear || 0) + 1;
   }

@@ -21,28 +21,59 @@ export function calculateHofIndex(coach: Coach): HofEvaluation {
   const totalGames = coach.careerWins + coach.careerLosses;
   const winPct = totalGames > 0 ? coach.careerWins / totalGames : 0;
 
-  const winPts = Math.round(coach.careerWins * 0.08);
+  const winPts = Number((coach.careerWins * 0.08).toFixed(1));
   const winPctPts =
     totalGames >= 60 ? Math.max(0, Math.round((winPct - 0.5) * 40)) : 0;
-  const titlePts = (coach.championships || 0) * 18;
+
+  const natlTitles = coach.championships || 0;
+  const confTourneyTitles = coach.confTourneyTitles || 0;
+  const confRegTitles = coach.confRegTitles || 0;
+  const nitTitles = coach.nitTitles || 0;
+
+  const natlTitlePts = natlTitles * 18;
+  const confTitlePts =
+    confTourneyTitles * 4 + confRegTitles * 3 + nitTitles * 3;
   const finalFourPts = (coach.finalFours || 0) * 7;
   const cotyPts =
     ((coach.natlCoachOfYear || 0) + (coach.confCoachOfYear || 0)) * 8;
-  const proPts = Math.round(
-    (coach.playersDrafted || 0) * 2.5 + (coach.proAlumni || 0) * 1.0,
-  );
-  const secretPts = (coach.secretAwards?.length || 0) * 4;
-  const longevityPts = Math.round(coach.history.length * 0.6);
 
-  const score =
+  // Granular Pro Alumni weights (with fallback for pre-v2.0 saves)
+  const hasGranularPro =
+    coach.nbaLotteryPicks !== undefined ||
+    coach.nbaDraftees !== undefined ||
+    coach.gLeagueAlumni !== undefined ||
+    coach.euroLeagueAlumni !== undefined ||
+    coach.otherProAlumni !== undefined;
+
+  const nbaLottery = coach.nbaLotteryPicks || 0;
+  const nbaOther = coach.nbaDraftees || 0;
+  const gLeague = coach.gLeagueAlumni || 0;
+  const euroLeague = coach.euroLeagueAlumni || 0;
+  const otherPro = coach.otherProAlumni || 0;
+
+  const rawProPts = hasGranularPro
+    ? nbaLottery * 2.0 +
+      nbaOther * 1.0 +
+      gLeague * 0.75 +
+      euroLeague * 0.5 +
+      otherPro * 0.2
+    : (coach.playersDrafted || 0) * 1.2 + (coach.proAlumni || 0) * 0.4;
+  const proPts = Number(rawProPts.toFixed(1));
+
+  const secretPts = (coach.secretAwards?.length || 0) * 4;
+  const longevityPts = Number((coach.history.length * 0.6).toFixed(1));
+
+  const score = Math.round(
     winPts +
-    winPctPts +
-    titlePts +
-    finalFourPts +
-    cotyPts +
-    proPts +
-    secretPts +
-    longevityPts;
+      winPctPts +
+      natlTitlePts +
+      confTitlePts +
+      finalFourPts +
+      cotyPts +
+      proPts +
+      secretPts +
+      longevityPts,
+  );
 
   const tier: HofEvaluation["tier"] =
     score >= 95
@@ -60,19 +91,32 @@ export function calculateHofIndex(coach: Coach): HofEvaluation {
     inducted: score >= 65,
     tier,
     breakdown: [
-      { label: `Career Wins (${coach.careerWins})`, pts: winPts },
+      { label: `Career Wins (${coach.careerWins})`, pts: Math.round(winPts) },
       { label: `Win % Bonus (${(winPct * 100).toFixed(1)}%)`, pts: winPctPts },
-      { label: `Championships (${coach.championships || 0})`, pts: titlePts },
+      { label: `National Titles (${natlTitles})`, pts: natlTitlePts },
+      {
+        label: `Conf / NIT Titles (${confTourneyTitles + confRegTitles + nitTitles})`,
+        pts: confTitlePts,
+      },
       { label: `Coach of the Year`, pts: cotyPts },
       {
-        label: `Pro Alumni (${(coach.playersDrafted || 0) + (coach.proAlumni || 0)})`,
-        pts: proPts,
+        label: `NBA Picks (${nbaLottery} Lot / ${nbaOther} Draft)`,
+        pts: Number((nbaLottery * 2 + nbaOther * 1).toFixed(1)),
+      },
+      {
+        label: `Pro Alumni (${gLeague} G / ${euroLeague} Euro / ${otherPro} Intl)`,
+        pts: Number(
+          (gLeague * 0.75 + euroLeague * 0.5 + otherPro * 0.2).toFixed(1),
+        ),
       },
       {
         label: `Secret Awards (${coach.secretAwards?.length || 0})`,
         pts: secretPts,
       },
-      { label: `Longevity (${coach.history.length} yrs)`, pts: longevityPts },
+      {
+        label: `Longevity (${coach.history.length} yrs)`,
+        pts: Math.round(longevityPts),
+      },
     ],
   };
 }
