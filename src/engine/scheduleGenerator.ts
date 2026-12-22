@@ -93,6 +93,22 @@ export function generateSeasonSchedule(
       played: false,
     });
     nonConfNeeded -= 1;
+  } else if (
+    buyCandidates.length > 0 &&
+    (userTeam.tier !== "D1" || userTeam.prestige <= 60)
+  ) {
+    const buyOpp = buyCandidates[0];
+    schedule.push({
+      id: `g-${gameNum}`,
+      gameNumber: gameNum++,
+      opponentId: buyOpp.id,
+      isHome: false,
+      isConference: false,
+      gameType: "BUY_GAME",
+      eventLabel: `Buy Game @ ${buyOpp.tier}`,
+      played: false,
+    });
+    nonConfNeeded -= 1;
   }
 
   // Guarantee a Non-Conference Rival is on the schedule

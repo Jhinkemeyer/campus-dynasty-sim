@@ -1523,7 +1523,7 @@ export function App() {
                   <div className="space-y-2.5">
                     {items.map((item) => {
                       const cost = getFacilityUpgradeCost(item.stars);
-                      const maxed = item.stars >= 5;
+                      const maxed = item.stars >= maxStars;
                       return (
                         <div
                           key={item.key}
