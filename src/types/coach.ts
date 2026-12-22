@@ -1,17 +1,29 @@
-import type { LeagueTier, OffensiveScheme, DefensiveScheme } from './team';
+import type { LeagueTier, OffensiveScheme, DefensiveScheme } from "./team";
 
 export type CoachMasteryBadge =
-  | 'Diamond_Polisher'   // Increases positive Mystery POT roll chance by +12%
-  | 'Positional_Guru'    // Reduces out-of-position fluidity penalties by 50%
-  | 'Giant_Killer'       // +5 team IQ and shooting boost vs opponents with +15 higher Prestige
-  | 'Portal_Shark'       // +20% interest boost when recruiting JuCo & Transfer Portal players
-  | 'Mentor_Discipline'; // Slashes JuCo/underclassman negative academic/focus roll chance in half
+  | "Diamond_Polisher" // Increases positive Mystery POT roll chance by +12%
+  | "Positional_Guru" // Reduces out-of-position fluidity penalties by 50%
+  | "Giant_Killer" // +5 team IQ and shooting boost vs opponents with +15 higher Prestige
+  | "Portal_Shark" // +20% interest boost when recruiting JuCo & Transfer Portal players
+  | "Mentor_Discipline"; // Slashes JuCo/underclassman negative academic/focus roll chance in half
+
+export type FocusCampId =
+  | "SHOOTING_CLINIC"
+  | "DEFENSIVE_BOOTCAMP"
+  | "CONDITIONING_LAB"
+  | "PORTAL_BLITZ";
+
+export interface AssistantStaff {
+  offCoord: number; // 0-3 stars
+  defCoord: number; // 0-3 stars
+  recruitingAce: number; // 0-3 stars
+}
 
 export interface CoachAvatar {
   skinTone: string;
-  hairStyle: 'Short' | 'Buzz' | 'Parted' | 'Bald' | 'Curly';
-  facialHair: 'None' | 'Stubble' | 'Beard' | 'Mustache' | 'Goatee';
-  glasses: 'None' | 'Round' | 'Square';
+  hairStyle: "Short" | "Buzz" | "Parted" | "Bald" | "Curly";
+  facialHair: "None" | "Stubble" | "Beard" | "Mustache" | "Goatee";
+  glasses: "None" | "Round" | "Square";
   hairColor: string;
   suitColor: string;
 }
@@ -64,6 +76,10 @@ export interface Coach {
   preferredDefense: DefensiveScheme;
   avatar: CoachAvatar;
   badges: CoachMasteryBadge[];
+  badgeTiers?: Partial<Record<CoachMasteryBadge, 1 | 2 | 3>>; // 1=Bronze, 2=Silver, 3=Gold
+  activeFocusCamp?: FocusCampId | null;
+  assistantStaff?: AssistantStaff;
+  nilWarChestPts?: number; // Extra recruiting points bought with Booster Funds for next class
 
   // Career Totals (Matching "My Dynasty" screen)
   careerWins: number;

@@ -1,3 +1,4 @@
+import { getEndgameDevBonus } from "./endgameSinks";
 import {
   calculateBoosterDonation,
   evaluateSecretAwards,
@@ -131,6 +132,7 @@ export function runOffseason(
     age: coach.age + 1,
     prestige: clamp((coach.prestige ?? 30) + coachPrestigeDelta, 10, 99),
     xpPoints: coach.xpPoints + seasonBonusXp,
+    activeFocusCamp: null,
     history: [
       {
         year: seasonYear,
@@ -165,7 +167,8 @@ export function runOffseason(
     const isUser = team.id === userTeam.id;
     const practiceBonus = isUser
       ? (getTeamFacilities(team).practice - 2) * 2 +
-        (hasDynastyCompound(team) ? 3 : 0)
+        (hasDynastyCompound(team) ? 3 : 0) +
+        getEndgameDevBonus(coach)
       : 0;
     const devRating = isUser
       ? clamp(coach.develop + practiceBonus, 30, 99)

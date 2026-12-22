@@ -16,12 +16,21 @@ import {
   Swords,
 } from "lucide-react";
 import type { OffseasonReport } from "../engine/offseason";
-import type { Coach } from "../types/coach";
+import type { Coach, CoachMasteryBadge, FocusCampId } from "../types/coach";
 import { generateJobMarket } from "../engine/coachingCarousel";
 import type {
   DivisionJumpInvite,
   ConferenceUpgradeInvite,
 } from "../engine/realignment";
+import {
+  MASTERY_BADGES,
+  BADGE_UPGRADE_COSTS,
+  getBadgeTier,
+  getBadgeTierLabel,
+  FOCUS_CAMPS,
+  getAssistantStaff,
+  getStaffUpgradeCost,
+} from "../engine/endgameSinks";
 
 interface Props {
   report: OffseasonReport;
@@ -93,6 +102,57 @@ export const OffseasonModal: React.FC<Props> = ({
       ...coachDraft,
       xpPoints: coachDraft.xpPoints - UPGRADE_COST,
       [stat]: Math.min(99, coachDraft[stat] + 1),
+    });
+  };
+
+  const handleUpgradeBadge = (badge: CoachMasteryBadge) => {
+    const curTier = getBadgeTier(coachDraft, badge);
+    if (curTier >= 3) return;
+    const cost = BADGE_UPGRADE_COSTS[curTier];
+    if (coachDraft.xpPoints < cost) return;
+    const nextTier = (curTier + 1) as 1 | 2 | 3;
+    const nextBadges = coachDraft.badges.includes(badge)
+      ? coachDraft.badges
+      : [...coachDraft.badges, badge];
+    setCoachDraft({
+      ...coachDraft,
+      xpPoints: coachDraft.xpPoints - cost,
+      badges: nextBadges,
+      badgeTiers: { ...(coachDraft.badgeTiers || {}), [badge]: nextTier },
+    });
+  };
+
+  const handleSelectCamp = (campId: FocusCampId, xpCost: number) => {
+    if (coachDraft.activeFocusCamp || coachDraft.xpPoints < xpCost) return;
+    setCoachDraft({
+      ...coachDraft,
+      xpPoints: coachDraft.xpPoints - xpCost,
+      activeFocusCamp: campId,
+    });
+  };
+
+  const handleUpgradeStaff = (
+    role: "offCoord" | "defCoord" | "recruitingAce",
+  ) => {
+    const staff = getAssistantStaff(coachDraft);
+    const cur = staff[role];
+    if (cur >= 3) return;
+    const cost = getStaffUpgradeCost(cur);
+    if ((coachDraft.programFunds || 0) < cost) return;
+    setCoachDraft({
+      ...coachDraft,
+      programFunds: (coachDraft.programFunds || 0) - cost,
+      assistantStaff: { ...staff, [role]: cur + 1 },
+    });
+  };
+
+  const handleBuyNilWarChest = () => {
+    const cost = 200;
+    if ((coachDraft.programFunds || 0) < cost) return;
+    setCoachDraft({
+      ...coachDraft,
+      programFunds: (coachDraft.programFunds || 0) - cost,
+      nilWarChestPts: (coachDraft.nilWarChestPts || 0) + 25,
     });
   };
 
@@ -303,6 +363,192 @@ export const OffseasonModal: React.FC<Props> = ({
             ))}
           </div>
         </div>
+
+        {/* Coach Mastery Badges (XP Sink) */}
+        <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <div className="text-sm font-bold text-white">
+              Coach Mastery Badges
+            </div>
+            <span className="text-[11px] font-bold text-accent-purpleLight">
+              {coachDraft.xpPoints} XP
+            </span>
+          </div>
+          <div className="space-y-2">
+            {MASTERY_BADGES.map((b) => {
+              const tier = getBadgeTier(coachDraft, b.id);
+              const cost = BADGE_UPGRADE_COSTS[tier];
+              const maxed = tier >= 3;
+              const nextEffect = b.tierEffects[Math.min(2, tier)];
+              return (
+                <div
+                  key={b.id}
+                  className="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between gap-2"
+                >
+                  <div className="text-xs min-w-0">
+                    <div className="font-bold text-white flex items-center gap-1.5">
+                      <span>{b.name}</span>
+                      <span
+                        className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase ${
+                          tier === 3
+                            ? "bg-amber-400 text-zinc-950"
+                            : tier === 2
+                              ? "bg-zinc-300 text-zinc-950"
+                              : tier === 1
+                                ? "bg-amber-700/60 text-amber-200"
+                                : "bg-zinc-800 text-zinc-400"
+                        }`}
+                      >
+                        {getBadgeTierLabel(tier)}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-zinc-400 truncate">
+                      {maxed ? b.tierEffects[2] : `Next: ${nextEffect}`}
+                    </div>
+                  </div>
+                  <button
+                    disabled={maxed || coachDraft.xpPoints < cost}
+                    onClick={() => handleUpgradeBadge(b.id)}
+                    className="px-2.5 py-1.5 rounded-lg bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-35 text-white text-[11px] font-bold shrink-0 transition"
+                  >
+                    {maxed ? "Gold" : `${cost} XP`}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Summer Focus Camp (1-Year XP Sink) */}
+        <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <div className="text-sm font-bold text-white">
+              Summer Focus Camp (1-Year Boost)
+            </div>
+            <span className="text-[11px] text-zinc-400">
+              {coachDraft.activeFocusCamp ? "Selected" : "Pick 1"}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {FOCUS_CAMPS.map((camp) => {
+              const active = coachDraft.activeFocusCamp === camp.id;
+              return (
+                <button
+                  key={camp.id}
+                  type="button"
+                  disabled={
+                    Boolean(coachDraft.activeFocusCamp) ||
+                    coachDraft.xpPoints < camp.xpCost
+                  }
+                  onClick={() => handleSelectCamp(camp.id, camp.xpCost)}
+                  className={`p-2.5 rounded-xl border text-left transition ${
+                    active
+                      ? "bg-accent-green/15 border-accent-green"
+                      : "bg-zinc-900 border-zinc-800 hover:border-accent-purple disabled:opacity-40"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs font-bold text-white">
+                    <span>{camp.name}</span>
+                    <span className="text-[10px] text-accent-purpleLight">
+                      {active ? "Active" : `${camp.xpCost} XP`}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-zinc-400 mt-0.5">
+                    {camp.effect}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Assistant Coaching Staff & NIL War Chest (Booster Sink) */}
+        {(() => {
+          const staff = getAssistantStaff(coachDraft);
+          const funds = coachDraft.programFunds || 0;
+          const roles = [
+            {
+              key: "offCoord" as const,
+              label: "Offensive Coordinator",
+              stars: staff.offCoord,
+              effect: `+${staff.offCoord * 2} effective coach offense`,
+            },
+            {
+              key: "defCoord" as const,
+              label: "Defensive Coordinator",
+              stars: staff.defCoord,
+              effect: `+${staff.defCoord * 2} effective coach defense`,
+            },
+            {
+              key: "recruitingAce" as const,
+              label: "Recruiting Ace",
+              stars: staff.recruitingAce,
+              effect: `+${staff.recruitingAce * 15} offseason recruiting pts`,
+            },
+          ];
+          return (
+            <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="text-sm font-bold text-white">
+                  Assistant Staff &amp; NIL War Chest
+                </div>
+                <span className="text-xs font-black text-accent-green">
+                  ${funds}K Treasury
+                </span>
+              </div>
+              <div className="space-y-2">
+                {roles.map((r) => {
+                  const cost = getStaffUpgradeCost(r.stars);
+                  const maxed = r.stars >= 3;
+                  return (
+                    <div
+                      key={r.key}
+                      className="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between gap-2"
+                    >
+                      <div className="text-xs">
+                        <div className="font-bold text-white">
+                          {r.label}{" "}
+                          <span className="text-amber-400">
+                            {"★".repeat(r.stars)}
+                            {"☆".repeat(3 - r.stars)}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-zinc-400">
+                          {r.effect}
+                        </div>
+                      </div>
+                      <button
+                        disabled={maxed || funds < cost}
+                        onClick={() => handleUpgradeStaff(r.key)}
+                        className="px-2.5 py-1.5 rounded-lg bg-accent-purple hover:bg-accent-purpleLight disabled:opacity-35 text-white text-[11px] font-bold shrink-0 transition"
+                      >
+                        {maxed ? "Maxed" : `$${cost}K`}
+                      </button>
+                    </div>
+                  );
+                })}
+                <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                  <div className="text-xs">
+                    <div className="font-bold text-white">
+                      NIL War Chest Boost
+                    </div>
+                    <div className="text-[11px] text-zinc-400">
+                      +25 Recruiting Pts for next class (Active: +
+                      {coachDraft.nilWarChestPts || 0} pts)
+                    </div>
+                  </div>
+                  <button
+                    disabled={funds < 200}
+                    onClick={handleBuyNilWarChest}
+                    className="px-2.5 py-1.5 rounded-lg bg-accent-green hover:bg-green-400 disabled:opacity-35 text-zinc-950 text-[11px] font-black shrink-0 transition"
+                  >
+                    $200K
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Culture & Mystery Potential Rolls */}
         <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-2.5">

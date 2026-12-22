@@ -17,6 +17,7 @@ import type { Team } from "../types/team";
 import type { Player, Position } from "../types/player";
 import type { Coach } from "../types/coach";
 import { getTeamFacilities, hasDynastyCompound } from "../engine/campusBuilder";
+import { getEndgameRecruitBonus } from "../engine/endgameSinks";
 import {
   generateRecruitingClass,
   generateWalkOn,
@@ -54,7 +55,12 @@ export const RecruitingModal: React.FC<Props> = ({
     const nilBonus =
       (getTeamFacilities(team).campusNil - 1) * 10 +
       (hasDynastyCompound(team) ? 25 : 0);
-    return 120 + Math.round(coach.recruit * 1.5) + nilBonus;
+    return (
+      120 +
+      Math.round(coach.recruit * 1.5) +
+      nilBonus +
+      getEndgameRecruitBonus(coach)
+    );
   });
   const [sourceFilter, setSourceFilter] = useState<
     "ALL" | "TARGETS" | "HIGH_SCHOOL" | "TRANSFER_PORTAL"

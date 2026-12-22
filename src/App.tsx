@@ -69,6 +69,7 @@ import {
   getMaxFacilityStars,
   hasDynastyCompound,
 } from "./engine/campusBuilder";
+import { getEffectiveCoachRatings, getBadgeTier } from "./engine/endgameSinks";
 import { calculateHofIndex } from "./engine/hallOfFame";
 import { RetirementModal } from "./pages/RetirementModal";
 
@@ -443,7 +444,7 @@ export function App() {
           teamRoster,
           oppRoster,
           true,
-          coach,
+          getEffectiveCoachRatings(coach),
         )
       : initGameSession(
           nextOpponent,
@@ -451,7 +452,7 @@ export function App() {
           oppRoster,
           teamRoster,
           false,
-          coach,
+          getEffectiveCoachRatings(coach),
         );
     setActiveGame({ session, mode });
   };
@@ -666,6 +667,11 @@ export function App() {
       earnedXp += 35;
     }
 
+    if (userWon && prestigeGap >= 15) {
+      const gkTier = getBadgeTier(coach, "Giant_Killer");
+      earnedXp += gkTier === 3 ? 50 : gkTier === 2 ? 30 : gkTier === 1 ? 15 : 0;
+    }
+
     const finalXp = Math.max(5, Math.round(earnedXp * diffXpMult));
 
     setCoach((prev) =>
@@ -724,7 +730,7 @@ export function App() {
             userRoster,
             oppRoster,
             true,
-            curCoach,
+            getEffectiveCoachRatings(curCoach),
           )
         : initGameSession(
             oppTeam,
@@ -732,7 +738,7 @@ export function App() {
             oppRoster,
             userRoster,
             false,
-            curCoach,
+            getEffectiveCoachRatings(curCoach),
           );
 
       const finalSession = simToEnd(session, {
@@ -898,7 +904,7 @@ export function App() {
       rosterA,
       rosterB,
       userIsHome,
-      coach,
+      getEffectiveCoachRatings(coach),
     );
     setActiveGame({ session, mode, tournamentMatchupId: matchup.id });
   };
@@ -1014,6 +1020,7 @@ export function App() {
           : t,
       ),
     );
+    setCoach((prev) => (prev ? { ...prev, nilWarChestPts: 0 } : prev));
     setShowRecruiting(false);
   };
 
@@ -1577,7 +1584,7 @@ export function App() {
                           Court Name{" "}
                           {naming.canNameCourt
                             ? "(Unlocked)"
-                            : `(Unlock: 6 yrs at school or 1 title — ${naming.yearsAtSchool}/6 yrs)`}
+                            : `(Unlock: ${naming.courtRequirementText})`}
                         </div>
                         <input
                           type="text"
@@ -1601,8 +1608,8 @@ export function App() {
                         <div className="text-zinc-400 mb-1">
                           Arena Name{" "}
                           {naming.canNameArena
-                            ? "(Unlocked — 5★ Arena)"
-                            : `(Unlock: Upgrade Arena to 5★ — ${fac.arena}/5)`}
+                            ? "(Unlocked)"
+                            : `(Unlock: ${naming.arenaRequirementText})`}
                         </div>
                         <input
                           type="text"

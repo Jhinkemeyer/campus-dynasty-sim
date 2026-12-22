@@ -150,6 +150,10 @@ export function calculateBoosterDonation(params: {
 /**
  * Checks whether the coach has earned Court Naming Rights or a New Arena at their current school.
  */
+/**
+ * Prestige-weighted Court & Arena Naming Rights.
+ * Blue Bloods demand Coach K / Dean Smith longevity and multiple titles.
+ */
 export function getNamingRightsStatus(
   coach: Coach,
   team: Team,
@@ -157,17 +161,55 @@ export function getNamingRightsStatus(
   canNameCourt: boolean;
   canNameArena: boolean;
   yearsAtSchool: number;
+  winsAtSchool: number;
+  titlesAtSchool: number;
+  courtRequirementText: string;
+  arenaRequirementText: string;
 } {
-  const yearsAtSchool = coach.history.filter(
-    (h) => h.teamId === team.id,
+  const schoolHistory = coach.history.filter((h) => h.teamId === team.id);
+  const yearsAtSchool = schoolHistory.length;
+  const winsAtSchool = schoolHistory.reduce((s, h) => s + h.wins, 0);
+  const titlesAtSchool = schoolHistory.filter((h) =>
+    h.postseasonResult.toLowerCase().includes("champ"),
   ).length;
   const fac = getTeamFacilities(team);
   const maxStars = getMaxFacilityStars(team.tier);
 
+  let reqYears = 10;
+  let reqWins = 200;
+  let reqTitles = 1;
+  let arenaReqWins = 300;
+
+  if (team.tier === "D1" && team.prestige >= 75) {
+    // Blue Blood standard
+    reqYears = 15;
+    reqWins = 400;
+    reqTitles = 3;
+    arenaReqWins = 500;
+  } else if (team.prestige >= 55) {
+    // Mid-Major standard
+    reqYears = 12;
+    reqWins = 300;
+    reqTitles = 2;
+    arenaReqWins = 400;
+  }
+
+  const canNameCourt =
+    yearsAtSchool >= reqYears &&
+    winsAtSchool >= reqWins &&
+    (titlesAtSchool >= reqTitles || coach.championships >= reqTitles);
+
+  const canNameArena =
+    canNameCourt && fac.arena >= maxStars && winsAtSchool >= arenaReqWins;
+
   return {
-    canNameCourt: yearsAtSchool >= 6 || coach.championships >= 1,
-    canNameArena: fac.arena >= maxStars,
+    canNameCourt,
+    canNameArena,
     yearsAtSchool,
+    winsAtSchool,
+    titlesAtSchool,
+    courtRequirementText: `${reqYears} yrs (${yearsAtSchool}/${reqYears}), ${reqWins} wins (${winsAtSchool}/${reqWins}) & ${reqTitles} title${reqTitles > 1 ? "s" : ""} at school`,
+    arenaRequirementText: `Court Rights + ${maxStars}★ Arena (${fac.arena}/${maxStars}) + ${arenaReqWins} wins (${winsAtSchool}/${arenaReqWins})`,
   };
 }
 
