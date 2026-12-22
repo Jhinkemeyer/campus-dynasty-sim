@@ -57,6 +57,8 @@ import { LocalNewspaper } from "./components/news/LocalNewspaper";
 import {
   applyDivisionJump,
   type DivisionJumpInvite,
+  applyConferenceUpgrade,
+  type ConferenceUpgradeInvite,
 } from "./engine/realignment";
 import {
   getTeamFacilities,
@@ -64,6 +66,8 @@ import {
   getNamingRightsStatus,
   evaluateSecretAwards,
   SECRET_AWARDS,
+  getMaxFacilityStars,
+  hasDynastyCompound,
 } from "./engine/campusBuilder";
 import { calculateHofIndex } from "./engine/hallOfFame";
 import { RetirementModal } from "./pages/RetirementModal";
@@ -357,7 +361,8 @@ export function App() {
   const handleUpgradeFacility = (key: "arena" | "practice" | "campusNil") => {
     const currentFac = getTeamFacilities(userTeam);
     const currentStars = currentFac[key];
-    if (currentStars >= 5) return;
+    const maxStars = getMaxFacilityStars(userTeam.tier);
+    if (currentStars >= maxStars) return;
     const cost = getFacilityUpgradeCost(currentStars);
     const funds = coach.programFunds || 0;
     if (funds < cost) return;
@@ -928,6 +933,21 @@ export function App() {
     );
   };
 
+  const handleAcceptConferenceUpgrade = (invite: ConferenceUpgradeInvite) => {
+    setOffseasonReport((prev) =>
+      prev
+        ? {
+            ...prev,
+            updatedTeams: applyConferenceUpgrade(
+              prev.updatedTeams,
+              invite,
+              seasonYear,
+            ),
+          }
+        : prev,
+    );
+  };
+
   const handleBeginNextSeason = (finalCoach: Coach, selectedTeamId: string) => {
     if (!offseasonReport) return;
     const nextYear = seasonYear + 1;
@@ -1459,6 +1479,8 @@ export function App() {
           {rosterSubTab === "Campus" ? (
             (() => {
               const fac = getTeamFacilities(userTeam);
+              const maxStars = getMaxFacilityStars(userTeam.tier);
+              const compoundActive = hasDynastyCompound(userTeam);
               const funds = coach.programFunds || 0;
               const naming = getNamingRightsStatus(coach, userTeam);
               const items = [
@@ -1466,19 +1488,19 @@ export function App() {
                   key: "arena" as const,
                   label: "Arena & Student Section",
                   stars: fac.arena,
-                  effect: `+$${fac.arena * 25}K annual booster pull`,
+                  effect: `+$${fac.arena * 18}K base booster pull & home court edge`,
                 },
                 {
                   key: "practice" as const,
                   label: "Practice Facility",
                   stars: fac.practice,
-                  effect: `${(fac.practice - 2) * 4 >= 0 ? "+" : ""}${(fac.practice - 2) * 4} offseason dev rating`,
+                  effect: `${(fac.practice - 2) * 2 >= 0 ? "+" : ""}${(fac.practice - 2) * 2} offseason dev rating`,
                 },
                 {
                   key: "campusNil" as const,
                   label: "Campus & NIL Collective",
                   stars: fac.campusNil,
-                  effect: `+${(fac.campusNil - 1) * 15} offseason recruiting pts`,
+                  effect: `+${(fac.campusNil - 1) * 10} offseason recruiting pts`,
                 },
               ];
 
@@ -1513,7 +1535,8 @@ export function App() {
                             </div>
                             <div className="text-xs text-amber-400 font-bold mt-0.5">
                               {"★".repeat(item.stars)}
-                              {"☆".repeat(5 - item.stars)} ({item.stars}/5)
+                              {"☆".repeat(maxStars - item.stars)} ({item.stars}/
+                              {maxStars} · {userTeam.tier} Cap)
                             </div>
                             <div className="text-[11px] text-zinc-400 mt-0.5">
                               {item.effect}
@@ -1530,6 +1553,18 @@ export function App() {
                       );
                     })}
                   </div>
+
+                  {compoundActive && (
+                    <div className="bg-amber-500/15 border border-amber-400/50 rounded-2xl p-3.5 text-xs">
+                      <div className="font-black text-amber-300 uppercase tracking-wider">
+                        ★ 10/10/10 Dynasty Compound Active
+                      </div>
+                      <div className="text-zinc-200 mt-0.5">
+                        +25 bonus Recruiting Points every offseason &amp; +3
+                        global Player Development rating.
+                      </div>
+                    </div>
+                  )}
 
                   {/* Court & Arena Naming Rights */}
                   <div className="bg-bg-card border border-zinc-800/80 rounded-2xl p-4 space-y-3">
@@ -2205,6 +2240,7 @@ export function App() {
         <OffseasonModal
           report={offseasonReport}
           onAcceptDivisionJump={handleAcceptDivisionJump}
+          onAcceptConferenceUpgrade={handleAcceptConferenceUpgrade}
           onStartNextSeason={handleBeginNextSeason}
         />
       )}

@@ -2,6 +2,7 @@ import {
   calculateBoosterDonation,
   evaluateSecretAwards,
   getTeamFacilities,
+  hasDynastyCompound,
 } from "./campusBuilder";
 import {
   evaluateJobSecurity,
@@ -21,6 +22,8 @@ import {
   runConferenceRealignment,
   runDivisionReclassification,
   type DivisionJumpInvite,
+  checkUserConferenceUpgrade,
+  type ConferenceUpgradeInvite,
 } from "./realignment";
 import {
   computeNbaDraftBoard,
@@ -41,6 +44,7 @@ export interface OffseasonReport {
   incomingFreshmen: Player[];
   realignmentLog: string[];
   userDivisionInvite?: DivisionJumpInvite | null;
+  userConferenceInvite?: ConferenceUpgradeInvite | null;
   seasonRecap?: SeasonRecapData;
   postseasonSummary?: {
     confChampName?: string;
@@ -160,9 +164,12 @@ export function runOffseason(
   allTeams.forEach((team) => {
     const isUser = team.id === userTeam.id;
     const practiceBonus = isUser
-      ? (getTeamFacilities(team).practice - 2) * 4
+      ? (getTeamFacilities(team).practice - 2) * 2 +
+        (hasDynastyCompound(team) ? 3 : 0)
       : 0;
-    const devRating = isUser ? clamp(coach.develop + practiceBonus, 30, 99) : 55;
+    const devRating = isUser
+      ? clamp(coach.develop + practiceBonus, 30, 99)
+      : 55;
     const teamRoster = playersByTeam.get(team.id) || [];
     const survivingPlayers: Player[] = [];
 
@@ -402,7 +409,12 @@ export function runOffseason(
           (a, b) => posCounts[a] - posCounts[b],
         )[0];
         posCounts[neediestPos] += 1;
-        const recruit = generatePlayerForTeam(team, neediestPos, false, 100 + i);
+        const recruit = generatePlayerForTeam(
+          team,
+          neediestPos,
+          false,
+          100 + i,
+        );
         recruit.classYear = "FR";
         survivingPlayers.push(recruit);
       }
@@ -478,6 +490,15 @@ export function runOffseason(
     rules.enableConfRealignment && rules.enableFourTierPyramid,
   );
 
+  const userConferenceInvite = !divJump.userDivisionInvite
+    ? checkUserConferenceUpgrade(
+        divJump.teams,
+        userTeam.id,
+        seasonYear,
+        rules.enableConfRealignment,
+      )
+    : null;
+
   const seasonRecap = generateSeasonRecap({
     seasonYear,
     userTeam,
@@ -537,6 +558,7 @@ export function runOffseason(
     incomingFreshmen,
     realignmentLog: [...divJump.divisionLog, ...realigned.realignmentLog],
     userDivisionInvite: divJump.userDivisionInvite,
+    userConferenceInvite,
     seasonRecap,
     postseasonSummary,
     jobSecurity,

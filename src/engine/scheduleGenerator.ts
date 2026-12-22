@@ -68,30 +68,28 @@ export function generateSeasonSchedule(
     : undefined;
 
   if (forcedBuyOpp) {
+    const isHostedBuy =
+      userTeam.tier === "D1" &&
+      userTeam.prestige >= 72 &&
+      (forcedBuyOpp.tier !== "D1" || forcedBuyOpp.prestige <= 55);
+    const isClassic =
+      userTeam.tier === "D1" &&
+      forcedBuyOpp.tier === "D1" &&
+      userTeam.prestige >= 72 &&
+      forcedBuyOpp.prestige >= 70;
+
     schedule.push({
       id: `g-${gameNum}`,
       gameNumber: gameNum++,
       opponentId: forcedBuyOpp.id,
-      isHome: false,
+      isHome: isHostedBuy,
       isConference: false,
       gameType: "BUY_GAME",
-      eventLabel: `Accepted Buy Game @ ${forcedBuyOpp.tier}`,
-      played: false,
-    });
-    nonConfNeeded -= 1;
-  } else if (
-    buyCandidates.length > 0 &&
-    (userTeam.tier !== "D1" || userTeam.prestige <= 60)
-  ) {
-    const buyOpp = buyCandidates[0];
-    schedule.push({
-      id: `g-${gameNum}`,
-      gameNumber: gameNum++,
-      opponentId: buyOpp.id,
-      isHome: false,
-      isConference: false,
-      gameType: "BUY_GAME",
-      eventLabel: `Buy Game @ ${buyOpp.tier}`,
+      eventLabel: isHostedBuy
+        ? `Hosted Buy Game vs ${forcedBuyOpp.tier}`
+        : isClassic
+          ? `Champions Classic vs ${forcedBuyOpp.abbreviation}`
+          : `Accepted Buy Game @ ${forcedBuyOpp.tier}`,
       played: false,
     });
     nonConfNeeded -= 1;
@@ -119,7 +117,7 @@ export function generateSeasonSchedule(
     });
     nonConfNeeded -= 1;
   }
-  
+
   /* 2. Standard Same-Tier Non-Conference Games (10 or 11 games) */
   for (let i = 0; i < nonConfNeeded; i++) {
     const opp = nonConfPool[i % nonConfPool.length];

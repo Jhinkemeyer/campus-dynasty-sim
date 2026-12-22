@@ -351,3 +351,103 @@ export function runDivisionReclassification(
 
   return { teams: updated, divisionLog, userDivisionInvite };
 }
+
+export interface ConferenceUpgradeInvite {
+  teamId: string;
+  teamName: string;
+  tier: LeagueTier;
+  fromConference: string;
+  toConference: string;
+  resumeSummary: string;
+}
+
+/**
+ * Checks if the user's program has dominated its current conference enough
+ * (e.g., Northern State winning titles in the ASUN) to earn a formal invite to a stronger conference.
+ */
+export function checkUserConferenceUpgrade(
+  teams: Team[],
+  userTeamId: string,
+  seasonYear: number,
+  enabled: boolean,
+): ConferenceUpgradeInvite | null {
+  if (!enabled) return null;
+  const userTeam = teams.find((t) => t.id === userTeamId);
+  if (!userTeam) return null;
+
+  // Respect a 3-year cooldown after a conference or division move
+  if (
+    userTeam.lastRealignedYear &&
+    seasonYear - userTeam.lastRealignedYear < 3
+  ) {
+    return null;
+  }
+
+  const res = evaluateProgramResume(userTeam, 3);
+  const qualified =
+    res.seasons >= 2 &&
+    res.avgWinPct >= 0.7 &&
+    (res.championships >= 1 || res.tourneyApps >= 2);
+  if (!qualified) return null;
+
+  const tierTeams = teams.filter((t) => t.tier === userTeam.tier);
+  const confNames = Array.from(new Set(tierTeams.map((t) => t.conferenceId)));
+  const currentRank = getConferenceRank(userTeam.tier, userTeam.conferenceId);
+
+  const currentMembers = tierTeams.filter(
+    (t) => t.conferenceId === userTeam.conferenceId,
+  );
+  const currentAvgPres =
+    currentMembers.reduce((s, t) => s + t.prestige, 0) /
+    Math.max(1, currentMembers.length);
+
+  // Find stronger conferences in the same tier (prefer the next step up rather than skipping straight to Power 4 if mid-tier exists)
+  const strongerConfs = confNames
+    .filter((conf) => conf !== userTeam.conferenceId)
+    .map((conf) => {
+      const members = tierTeams.filter((t) => t.conferenceId === conf);
+      const rank = getConferenceRank(userTeam.tier, conf);
+      const avgPres =
+        members.reduce((s, t) => s + t.prestige, 0) /
+        Math.max(1, members.length);
+      return { conf, rank, avgPres, size: members.length };
+    })
+    .filter(
+      (c) =>
+        c.size < 18 &&
+        (c.rank > currentRank ||
+          (c.rank === currentRank && c.avgPres >= currentAvgPres + 6)),
+    )
+    .sort((a, b) => a.rank - b.rank || a.avgPres - b.avgPres);
+
+  const target = strongerConfs[0];
+  if (!target) return null;
+
+  return {
+    teamId: userTeam.id,
+    teamName: userTeam.name,
+    tier: userTeam.tier,
+    fromConference: userTeam.conferenceId,
+    toConference: target.conf,
+    resumeSummary: `${Math.round(res.avgWinPct * 100)}% Win Rate · ${res.tourneyApps} Bids · ${res.championships} Titles (${res.seasons}-Yr)`,
+  };
+}
+
+export function applyConferenceUpgrade(
+  teams: Team[],
+  invite: ConferenceUpgradeInvite,
+  seasonYear: number,
+): Team[] {
+  const updated = teams.map((t) =>
+    t.id === invite.teamId
+      ? {
+          ...t,
+          conferenceId: invite.toConference,
+          division: undefined,
+          prestige: Math.min(99, t.prestige + 3),
+          lastRealignedYear: seasonYear,
+        }
+      : t,
+  );
+  return assignDivisionsIfNeeded(updated).teams;
+}

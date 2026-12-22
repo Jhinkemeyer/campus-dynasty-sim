@@ -18,12 +18,16 @@ import {
 import type { OffseasonReport } from "../engine/offseason";
 import type { Coach } from "../types/coach";
 import { generateJobMarket } from "../engine/coachingCarousel";
-import type { DivisionJumpInvite } from "../engine/realignment";
+import type {
+  DivisionJumpInvite,
+  ConferenceUpgradeInvite,
+} from "../engine/realignment";
 
 interface Props {
   report: OffseasonReport;
   onStartNextSeason: (finalCoach: Coach, selectedTeamId: string) => void;
   onAcceptDivisionJump?: (invite: DivisionJumpInvite) => void;
+  onAcceptConferenceUpgrade?: (invite: ConferenceUpgradeInvite) => void;
 }
 
 const UPGRADE_COST = 100;
@@ -33,6 +37,7 @@ export const OffseasonModal: React.FC<Props> = ({
   report,
   onStartNextSeason,
   onAcceptDivisionJump,
+  onAcceptConferenceUpgrade, // <-- add this line
 }) => {
   const [coachDraft, setCoachDraft] = useState<Coach>(report.updatedCoach);
   const currentTeam =
@@ -46,6 +51,9 @@ export const OffseasonModal: React.FC<Props> = ({
     Record<string, "offered" | "rejected">
   >({});
   const [jumpDecision, setJumpDecision] = useState<
+    "PENDING" | "ACCEPTED" | "DECLINED"
+  >("PENDING");
+  const [confDecision, setConfDecision] = useState<
     "PENDING" | "ACCEPTED" | "DECLINED"
   >("PENDING");
 
@@ -114,9 +122,6 @@ export const OffseasonModal: React.FC<Props> = ({
           </h1>
           <div className="text-xs text-zinc-400">
             Conference: {report.confWins}-{report.confLosses} · Earned{" "}
-            <span className="text-accent-green font-bold">
-              +{report.xpEarned} Coach XP
-            </span>
             <span className="text-accent-green font-bold">
               +{report.xpEarned} Coach XP
             </span>
@@ -552,6 +557,54 @@ export const OffseasonModal: React.FC<Props> = ({
           </div>
         )}
 
+        {/* Interactive Conference Upgrade Invite */}
+        {report.userConferenceInvite && (
+          <div className="bg-sky-500/15 border border-sky-400/60 rounded-2xl p-4 space-y-3">
+            <div>
+              <div className="text-[11px] font-black uppercase tracking-widest text-sky-300">
+                Conference Expansion Invite
+              </div>
+              <div className="text-base font-black text-white mt-0.5">
+                {report.userConferenceInvite.fromConference} →{" "}
+                {report.userConferenceInvite.toConference} (
+                {report.userConferenceInvite.tier})
+              </div>
+              <div className="text-xs text-zinc-300 mt-1">
+                Following your recent dominance (
+                {report.userConferenceInvite.resumeSummary}), the{" "}
+                {report.userConferenceInvite.toConference} has formally invited{" "}
+                {report.userConferenceInvite.teamName} to join!
+              </div>
+            </div>
+
+            {confDecision === "PENDING" ? (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => {
+                    onAcceptConferenceUpgrade?.(report.userConferenceInvite!);
+                    setConfDecision("ACCEPTED");
+                  }}
+                  className="py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-zinc-950 font-black text-xs transition"
+                >
+                  Join {report.userConferenceInvite.toConference}
+                </button>
+                <button
+                  onClick={() => setConfDecision("DECLINED")}
+                  className="py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-zinc-300 font-bold text-xs transition"
+                >
+                  Stay in {report.userConferenceInvite.fromConference}
+                </button>
+              </div>
+            ) : (
+              <div className="text-xs font-bold text-sky-300">
+                {confDecision === "ACCEPTED"
+                  ? `Accepted! ${report.userConferenceInvite.teamName} will compete in ${report.userConferenceInvite.toConference} next season (+3 Prestige).`
+                  : `Declined — ${report.userConferenceInvite.teamName} will remain in ${report.userConferenceInvite.fromConference}.`}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Conference Realignment & Divisions */}
         {report.realignmentLog && report.realignmentLog.length > 0 && (
           <div className="bg-bg-card border border-accent-orange/40 rounded-2xl p-4 space-y-2">
@@ -582,27 +635,40 @@ export const OffseasonModal: React.FC<Props> = ({
               <div className="space-y-2">
                 {report.buyGameInvites.map((inv) => {
                   const accepted = acceptedBuyGameId === inv.oppTeam.id;
+                  const cantAfford =
+                    inv.guaranteedFunds < 0 &&
+                    (coachDraft.programFunds || 0) <
+                      Math.abs(inv.guaranteedFunds);
+                  const prefix =
+                    inv.inviteType === "HOST_BUY"
+                      ? "Host"
+                      : inv.inviteType === "CLASSIC"
+                        ? "Classic vs"
+                        : "@";
                   return (
                     <div
                       key={inv.id}
                       onClick={() =>
+                        !cantAfford &&
                         setAcceptedBuyGameId(accepted ? "" : inv.oppTeam.id)
                       }
-                      className={`p-3 rounded-xl border cursor-pointer flex items-center justify-between gap-2 transition ${
-                        accepted
-                          ? "bg-accent-green/15 border-accent-green"
-                          : "bg-zinc-900 border-zinc-800 hover:border-zinc-700"
+                      className={`p-3 rounded-xl border flex items-center justify-between gap-2 transition ${
+                        cantAfford
+                          ? "opacity-40 cursor-not-allowed bg-zinc-900 border-zinc-800"
+                          : accepted
+                            ? "cursor-pointer bg-accent-green/15 border-accent-green"
+                            : "cursor-pointer bg-zinc-900 border-zinc-800 hover:border-zinc-700"
                       }`}
                     >
                       <div className="text-xs">
                         <div className="font-bold text-white">
-                          @ {inv.oppTeam.name} ({inv.oppTeam.tier} · PRES{" "}
+                          {prefix} {inv.oppTeam.name} ({inv.oppTeam.tier} · PRES{" "}
                           {inv.oppTeam.prestige})
                         </div>
                         <div className="text-[11px] text-zinc-400 mt-0.5">
-                          Guaranteed: +{inv.guaranteedXp} XP &amp; $
-                          {inv.guaranteedFunds}K · Upset Bonus: +
-                          {inv.upsetXpBonus} XP
+                          {inv.guaranteedFunds < 0
+                            ? `Cost: $${Math.abs(inv.guaranteedFunds)}K · +${inv.guaranteedXp} XP (Home Game)`
+                            : `Guaranteed: +${inv.guaranteedXp} XP & +$${inv.guaranteedFunds}K · Upset Bonus: +${inv.upsetXpBonus} XP`}
                         </div>
                       </div>
                       <span
@@ -641,9 +707,7 @@ export const OffseasonModal: React.FC<Props> = ({
                     <button
                       key={cand.id}
                       type="button"
-                      onClick={() =>
-                        setSelectedRivalId(active ? "" : cand.id)
-                      }
+                      onClick={() => setSelectedRivalId(active ? "" : cand.id)}
                       className={`p-2.5 rounded-xl border text-left transition ${
                         active
                           ? "bg-accent-red/15 border-accent-red text-white"
@@ -678,26 +742,26 @@ export const OffseasonModal: React.FC<Props> = ({
 
           {/* Stay at Current Program */}
           {!isFired && (
-          <div
-            onClick={() => setSelectedTeamId(currentTeam.id)}
-            className={`p-3 rounded-xl border cursor-pointer flex items-center justify-between transition ${
-              selectedTeamId === currentTeam.id
-                ? "bg-accent-purple/15 border-accent-purple"
-                : "bg-zinc-900 border-zinc-800 hover:border-zinc-700"
-            }`}
-          >
-            <div>
-              <div className="font-bold text-white text-xs">
-                Stay at {currentTeam.name} ({currentTeam.tier})
+            <div
+              onClick={() => setSelectedTeamId(currentTeam.id)}
+              className={`p-3 rounded-xl border cursor-pointer flex items-center justify-between transition ${
+                selectedTeamId === currentTeam.id
+                  ? "bg-accent-purple/15 border-accent-purple"
+                  : "bg-zinc-900 border-zinc-800 hover:border-zinc-700"
+              }`}
+            >
+              <div>
+                <div className="font-bold text-white text-xs">
+                  Stay at {currentTeam.name} ({currentTeam.tier})
+                </div>
+                <div className="text-[11px] text-zinc-400">
+                  PWR {currentTeam.power} · PRES {currentTeam.prestige}
+                </div>
               </div>
-              <div className="text-[11px] text-zinc-400">
-                PWR {currentTeam.power} · PRES {currentTeam.prestige}
-              </div>
+              {selectedTeamId === currentTeam.id && (
+                <Check className="w-4 h-4 text-accent-purpleLight shrink-0" />
+              )}
             </div>
-            {selectedTeamId === currentTeam.id && (
-              <Check className="w-4 h-4 text-accent-purpleLight shrink-0" />
-            )}
-          </div>
           )}
 
           {/* Open Jobs List */}

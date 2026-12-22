@@ -16,7 +16,7 @@ import {
 import type { Team } from "../types/team";
 import type { Player, Position } from "../types/player";
 import type { Coach } from "../types/coach";
-import { getTeamFacilities } from "../engine/campusBuilder";
+import { getTeamFacilities, hasDynastyCompound } from "../engine/campusBuilder";
 import {
   generateRecruitingClass,
   generateWalkOn,
@@ -51,7 +51,9 @@ export const RecruitingModal: React.FC<Props> = ({
     generateRecruitingClass(team, coach, portalEnabled),
   );
   const [points, setPoints] = useState<number>(() => {
-    const nilBonus = (getTeamFacilities(team).campusNil - 1) * 15;
+    const nilBonus =
+      (getTeamFacilities(team).campusNil - 1) * 10 +
+      (hasDynastyCompound(team) ? 25 : 0);
     return 120 + Math.round(coach.recruit * 1.5) + nilBonus;
   });
   const [sourceFilter, setSourceFilter] = useState<

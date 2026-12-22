@@ -24,8 +24,10 @@ export interface JobSecurityResult {
 export interface BuyGameInvite {
   id: string;
   oppTeam: Team;
+  inviteType?: "ROAD_BUY" | "HOST_BUY" | "CLASSIC";
+  isHome?: boolean;
   guaranteedXp: number;
-  guaranteedFunds: number;
+  guaranteedFunds: number; // Negative when hosting a Buy Game
   upsetXpBonus: number;
   pitch: string;
 }
@@ -97,7 +99,8 @@ export function evaluateJobSecurity(params: {
   // AD Goals impact
   if (totalGoals > 0) {
     if (completedGoals === totalGoals) delta += 10;
-    else if (completedGoals === 0) delta -= Math.round(12 * patience.lossPenaltyMult);
+    else if (completedGoals === 0)
+      delta -= Math.round(12 * patience.lossPenaltyMult);
     else delta += 2;
   }
 
@@ -149,10 +152,61 @@ export function generateBuyGameInvites(
   userTeam: Team,
   allTeams: Team[],
 ): BuyGameInvite[] {
-  // Powerhouse D1 schools host buy games rather than taking them
-  if (userTeam.tier === "D1" && userTeam.prestige >= 78) return [];
-
   const userRank = TIER_ORDER[userTeam.tier];
+
+  // High-prestige D1 programs get Marquee Invites (Host a Buy Game + Neutral-Site Classic)
+  if (userTeam.tier === "D1" && userTeam.prestige >= 72) {
+    const invites: BuyGameInvite[] = [];
+
+    const hostTarget = allTeams
+      .filter(
+        (t) =>
+          t.id !== userTeam.id &&
+          t.conferenceId !== userTeam.conferenceId &&
+          (t.tier === "D2" || (t.tier === "D1" && t.prestige <= 48)),
+      )
+      .sort(() => Math.random() - 0.5)[0];
+
+    if (hostTarget) {
+      invites.push({
+        id: `host-buy-${hostTarget.id}`,
+        oppTeam: hostTarget,
+        inviteType: "HOST_BUY",
+        isHome: true,
+        guaranteedXp: 15,
+        guaranteedFunds: -150,
+        upsetXpBonus: 0,
+        pitch: `Pay $150K from Treasury to host ${hostTarget.name} (${hostTarget.tier}, PRES ${hostTarget.prestige}) at home.`,
+      });
+    }
+
+    const classicOpp = allTeams
+      .filter(
+        (t) =>
+          t.id !== userTeam.id &&
+          t.tier === "D1" &&
+          t.conferenceId !== userTeam.conferenceId &&
+          t.prestige >= 74,
+      )
+      .sort(() => Math.random() - 0.5)[0];
+
+    if (classicOpp) {
+      invites.push({
+        id: `classic-${classicOpp.id}`,
+        oppTeam: classicOpp,
+        inviteType: "CLASSIC",
+        isHome: false,
+        guaranteedXp: 35,
+        guaranteedFunds: 120,
+        upsetXpBonus: 60,
+        pitch: `Champions Classic vs. ${classicOpp.name} (PRES ${classicOpp.prestige}). National TV exposure (+$120K & +35 XP).`,
+      });
+    }
+
+    return invites;
+  }
+
+  // Lower-tier & low/mid-major D1 programs receive realistic tier-scaled road Buy Games
   const pool = allTeams
     .filter((t) => {
       if (t.id === userTeam.id || t.conferenceId === userTeam.conferenceId) {
@@ -164,16 +218,27 @@ export function generateBuyGameInvites(
     .sort(() => Math.random() - 0.5)
     .slice(0, 2);
 
+  const tierFundsRange: Record<LeagueTier, [number, number]> = {
+    JUCO: [40, 75],
+    D3: [50, 90],
+    D2: [85, 150],
+    D1: [150, 280],
+  };
+  const [minF, maxF] = tierFundsRange[userTeam.tier];
+
   return pool.map((opp, idx) => {
     const gap = Math.max(10, opp.prestige - userTeam.prestige);
     const tierJump = Math.max(0, TIER_ORDER[opp.tier] - userRank);
-    const guaranteedXp = 20 + tierJump * 10;
-    const guaranteedFunds = 150 + gap * 5 + tierJump * 100;
-    const upsetXpBonus = 50 + tierJump * 20;
+    const guaranteedXp = 18 + tierJump * 8;
+    const rawFunds = minF + gap * 2 + tierJump * 25;
+    const guaranteedFunds = Math.min(maxF, Math.round(rawFunds / 5) * 5);
+    const upsetXpBonus = 45 + tierJump * 20;
 
     return {
       id: `buy-${opp.id}-${idx}`,
       oppTeam: opp,
+      inviteType: "ROAD_BUY",
+      isHome: false,
       guaranteedXp,
       guaranteedFunds,
       upsetXpBonus,

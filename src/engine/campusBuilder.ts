@@ -2,9 +2,9 @@ import type { Team, LeagueTier } from "../types/team";
 import type { Coach } from "../types/coach";
 
 export interface TeamFacilities {
-  arena: number; // 1-5 stars (Home court edge + booster pull)
-  practice: number; // 1-5 stars (Offseason player development boost)
-  campusNil: number; // 1-5 stars (Extra recruiting points & pitch pull)
+  arena: number; // 1-10 stars (Home court edge + booster pull)
+  practice: number; // 1-10 stars (Offseason player development boost)
+  campusNil: number; // 1-10 stars (Extra recruiting points & pitch pull)
 }
 
 export interface SecretAwardDef {
@@ -42,39 +42,84 @@ export const SECRET_AWARDS: SecretAwardDef[] = [
   {
     id: "five_star_architect",
     title: "Campus Architect",
-    description: "Upgraded any campus facility to 5 stars.",
+    description: "Upgraded any campus facility to your division's maximum.",
+  },
+  {
+    id: "dynasty_compound",
+    title: "Dynasty Compound",
+    description: "Maxed all three D1 campus facilities to 10★.",
   },
 ];
 
 /**
- * Returns a team's 1-5 star facilities, deriving sensible defaults from prestige for existing saves.
+ * Maximum facility star level allowed by division tier.
+ */
+export function getMaxFacilityStars(tier: LeagueTier): number {
+  if (tier === "JUCO") return 4;
+  if (tier === "D3") return 5;
+  if (tier === "D2") return 7;
+  return 10;
+}
+
+/**
+ * Returns true if a D1 program has maxed all 3 facilities to 10★.
+ */
+export function hasDynastyCompound(team: Team): boolean {
+  const fac = getTeamFacilities(team);
+  return (
+    team.tier === "D1" &&
+    fac.arena >= 10 &&
+    fac.practice >= 10 &&
+    fac.campusNil >= 10
+  );
+}
+
+/**
+ * Returns a team's 1-10 star facilities, clamped to its division cap.
  */
 export function getTeamFacilities(team: Team): TeamFacilities {
-  if (team.facilities) return team.facilities;
-  const base =
-    team.prestige >= 80
-      ? 4
-      : team.prestige >= 62
-        ? 3
-        : team.prestige >= 45
-          ? 2
-          : 1;
+  const cap = getMaxFacilityStars(team.tier);
+  if (team.facilities) {
+    return {
+      arena: Math.min(cap, Math.max(1, team.facilities.arena)),
+      practice: Math.min(cap, Math.max(1, team.facilities.practice)),
+      campusNil: Math.min(cap, Math.max(1, team.facilities.campusNil)),
+    };
+  }
+  const raw =
+    team.prestige >= 85
+      ? 7
+      : team.prestige >= 70
+        ? 5
+        : team.prestige >= 55
+          ? 3
+          : team.prestige >= 40
+            ? 2
+            : 1;
+  const base = Math.min(cap, raw);
   return { arena: base, practice: base, campusNil: base };
 }
 
 /**
- * Cost in $K to upgrade a facility from currentStars to currentStars + 1.
+ * Exponential cost in $K to upgrade a facility from currentStars to currentStars + 1.
  */
 export function getFacilityUpgradeCost(currentStars: number): number {
-  if (currentStars <= 1) return 250;
-  if (currentStars === 2) return 500;
-  if (currentStars === 3) return 900;
-  if (currentStars === 4) return 1500;
-  return 0;
+  const costs: Record<number, number> = {
+    1: 150,
+    2: 275,
+    3: 425,
+    4: 625,
+    5: 900,
+    6: 1250,
+    7: 1700,
+    8: 2250,
+    9: 3000,
+  };
+  return costs[currentStars] ?? 0;
 }
 
 /**
- * Calculates annual Booster & Alumni donations ($K) at the end of a season.
+ * Calculates annual Booster & Alumni donations ($K) scaled by division & arena stars.
  */
 export function calculateBoosterDonation(params: {
   team: Team;
@@ -85,19 +130,30 @@ export function calculateBoosterDonation(params: {
 }): number {
   const { team, wins, wonConfTitle, wonNatlTitle, proAlumniThisYear } = params;
   const fac = getTeamFacilities(team);
+  const tierMult =
+    team.tier === "D1"
+      ? 1.0
+      : team.tier === "D2"
+        ? 0.6
+        : team.tier === "D3"
+          ? 0.4
+          : 0.3;
 
-  let funds = 80 + wins * 12 + fac.arena * 25;
-  if (wonConfTitle) funds += 150;
-  if (wonNatlTitle) funds += 350;
-  funds += proAlumniThisYear * 60;
+  let funds = 60 + wins * 10 + fac.arena * 18;
+  if (wonConfTitle) funds += 120;
+  if (wonNatlTitle) funds += 300;
+  funds += proAlumniThisYear * 50;
 
-  return Math.round(funds);
+  return Math.round(funds * tierMult);
 }
 
 /**
  * Checks whether the coach has earned Court Naming Rights or a New Arena at their current school.
  */
-export function getNamingRightsStatus(coach: Coach, team: Team): {
+export function getNamingRightsStatus(
+  coach: Coach,
+  team: Team,
+): {
   canNameCourt: boolean;
   canNameArena: boolean;
   yearsAtSchool: number;
@@ -106,10 +162,11 @@ export function getNamingRightsStatus(coach: Coach, team: Team): {
     (h) => h.teamId === team.id,
   ).length;
   const fac = getTeamFacilities(team);
+  const maxStars = getMaxFacilityStars(team.tier);
 
   return {
     canNameCourt: yearsAtSchool >= 6 || coach.championships >= 1,
-    canNameArena: fac.arena >= 5,
+    canNameArena: fac.arena >= maxStars,
     yearsAtSchool,
   };
 }
@@ -156,8 +213,13 @@ export function evaluateSecretAwards(coach: Coach, team: Team): string[] {
   }
 
   const fac = getTeamFacilities(team);
-  if (fac.arena >= 5 || fac.practice >= 5 || fac.campusNil >= 5) {
+  const cap = getMaxFacilityStars(team.tier);
+  if (fac.arena >= cap || fac.practice >= cap || fac.campusNil >= cap) {
     unlocked.add("five_star_architect");
+  }
+
+  if (hasDynastyCompound(team)) {
+    unlocked.add("dynasty_compound");
   }
 
   return Array.from(unlocked);
