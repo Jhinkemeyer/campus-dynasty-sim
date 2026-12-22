@@ -13,14 +13,20 @@ export type OffensiveScheme =
   | "Slow Motion / Princeton"
   | "Pace & Space"
   | "Inside-Out"
-  | "Drive & Kick";
+  | "Drive & Kick"
+  | "Five-Out Motion"
+  | "Dribble Drive"
+  | "Twin Towers Post";
 
 export type DefensiveScheme =
   | "Man-to-Man"
   | "Pack Line"
   | "2-3 Zone"
   | "Box-and-One"
-  | "Full-Court Press";
+  | "Full-Court Press"
+  | "1-3-1 Trap"
+  | "Switch Everything"
+  | "Havoc Press";
 
 export interface QuadrantRecord {
   q1: { w: number; l: number };

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { generateDefaultUniverse } from "./data/universeGenerator";
 import { expandUniverse } from "./data/universeExpander";
+import type { OffensiveScheme, DefensiveScheme } from "./types/team";
 import { NewDynastyWizard } from "./pages/NewDynastyWizard";
 import { calculateEffectiveRating } from "./engine/positionalFluidity";
 import type { DynastyRulesConfig } from "./types/league";
@@ -1283,13 +1284,53 @@ export function App() {
 
           {/* Information List */}
           <div className="bg-bg-card border border-zinc-800/80 rounded-2xl divide-y divide-zinc-800/70 text-sm">
-            <div className="px-4 py-3 flex justify-between">
+            <div className="px-4 py-2.5 flex items-center justify-between">
               <span className="text-zinc-400">Offense Scheme</span>
-              <span className="font-semibold">{userTeam.offensiveScheme}</span>
+              <select
+                value={userTeam.offensiveScheme}
+                onChange={(e) => {
+                  const val = e.target.value as OffensiveScheme;
+                  setTeams((prev) =>
+                    prev.map((t) =>
+                      t.id === userTeam.id ? { ...t, offensiveScheme: val } : t,
+                    ),
+                  );
+                }}
+                className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1 text-xs font-semibold text-white"
+              >
+                <option value="Balanced">Balanced</option>
+                <option value="Slow Motion / Princeton">Princeton</option>
+                <option value="Pace & Space">Pace &amp; Space</option>
+                <option value="Inside-Out">Inside-Out</option>
+                <option value="Drive & Kick">Drive &amp; Kick</option>
+                <option value="Five-Out Motion">Five-Out Motion</option>
+                <option value="Dribble Drive">Dribble Drive</option>
+                <option value="Twin Towers Post">Twin Towers Post</option>
+              </select>
             </div>
-            <div className="px-4 py-3 flex justify-between">
+            <div className="px-4 py-2.5 flex items-center justify-between">
               <span className="text-zinc-400">Defense Scheme</span>
-              <span className="font-semibold">{userTeam.defensiveScheme}</span>
+              <select
+                value={userTeam.defensiveScheme}
+                onChange={(e) => {
+                  const val = e.target.value as DefensiveScheme;
+                  setTeams((prev) =>
+                    prev.map((t) =>
+                      t.id === userTeam.id ? { ...t, defensiveScheme: val } : t,
+                    ),
+                  );
+                }}
+                className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1 text-xs font-semibold text-white"
+              >
+                <option value="Man-to-Man">Man-to-Man</option>
+                <option value="Pack Line">Pack Line</option>
+                <option value="2-3 Zone">2-3 Zone</option>
+                <option value="Box-and-One">Box-and-One</option>
+                <option value="Full-Court Press">Full-Court Press</option>
+                <option value="1-3-1 Trap">1-3-1 Trap</option>
+                <option value="Switch Everything">Switch Everything</option>
+                <option value="Havoc Press">Havoc Press</option>
+              </select>
             </div>
             <div className="px-4 py-3 flex justify-between">
               <span className="text-zinc-400">Institutional Culture</span>

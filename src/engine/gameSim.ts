@@ -12,6 +12,7 @@ import {
   getPositionalModifiers,
 } from "./positionalFluidity";
 import { getTeamFacilities } from "./campusBuilder";
+import { getSchemeMatchup } from "./schemeMatchups";
 
 export function formatClock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
@@ -161,6 +162,43 @@ export function initGameSession(
       .defense,
     homeShootJitter: (Math.random() + Math.random() - 1) * 0.05,
     awayShootJitter: (Math.random() + Math.random() - 1) * 0.05,
+    userTimeoutsLeft: 4,
+    oppTimeoutsLeft: 4,
+    userPoiseBuffPoss: 0,
+    lastPlayOutcome: null,
+  };
+}
+
+export function callTimeout(session: LiveGameSession): LiveGameSession {
+  const left = session.userTimeoutsLeft ?? 4;
+  if (left <= 0 || session.isFinished) return session;
+  const userTeam = session.userIsHome ? session.homeTeam : session.awayTeam;
+  return {
+    ...session,
+    userTimeoutsLeft: left - 1,
+    opponentRunPoints: 0,
+    userPoiseBuffPoss: 3,
+    activePrompt: null,
+    lastPlayOutcome: {
+      label: "Timeout Called",
+      detail:
+        "Opponent run halted. Team gains +2.5% FG% & composure for 3 possessions.",
+      positive: true,
+    },
+    playByPlay: [
+      {
+        id: `to-${session.half}-${session.secondsRemaining}-${Math.random().toString(36).slice(2, 6)}`,
+        half: session.half,
+        clock: formatClock(session.secondsRemaining),
+        teamAbbr: userTeam.abbreviation,
+        teamColor: userTeam.primaryColor,
+        text: `${userTeam.name} calls a full timeout (${left - 1} left).`,
+        homeScore: session.homeScore,
+        awayScore: session.awayScore,
+        isHighlight: false,
+      },
+      ...session.playByPlay,
+    ],
   };
 }
 
@@ -233,6 +271,23 @@ export function simulatePossession(
   const activeDefScheme = !isUserOff
     ? userTactics.defensiveScheme
     : defTeam.defensiveScheme;
+  const matchup = getSchemeMatchup(activeOffScheme, activeDefScheme);
+  const activeCall = userTactics.queuedPlayCall ?? null;
+  const isUserOffCall =
+    isUserOff &&
+    activeCall &&
+    ["ISO_STAR", "PICK_AND_ROLL", "KICK_OUT_3", "POUND_PAINT"].includes(
+      activeCall,
+    );
+  const isUserDefCall =
+    !isUserOff &&
+    activeCall &&
+    ["TRAP_BALL", "PROTECT_PAINT", "LOCK_STAR"].includes(activeCall);
+
+  const poiseActive = (next.userPoiseBuffPoss ?? 0) > 0;
+  if (poiseActive) {
+    next.userPoiseBuffPoss = (next.userPoiseBuffPoss ?? 1) - 1;
+  }
 
   /* 1. Burn Clock based on Pace & Scheme */
   let minSec = 13;
@@ -265,7 +320,20 @@ export function simulatePossession(
     };
   });
 
-  const shooter = pickWeightedPlayer(offLineup);
+  let shooter = pickWeightedPlayer(offLineup);
+  if (isUserOffCall && activeCall === "ISO_STAR") {
+    shooter = [...offLineup].sort((a, b) => b.ratings.off - a.ratings.off)[0];
+  } else if (isUserOffCall && activeCall === "KICK_OUT_3") {
+    shooter = [...offLineup].sort(
+      (a, b) => b.ratings.threePt - a.ratings.threePt,
+    )[0];
+  } else if (isUserOffCall && activeCall === "POUND_PAINT") {
+    shooter = [...offLineup].sort((a, b) => b.ratings.ins - a.ratings.ins)[0];
+  } else if (isUserDefCall && activeCall === "LOCK_STAR") {
+    // Force a non-star to take the shot
+    const sorted = [...offLineup].sort((a, b) => a.ratings.off - b.ratings.off);
+    shooter = sorted[Math.floor(Math.random() * Math.min(3, sorted.length))];
+  }
   const defender =
     defLineup[Math.floor(Math.random() * defLineup.length)] || defLineup[0];
   const shooterFluid = calculateEffectiveRating(
@@ -317,6 +385,10 @@ export function simulatePossession(
     : (next.awayShootJitter ?? 0);
 
   tovChance -= coachEdge * 0.012;
+  tovChance += matchup.tovDelta;
+  if (poiseActive) tovChance += isUserOff ? -0.015 : 0.01;
+  if (isUserOffCall && activeCall === "ISO_STAR") tovChance -= 0.03;
+  if (isUserDefCall && activeCall === "TRAP_BALL") tovChance += 0.09;
   if (!isHomeOff) {
     tovChance += 0.004 + defArena * 0.0015;
   }
@@ -326,6 +398,7 @@ export function simulatePossession(
   let pointsScored = 0;
   let eventText = "";
   let isHighlight = false;
+  let keepPossession = false;
 
   if (Math.random() < Math.max(0.05, Math.min(0.32, tovChance))) {
     shooterLine.tov += 1;
@@ -339,30 +412,36 @@ export function simulatePossession(
     }
   } else {
     /* 3. Shot Selection (Drive/Inside vs Mid vs 3PT) */
-    let w3 = tendencies.threePtWeight;
+    let w3 = Math.max(
+      0.05,
+      tendencies.threePtWeight + matchup.threePtWeightDelta,
+    );
     let wMid = tendencies.midWeight;
-    let wIns = tendencies.driveWeight;
+    let wIns = Math.max(0.05, tendencies.driveWeight + matchup.insWeightDelta);
 
-    if (
-      activeOffScheme === "Pace & Space" ||
-      (isUserOff && userTactics.activePreset === "3PT Barrage")
-    )
-      w3 += 0.35;
-    if (activeOffScheme === "Inside-Out" || activeOffScheme === "Drive & Kick")
-      wIns += 0.25;
-    if (activeDefScheme === "2-3 Zone") {
-      w3 += 0.2;
-      wIns -= 0.15;
-    }
+    if (isUserOff && userTactics.activePreset === "3PT Barrage") w3 += 0.35;
 
     const totalW = Math.max(0.1, w3 + wMid + wIns);
     const roll = Math.random() * totalW;
-    const shotType: "3PT" | "MID" | "INS" =
+    let shotType: "3PT" | "MID" | "INS" =
       roll < w3 ? "3PT" : roll < w3 + wMid ? "MID" : "INS";
+
+    if (isUserOffCall && activeCall === "KICK_OUT_3") shotType = "3PT";
+    if (isUserOffCall && activeCall === "POUND_PAINT") shotType = "INS";
+    if (isUserOffCall && activeCall === "PICK_AND_ROLL" && Math.random() < 0.7)
+      shotType = "INS";
+    if (isUserDefCall && activeCall === "PROTECT_PAINT" && shotType === "INS")
+      shotType = Math.random() < 0.65 ? "3PT" : "MID";
 
     /* 4. Foul Check */
     const foulChance =
       (shotType === "INS" ? 0.2 : 0.07) +
+      matchup.foulDelta +
+      (isUserOffCall &&
+      (activeCall === "POUND_PAINT" || activeCall === "PICK_AND_ROLL")
+        ? 0.08
+        : 0) +
+      (isUserDefCall && activeCall === "TRAP_BALL" ? 0.06 : 0) +
       (!isUserOff && userTactics.intentionalFoul ? 0.45 : 0);
     if (Math.random() < foulChance) {
       defenderLine.pf += 1;
@@ -409,6 +488,30 @@ export function simulatePossession(
       if (activeDefScheme === "Box-and-One" && shooter.usageWeight >= 4)
         schemeBonus -= 0.09;
       schemeBonus += coachEdge * 0.022;
+
+      schemeBonus += matchup.fgDelta;
+      if (poiseActive) schemeBonus += isUserOff ? 0.025 : -0.02;
+      if (isUserOffCall) {
+        if (activeCall === "ISO_STAR") {
+          schemeBonus += activeDefScheme === "Box-and-One" ? -0.05 : 0.04;
+        } else if (activeCall === "PICK_AND_ROLL") {
+          schemeBonus +=
+            activeDefScheme === "Switch Everything" ? -0.035 : 0.045;
+        } else if (activeCall === "KICK_OUT_3") {
+          schemeBonus +=
+            activeDefScheme === "2-3 Zone" || activeDefScheme === "Pack Line"
+              ? 0.055
+              : 0.02;
+        } else if (activeCall === "POUND_PAINT") {
+          schemeBonus += activeDefScheme === "Pack Line" ? -0.045 : 0.045;
+        }
+      }
+      if (isUserDefCall) {
+        if (activeCall === "TRAP_BALL") schemeBonus += 0.04; // If they beat the trap, open look
+        if (activeCall === "PROTECT_PAINT" && shotType === "INS")
+          schemeBonus -= 0.07;
+        if (activeCall === "LOCK_STAR") schemeBonus -= 0.035;
+      }
 
       const makePct = Math.max(
         0.14,
@@ -464,23 +567,53 @@ export function simulatePossession(
           defenderLine.blk += 1;
           defStats.blk += 1;
         }
-        const rebPlayer =
-          [...defLineup].sort(
-            (a, b) =>
-              b.ratings.reb +
-              getPositionalModifiers(b, b.assignedSlot).rebDelta -
-              (a.ratings.reb +
-                getPositionalModifiers(a, a.assignedSlot).rebDelta),
-          )[0] || defender;
-        next.boxScore[rebPlayer.id] = {
-          ...next.boxScore[rebPlayer.id],
-          reb: next.boxScore[rebPlayer.id].reb + 1,
-          drb: next.boxScore[rebPlayer.id].drb + 1,
-        };
-        defStats.drb += 1;
-        eventText = blocked
-          ? `${defender.firstName} ${defender.lastName} BLOCKS ${shooter.firstName} ${shooter.lastName}!`
-          : `${shooter.firstName} ${shooter.lastName} misses the ${shotType}. Rebound ${rebPlayer.firstName[0]}. ${rebPlayer.lastName}.`;
+        const orbChance = Math.max(
+          0.12,
+          Math.min(
+            0.4,
+            0.23 +
+              matchup.orbDelta +
+              (isUserOffCall && activeCall === "POUND_PAINT" ? 0.07 : 0),
+          ),
+        );
+        const isOrb = !blocked && Math.random() < orbChance;
+
+        if (isOrb) {
+          const orbPlayer =
+            [...offLineup].sort(
+              (a, b) =>
+                b.ratings.reb +
+                getPositionalModifiers(b, b.assignedSlot).rebDelta -
+                (a.ratings.reb +
+                  getPositionalModifiers(a, a.assignedSlot).rebDelta),
+            )[0] || shooter;
+          next.boxScore[orbPlayer.id] = {
+            ...next.boxScore[orbPlayer.id],
+            reb: next.boxScore[orbPlayer.id].reb + 1,
+            orb: next.boxScore[orbPlayer.id].orb + 1,
+          };
+          offStats.orb += 1;
+          keepPossession = true;
+          eventText = `${shooter.firstName} ${shooter.lastName} misses the ${shotType}, but ${orbPlayer.firstName[0]}. ${orbPlayer.lastName} grabs the OFFENSIVE rebound!`;
+        } else {
+          const rebPlayer =
+            [...defLineup].sort(
+              (a, b) =>
+                b.ratings.reb +
+                getPositionalModifiers(b, b.assignedSlot).rebDelta -
+                (a.ratings.reb +
+                  getPositionalModifiers(a, a.assignedSlot).rebDelta),
+            )[0] || defender;
+          next.boxScore[rebPlayer.id] = {
+            ...next.boxScore[rebPlayer.id],
+            reb: next.boxScore[rebPlayer.id].reb + 1,
+            drb: next.boxScore[rebPlayer.id].drb + 1,
+          };
+          defStats.drb += 1;
+          eventText = blocked
+            ? `${defender.firstName} ${defender.lastName} BLOCKS ${shooter.firstName} ${shooter.lastName}!`
+            : `${shooter.firstName} ${shooter.lastName} misses the ${shotType}. Rebound ${rebPlayer.firstName[0]}. ${rebPlayer.lastName}.`;
+        }
       }
     }
   }
@@ -511,7 +644,20 @@ export function simulatePossession(
     isHighlight,
   });
 
-  next.possession = isHomeOff ? "away" : "home";
+  if (isUserOffCall || isUserDefCall) {
+    const positive = isUserOffCall
+      ? pointsScored > 0 || keepPossession
+      : pointsScored === 0;
+    next.lastPlayOutcome = {
+      label: activeCall!.replace(/_/g, " "),
+      detail: eventText,
+      positive,
+    };
+  }
+
+  if (!keepPossession) {
+    next.possession = isHomeOff ? "away" : "home";
+  }
 
   if (next.secondsRemaining <= 0) {
     if (next.half === 1) {

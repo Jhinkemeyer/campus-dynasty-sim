@@ -88,4 +88,12 @@ export interface LiveGameSession {
   oppCoachDefense?: number;
   homeShootJitter?: number;
   awayShootJitter?: number;
+  userTimeoutsLeft?: number;
+  oppTimeoutsLeft?: number;
+  userPoiseBuffPoss?: number; // Remaining possessions of post-timeout composure boost
+  lastPlayOutcome?: {
+    label: string;
+    detail: string;
+    positive: boolean;
+  } | null;
 }

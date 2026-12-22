@@ -59,6 +59,25 @@ export interface CriticalMomentPrompt {
   recommendedAction: string;
 }
 
+export type PlayCallId =
+  | "ISO_STAR"
+  | "PICK_AND_ROLL"
+  | "KICK_OUT_3"
+  | "POUND_PAINT"
+  | "TRAP_BALL"
+  | "PROTECT_PAINT"
+  | "LOCK_STAR";
+
+export interface LiveTacticalState {
+  pace: LivePaceSetting;
+  offensiveScheme: OffensiveScheme;
+  defensiveScheme: DefensiveScheme;
+  activePreset: QuickLineupPreset;
+  pressActive: boolean;
+  intentionalFoul: boolean;
+  queuedPlayCall?: PlayCallId | null;
+}
+
 export interface LiveTacticalState {
   pace: LivePaceSetting;
   offensiveScheme: OffensiveScheme;
