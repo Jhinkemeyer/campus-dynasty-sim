@@ -563,8 +563,6 @@ export function App() {
         coach,
         isTournament: Boolean(activeGame?.tournamentMatchupId),
       });
-      const gamesPlayedAfter = userTeam.wins + userTeam.losses + 1;
-      const nextArticles = [recap];
       setArticles((prev) => [recap, ...prev.slice(0, 49)]);
       setActiveGame(null);
       return;
