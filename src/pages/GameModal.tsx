@@ -156,53 +156,74 @@ export const GameModal: React.FC<Props> = ({
       <div className="max-w-xl mx-auto px-4 py-5 pb-24 space-y-4">
         {/* Top Scoreboard */}
         <div className="bg-bg-card border border-zinc-800 rounded-2xl p-4 space-y-3">
+          {(session.homeTeam.arenaName || session.homeTeam.courtName) && (
+            <div className="text-center text-[10px] font-bold uppercase tracking-widest text-zinc-400 pb-2 border-b border-zinc-800/80">
+              {session.homeTeam.arenaName || `${session.homeTeam.name} Arena`}
+              {session.homeTeam.courtName
+                ? ` · ${session.homeTeam.courtName}`
+                : ""}
+            </div>
+          )}
+
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs text-white"
+                className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs text-white shrink-0 shadow"
                 style={{ backgroundColor: session.awayTeam.primaryColor }}
               >
                 {session.awayTeam.abbreviation}
               </div>
-              <div>
-                <div className="font-bold text-white">
-                  {session.awayTeam.name}
+              <div className="min-w-0">
+                <div className="font-bold text-white flex items-center gap-1.5 truncate">
+                  <span className="truncate">{session.awayTeam.name}</span>
+                  {!session.isFinished && session.possession === "away" && (
+                    <span
+                      className="w-2 h-2 rounded-full bg-accent-orange shrink-0"
+                      title="Possession"
+                    />
+                  )}
                 </div>
-                <div className="text-xs text-zinc-400">
+                <div className="text-xs text-zinc-400 truncate">
                   {session.awayTeam.wins}-{session.awayTeam.losses} ·{" "}
                   {session.awayTeam.mascot}
                 </div>
               </div>
             </div>
-            <div className="text-3xl font-black text-white">
+            <div className="text-3xl font-black text-white tabular-nums shrink-0 pl-2">
               {session.awayScore}
             </div>
           </div>
 
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs text-white"
+                className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs text-white shrink-0 shadow"
                 style={{ backgroundColor: session.homeTeam.primaryColor }}
               >
                 {session.homeTeam.abbreviation}
               </div>
-              <div>
-                <div className="font-bold text-white">
-                  {session.homeTeam.name}
+              <div className="min-w-0">
+                <div className="font-bold text-white flex items-center gap-1.5 truncate">
+                  <span className="truncate">{session.homeTeam.name}</span>
+                  {!session.isFinished && session.possession === "home" && (
+                    <span
+                      className="w-2 h-2 rounded-full bg-accent-orange shrink-0"
+                      title="Possession"
+                    />
+                  )}
                 </div>
-                <div className="text-xs text-zinc-400">
+                <div className="text-xs text-zinc-400 truncate">
                   {session.homeTeam.wins}-{session.homeTeam.losses} ·{" "}
                   {session.homeTeam.mascot}
                 </div>
               </div>
             </div>
-            <div className="text-3xl font-black text-white">
+            <div className="text-3xl font-black text-white tabular-nums shrink-0 pl-2">
               {session.homeScore}
             </div>
           </div>
 
-          <div className="text-center text-xs font-bold tracking-widest uppercase text-accent-purpleLight pt-1 border-t border-zinc-800/80">
+          <div className="text-center text-xs font-bold tracking-widest uppercase text-accent-purpleLight pt-2 border-t border-zinc-800/80 tabular-nums">
             {session.isFinished
               ? "FINAL"
               : `${session.half === 3 ? "OT" : `${session.half}H`} · ${formatClock(session.secondsRemaining)}`}
@@ -544,10 +565,8 @@ export const GameModal: React.FC<Props> = ({
             {/* Action Buttons */}
             <div className="grid grid-cols-3 gap-2">
               <button
-                onClick={() =>
-                  setSession((s) => simulatePossession(s, tactics))
-                }
-                className="py-3 rounded-xl bg-accent-purple text-white font-bold text-xs flex items-center justify-center gap-1.5"
+                onClick={runOnePlay}
+                className="py-3 rounded-xl bg-accent-purple hover:bg-accent-purpleLight text-white font-bold text-xs flex items-center justify-center gap-1.5 transition"
               >
                 <Play className="w-3.5 h-3.5" /> 1 Play
               </button>
@@ -555,13 +574,13 @@ export const GameModal: React.FC<Props> = ({
                 onClick={() =>
                   setSession((s) => simUntilNextCriticalMoment(s, tactics))
                 }
-                className="py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+                className="py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition"
               >
                 <FastForward className="w-3.5 h-3.5" /> Next Moment
               </button>
               <button
-                onClick={runOnePlay}
-                className="py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-300 font-bold text-xs"
+                onClick={() => setSession((s) => simToEnd(s, tactics))}
+                className="py-3 rounded-xl bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-zinc-300 font-bold text-xs transition"
               >
                 Sim to Final
               </button>
@@ -728,6 +747,8 @@ export const GameModal: React.FC<Props> = ({
                       <th className="py-2.5 px-1.5">AST</th>
                       <th className="py-2.5 px-1.5">STL</th>
                       <th className="py-2.5 px-1.5">FG</th>
+                      <th className="py-2.5 px-1.5">3PT</th>
+                      <th className="py-2.5 px-1.5 text-amber-300">GmSc</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-800/60">
